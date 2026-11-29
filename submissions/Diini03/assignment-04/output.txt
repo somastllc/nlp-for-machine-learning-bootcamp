@@ -1,0 +1,209 @@
+
+=== 1) EXPLORE THE RAW DATA ===
+Rows: 5582 | Columns: ['label', 'text']
+Missing text: 20
+Missing label: 0
+Duplicate text (exact copies): 411
+Raw label counts:
+label
+ham      4822
+spam      745
+HAM         5
+Ham         4
+ham.        3
+Spam        1
+ ham        1
+Spam        1
+Label counts after strip, lower and removing the dot: {'ham': 4835, 'spam': 747}
+Spam share of the raw rows: 13.4 %
+
+=== 2) DROP MISSING TEXT ===
+Rows: 5582 -> 5562
+
+=== 3) NORMALIZE THE LABELS ===
+Labels: {'ham': 4815, 'spam': 747}
+
+=== 4) DECODE HTML ENTITIES ===
+Messages with HTML entities: 307
+Before: Get down in gandhipuram and walk to cross cut road. Right side &lt;#&gt; street road and turn at first right.
+After:  Get down in gandhipuram and walk to cross cut road. Right side <#> street road and turn at first right.
+
+=== 5) NORMALIZE WHITESPACE ===
+Messages with extra spaces fixed: 428
+
+=== 6) REMOVE DUPLICATES ===
+Rows: 5562 -> 5140
+
+=== 7) FINAL SNAPSHOT AND SAVE ===
+Rows: 5140
+Missing text: 0
+Duplicate text: 0
+Labels: {'ham': 4498, 'spam': 642}
+Spam share: 12.5 %
+Saved dataset/clean_sms_spam_practice.csv
+
+=== 1) LOAD THE CLEAN DATA ===
+Rows: 5140 | Columns: ['label', 'text']
+Missing text: 0 | Duplicate text: 0
+Labels: {'ham': 4498, 'spam': 642}
+Spam share: 12.5 %
+
+=== 2) STRATIFIED TRAIN AND TEST SPLIT ===
+Settings: test_size = 0.2 | random_state = 7 | stratify = label
+Training messages: 4112 | spam: 514 | spam share: 12.5 %
+Test messages:     1028 | spam: 128 | spam share: 12.45 %
+
+=== 3) FIVE PIPELINES AND THEIR CLASSIFICATION REPORTS ===
+
+Model 1) CountVectorizer + MultinomialNB
+              precision    recall  f1-score   support
+
+         ham      0.987     0.997     0.992       900
+        spam      0.975     0.906     0.939       128
+
+    accuracy                          0.985      1028
+   macro avg      0.981     0.951     0.965      1028
+weighted avg      0.985     0.985     0.985      1028
+
+
+Model 2) TfidfVectorizer + MultinomialNB
+              precision    recall  f1-score   support
+
+         ham      0.952     1.000     0.976       900
+        spam      1.000     0.648     0.787       128
+
+    accuracy                          0.956      1028
+   macro avg      0.976     0.824     0.881      1028
+weighted avg      0.958     0.956     0.952      1028
+
+
+Model 3) TfidfVectorizer + LogisticRegression
+              precision    recall  f1-score   support
+
+         ham      0.963     0.999     0.980       900
+        spam      0.989     0.727     0.838       128
+
+    accuracy                          0.965      1028
+   macro avg      0.976     0.863     0.909      1028
+weighted avg      0.966     0.965     0.963      1028
+
+
+Model 4) TfidfVectorizer + LogisticRegression balanced
+              precision    recall  f1-score   support
+
+         ham      0.990     0.988     0.989       900
+        spam      0.915     0.930     0.922       128
+
+    accuracy                          0.981      1028
+   macro avg      0.953     0.959     0.956      1028
+weighted avg      0.981     0.981     0.981      1028
+
+
+Model 5) TfidfVectorizer stop words + LogisticRegression balanced
+              precision    recall  f1-score   support
+
+         ham      0.988     0.988     0.988       900
+        spam      0.914     0.914     0.914       128
+
+    accuracy                          0.979      1028
+   macro avg      0.951     0.951     0.951      1028
+weighted avg      0.979     0.979     0.979      1028
+
+
+=== 4) COMPARISON TABLE (spam is the positive class) ===
+                                                             Accuracy  Spam precision  Spam recall  Spam F1
+1) CountVectorizer + MultinomialNB                              0.985           0.975        0.906    0.939
+2) TfidfVectorizer + MultinomialNB                              0.956           1.000        0.648    0.787
+3) TfidfVectorizer + LogisticRegression                         0.965           0.989        0.727    0.838
+4) TfidfVectorizer + LogisticRegression balanced                0.981           0.915        0.930    0.922
+5) TfidfVectorizer stop words + LogisticRegression balanced     0.979           0.914        0.914    0.914
+
+Cells of the confusion matrix for every model (spam is positive):
+                                                              TP  FP  FN   TN
+1) CountVectorizer + MultinomialNB                           116   3  12  897
+2) TfidfVectorizer + MultinomialNB                            83   0  45  900
+3) TfidfVectorizer + LogisticRegression                       93   1  35  899
+4) TfidfVectorizer + LogisticRegression balanced             119  11   9  889
+5) TfidfVectorizer stop words + LogisticRegression balanced  117  11  11  889
+Best spam recall: 4) TfidfVectorizer + LogisticRegression balanced | 0.93
+Naive Bayes, spam F1 with counts: 0.939 | with TF IDF: 0.787
+Naive Bayes, spam recall with counts: 0.906 | with TF IDF: 0.648
+
+=== 5) CONFUSION MATRICES OF MODELS 3 AND 4 (rows actual, columns predicted) ===
+
+Model 3) TfidfVectorizer + LogisticRegression
+              Pred: spam  Pred: ham
+Actual: spam          93         35
+Actual: ham            1        899
+TP = 93 | FP = 1 | FN = 35 | TN = 899
+
+Model 4) TfidfVectorizer + LogisticRegression balanced
+              Pred: spam  Pred: ham
+Actual: spam         119          9
+Actual: ham           11        889
+TP = 119 | FP = 11 | FN = 9 | TN = 889
+
+=== 6) METRICS BY HAND FOR MODEL 4 ===
+TP = 119 | FP = 11 | FN = 9 | TN = 889
+Precision = TP / (TP + FP) = 119 / 130 = 0.9154
+Recall    = TP / (TP + FN) = 119 / 128 = 0.9297
+F1        = 2 * P * R / (P + R) = 2 * 0.9154 * 0.9297 / (0.9154 + 0.9297) = 0.9225
+Accuracy  = (TP + TN) / all = 1008 / 1028 = 0.9805
+From sklearn: {'Accuracy': 0.9805, 'Spam precision': 0.9154, 'Spam recall': 0.9297, 'Spam F1': 0.9225}
+Matches sklearn: True
+
+=== 7) CLASS IMBALANCE: MODEL 3 AGAINST MODEL 4 ===
+Model 3: spam caught 93 | missed 35 | false alarms 1
+Model 4: spam caught 119 | missed 9 | false alarms 11
+Extra spam caught by balanced: 26
+Extra false alarms caused by balanced: 10
+
+=== 8) WHAT MODEL 4 LEARNED ===
+Vocabulary size: 7630
+Classes order in the model: ['ham', 'spam'] (a positive weight pushes toward the second class, spam)
+Top 10 spam words (largest positive weights):
+   call         4.978
+   txt          4.79
+   text         3.76
+   uk           3.369
+   reply        3.352
+   www          3.328
+   free         3.251
+   stop         3.199
+   150p         3.163
+   claim        3.099
+Top 10 ham words (most negative weights):
+   me           -2.975
+   my           -2.504
+   ok           -2.072
+   that         -2.028
+   it           -1.942
+   am           -1.69
+   come         -1.621
+   can          -1.576
+   but          -1.57
+   da           -1.54
+
+=== 9) ERROR ANALYSIS FOR MODEL 4 ===
+Missed spam: 9 | False alarms: 11
+
+Five missed spam messages:
+  - Goal! Arsenal 4 (Henry, 7 v Liverpool 2 Henry scores with a simple shot from 6 yards from a pass by Bergkamp to give Arsenal a 2 goal margin after 78 mins.
+  - http//tms. widelive.com/index. wml?id=820554ad0a1705572711&first=trueåÁC C RingtoneåÁ
+  - In The Simpsons Movie released in July 2007 name the band that died at the start of the film? A-Green Day, B-Blue Day, C-Red Day. (Send A, B or C)
+  - ASKED 3MOBILE IF 0870 CHATLINES INCLU IN FREE MINS. INDIA CUST SERVs SED YES. L8ER GOT MEGA BILL. 3 DONT GIV A SHIT. BAILIFF DUE IN DAYS. I O å£250 3 WANT å£800
+  - You will be receiving this week's Triple Echo ringtone shortly. Enjoy it!
+
+Five false alarms:
+  - Have you heard from this week?
+  - Your account has been refilled successfully by INR <DECIMAL> . Your KeralaCircle prepaid account balance is Rs <DECIMAL> . Your Transaction ID is KR <#> .
+  - \Hi missed your Call and my mumHas beendropping red wine all over theplace! what is your adress?\""
+  - Host-based IDPS for linux systems.
+  - Why didn't u call on your lunch?
+
+=== 10) NEW MESSAGES WITH MODEL 4 ===
+Spam 1  | spam | spam probability: 0.97 | WINNER!! You have been selected to receive a free 500 pound gift card. Text CLAIM to 80808 now
+Spam 2  | spam | spam probability: 0.85 | URGENT: your bank account is locked. Call 09012345678 to unlock it today
+Ham 1   | ham  | spam probability: 0.11 | Are you coming to class tomorrow? The lecture starts at 9
+Ham 2   | ham  | spam probability: 0.04 | Mom said dinner is ready, come home before it gets cold
+Tricky  | ham  | spam probability: 0.37 | Free tonight? Call me when you finish work, I have news
