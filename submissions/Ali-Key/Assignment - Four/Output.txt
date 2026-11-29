@@ -1,1 +1,349 @@
-classification_practice.py
+######################################################################
+#  ASSIGNMENT 4 - SMS Spam Classification - OUTPUT
+#  Part 1: data_processing_practice.py
+#  Part 2: classification_practice.py
+######################################################################
+
+
+######################################################################
+#  PART 1: DATA PROCESSING
+######################################################################
+
+======================================================================
+ 1) LOAD THE DATASET
+======================================================================
+Dataset loaded successfully!
+
+Dataset shape: (5572, 5)
+
+First 5 rows:
+     v1  ... Unnamed: 4
+0   ham  ...        NaN
+1   ham  ...        NaN
+2  spam  ...        NaN
+3   ham  ...        NaN
+4   ham  ...        NaN
+
+[5 rows x 5 columns]
+
+
+======================================================================
+ 2) MISSING VALUES (RAW DATA)
+======================================================================
+Column        Missing
+------------  -------
+v1                  0
+v2                  0
+Unnamed: 2       5522
+Unnamed: 3       5560
+Unnamed: 4       5566
+
+
+======================================================================
+ 3) DATASET INFORMATION
+======================================================================
+<class 'pandas.DataFrame'>
+RangeIndex: 5572 entries, 0 to 5571
+Data columns (total 5 columns):
+ #   Column      Non-Null Count  Dtype
+---  ------      --------------  -----
+ 0   v1          5572 non-null   str
+ 1   v2          5572 non-null   str
+ 2   Unnamed: 2  50 non-null     str
+ 3   Unnamed: 3  12 non-null     str
+ 4   Unnamed: 4  6 non-null      str
+dtypes: str(5)
+memory usage: 217.8 KB
+
+
+======================================================================
+ 4) REMOVE UNNECESSARY COLUMNS
+======================================================================
+After removing the 3 unnecessary columns:
+     v1                                                 v2
+0   ham  Go until jurong point, crazy.. Available only ...
+1   ham                      Ok lar... Joking wif u oni...
+2  spam  Free entry in 2 a wkly comp to win FA Cup fina...
+3   ham  U dun say so early hor... U c already then say...
+4   ham  Nah I don't think he goes to usf, he lives aro...
+
+New dataset shape: (5572, 2)
+
+After renaming the columns:
+  label                                               text
+0   ham  Go until jurong point, crazy.. Available only ...
+1   ham                      Ok lar... Joking wif u oni...
+2  spam  Free entry in 2 a wkly comp to win FA Cup fina...
+3   ham  U dun say so early hor... U c already then say...
+4   ham  Nah I don't think he goes to usf, he lives aro...
+
+Columns: ['label', 'text']
+
+
+======================================================================
+ 5) DUPLICATE MESSAGES
+======================================================================
+Duplicate messages found : 403
+
+After removing duplicates:
+  New shape            : (5169, 2)
+  Remaining duplicates : 0
+
+
+======================================================================
+ 6) MISSING VALUES (CLEAN DATA)
+======================================================================
+Column   Missing
+-------  -------
+label          0
+text           0
+
+
+======================================================================
+ 7) LABEL DISTRIBUTION
+======================================================================
+Label   Messages     Share
+-----   --------   -------
+ham         4516   87.367%
+spam         653   12.633%
+
+
+======================================================================
+ 8) OTHER CHECKS
+======================================================================
+Empty messages         : 0
+Average message length : 15.34068485200232
+
+
+======================================================================
+ 9) SAVE THE CLEAN DATASET
+======================================================================
+Clean dataset saved successfully!
+Final shape : (5169, 2)
+Saved to    : dataset/sms_spam_clean.csv
+
+
+
+######################################################################
+#  PART 2: CLASSIFICATION
+######################################################################
+
+======================================================================
+ 1) LOAD THE CLEAN DATASET
+======================================================================
+Dataset loaded successfully!
+Shape: (5169, 2)
+
+  label                                               text
+0   ham  Go until jurong point, crazy.. Available only ...
+1   ham                      Ok lar... Joking wif u oni...
+2  spam  Free entry in 2 a wkly comp to win FA Cup fina...
+3   ham  U dun say so early hor... U c already then say...
+4   ham  Nah I don't think he goes to usf, he lives aro...
+
+
+======================================================================
+ 2) TRAIN/TEST SPLIT
+======================================================================
+Training samples : 4135
+Testing samples  : 1034
+
+Set        Ham   Spam
+--------  ----   ----
+Training  3613    522
+Testing    903    131
+
+
+======================================================================
+ 3) TRAIN THE FIVE MODELS
+======================================================================
+Model 1 - Count + Naive Bayes ................... training completed
+Model 2 - TF-IDF + Naive Bayes .................. training completed
+Model 3 - TF-IDF + Logistic Regression .......... training completed
+Model 4 - Balanced Logistic Regression .......... training completed
+Model 5 - TF-IDF + Stop Words + Balanced LR ..... training completed
+
+
+======================================================================
+ 4) CLASSIFICATION REPORTS
+======================================================================
+
+----------------------------------------------------------------------
+ Model 1 - Count + Naive Bayes
+----------------------------------------------------------------------
+              precision    recall  f1-score   support
+
+         ham       0.98      1.00      0.99       903
+        spam       0.97      0.89      0.93       131
+
+    accuracy                           0.98      1034
+   macro avg       0.98      0.94      0.96      1034
+weighted avg       0.98      0.98      0.98      1034
+
+
+----------------------------------------------------------------------
+ Model 2 - TF-IDF + Naive Bayes
+----------------------------------------------------------------------
+              precision    recall  f1-score   support
+
+         ham       0.95      1.00      0.97       903
+        spam       1.00      0.61      0.76       131
+
+    accuracy                           0.95      1034
+   macro avg       0.97      0.81      0.87      1034
+weighted avg       0.95      0.95      0.95      1034
+
+
+----------------------------------------------------------------------
+ Model 3 - TF-IDF + Logistic Regression
+----------------------------------------------------------------------
+              precision    recall  f1-score   support
+
+         ham       0.96      1.00      0.98       903
+        spam       0.98      0.69      0.81       131
+
+    accuracy                           0.96      1034
+   macro avg       0.97      0.85      0.89      1034
+weighted avg       0.96      0.96      0.96      1034
+
+
+----------------------------------------------------------------------
+ Model 4 - Balanced Logistic Regression
+----------------------------------------------------------------------
+              precision    recall  f1-score   support
+
+         ham       0.98      0.98      0.98       903
+        spam       0.88      0.88      0.88       131
+
+    accuracy                           0.97      1034
+   macro avg       0.93      0.93      0.93      1034
+weighted avg       0.97      0.97      0.97      1034
+
+
+----------------------------------------------------------------------
+ Model 5 - TF-IDF + Stop Words + Balanced LR
+----------------------------------------------------------------------
+              precision    recall  f1-score   support
+
+         ham       0.98      0.99      0.99       903
+        spam       0.93      0.88      0.91       131
+
+    accuracy                           0.98      1034
+   macro avg       0.96      0.93      0.95      1034
+weighted avg       0.98      0.98      0.98      1034
+
+
+======================================================================
+ 5) CONFUSION MATRICES
+======================================================================
+
+Model 3 - TF-IDF + Logistic Regression
+[[901   2]
+ [ 40  91]]
+
+Model 4 - Balanced Logistic Regression
+[[887  16]
+ [ 16 115]]
+
+
+======================================================================
+ 6) MANUAL METRICS - MODEL 4
+======================================================================
+Precision : 0.8779
+Recall    : 0.8779
+F1-score  : 0.8779
+Accuracy  : 0.9691
+
+
+======================================================================
+ 7) WORDS THE MODEL LEARNED (MODEL 4)
+======================================================================
+
+Top spam words
+--------------
+ index  word        weight
+  1589  call      5.325885
+  6975  txt       4.661876
+  6678  text      3.965810
+  2953  free      3.679559
+  6394  stop      3.548066
+  4483  mobile    3.447262
+  7522  www       3.341368
+  7003  uk        3.339090
+  6825  to        3.021507
+   299  150p      3.009951
+  5629  reply     3.002535
+  1802  claim     2.996502
+  5934  service   2.891524
+  7589  your      2.839570
+  1722  chat      2.791604
+
+Top ham words
+-------------
+ index  word        weight
+  4354  me       -3.130418
+  4606  my       -2.734248
+  3725  it       -1.938747
+  4852  ok       -1.847713
+  6702  that     -1.801612
+  4206  lt       -1.798095
+  3225  gt       -1.780467
+  1882  come     -1.647409
+  3491  how      -1.626253
+   930  am       -1.568880
+  3331  he       -1.551709
+  1614  can      -1.511233
+  2118  da       -1.505804
+  1557  but      -1.464191
+  4117  ll       -1.451135
+
+
+======================================================================
+ 8) ERROR ANALYSIS (MODEL 4)
+======================================================================
+
+5 missed spam messages
+----------------------
+1. Not heard from U4 a while. Call me now am here ...
+2. Did you hear about the new \Divorce Barbie\"? I...
+3. Hi its LUCY Hubby at meetins all day Fri & I wi...
+4. Latest News! Police station toilet stolen, cops...
+5. Babe: U want me dont u baby! Im nasty and have ...
+
+5 false alarm messages
+----------------------
+1. Please protect yourself from e-threats. SIB nev...
+2. You call him now ok i said call him
+3. Sorry i missed your call. Can you please call b...
+4. I'm at home. Please call
+5. Can... I'm free...
+
+
+======================================================================
+ 9) NEW SMS PREDICTIONS (MODEL 4)
+======================================================================
+
+Message    : Congratulations! You won a free iPhone. Call now!
+Prediction : spam
+Spam prob. : 0.9139
+
+Message    : Hey, are you coming to class today?
+Prediction : ham
+Spam prob. : 0.1122
+
+Message    : URGENT! Claim your prize by clicking this link.
+Prediction : spam
+Spam prob. : 0.9564
+
+Message    : Hi friend, I will meet you tomorrow.
+Prediction : ham
+Spam prob. : 0.0933
+
+Message    : Free entry in our weekly competition. Reply now!
+Prediction : spam
+Spam prob. : 0.86
+
+
+######################################################################
+#  END OF OUTPUT
+######################################################################
