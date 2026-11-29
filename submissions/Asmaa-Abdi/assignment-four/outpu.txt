@@ -1,0 +1,20 @@
+raw 5582 | columns: ['label', 'text']
+  label                                               text
+0   ham         Watching tv lor. Nice one then i like lor.
+1   ham                        I want to go to perumbavoor
+2   ham  Its not the same here. Still looking for a job...
+3   ham  Hi frnd, which is best way to avoid missunders...
+4   ham  Ok i will tell her to stay out. Yeah its been ...
+missing value label     0
+text     20
+dtype: int64
+430
+label
+ham     4835
+spam     747
+Name: count, dtype: int64
+13.382300250806162
+before rows 5582 -> 5562
+Dropped duplicate: (5562, 2),  (5151, 2)
+clean dataset seved sucessfully
+dataset dataset/clean_sms.csv
