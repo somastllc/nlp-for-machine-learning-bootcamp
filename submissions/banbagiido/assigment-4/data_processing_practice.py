@@ -1,7 +1,6 @@
 import html
 import pandas as pd
 
-<<<<<<< HEAD
 # --------------------------------
 # 1) Explore the raw dataset
 # --------------------------------
@@ -179,4 +178,4 @@ for text in check[check["label"] == "ham"]["text"].head(3):
 print("Spam:")
 for text in check[check["label"] == "spam"]["text"].head(3):
     print("-", text)
->>>>>>> b31a6a0 (Fix answers and practice files)
+        b31a6a0 (Fix answers and practice files)
