@@ -1,0 +1,245 @@
+
+=== 1) INITIAL SNAPSHOT ===
+Rows: 5140 | Columns: ['label', 'text']
+  label                                               text
+0   ham         Watching tv lor. Nice one then i like lor.
+1   ham                        I want to go to perumbavoor
+2   ham  Its not the same here. Still looking for a job...
+3   ham  Hi frnd, which is best way to avoid missunders...
+4   ham  Ok i will tell her to stay out. Yeah its been ...
+
+=== MISSING VALUES ===
+label    0
+text     0
+dtype: int64
+
+=== LABEL VALUES ===
+label
+ham     4498
+spam     642
+Name: count, dtype: int64
+
+=== 2) DROP MISSING TEXT ===
+Rows: 5140 -> 5140
+
+=== 3) NORMALIZE LABELS ===
+label
+ham     4498
+spam     642
+Name: count, dtype: int64
+
+=== 4) DECODE HTML ENTITIES ===
+Messages with HTML entities: 0
+Before: Watching tv lor. Nice one then i like lor.
+After:  Watching tv lor. Nice one then i like lor.
+
+=== 5) NORMALIZE WHITESPACE ===
+Messages with extra spaces fixed: 0
+
+=== 6) REMOVE DUPLICATES ===
+Rows: 5140 -> 5140
+
+=== 7) FINAL SNAPSHOT ===
+Rows: 5140
+Missing text: 0
+Labels: {'ham': 4498, 'spam': 642}
+Spam share: 12.5 %
+
+Saved sample_data/clean_sms_spam.csv
+
+=== 1) LOAD THE CLEAN DATASET ===
+Rows: 5140 | Columns: ['label', 'text']
+Missing text: 0 | Duplicate text: 0
+Median words per message: 12.0
+Labels: {'ham': 4498, 'spam': 642}
+Spam share: 12.5 %
+Example ham:  Watching tv lor. Nice one then i like lor.
+Example spam: U are subscribed to the best Mobile Content Service in the UK for å£3 per 10 days until you send STOP to 82324. Helpline 08706091795
+
+======================================================================
+TASK 2b: LOAD CLEANED DATA AND SPLIT
+======================================================================
+
+=== 2) STRATIFIED TRAIN/TEST SPLIT ===
+Train set :  4112 messages, spam share 0.1250 (514 spam)
+Test set  :  1028 messages, spam share 0.1245 (128 spam)
+
+======================================================================
+TASK 3: FIVE PIPELINES AND CLASSIFICATION REPORTS
+======================================================================
+
+--- Model 1 CountVec + MultinomialNB ---
+              precision    recall  f1-score   support
+
+         ham     0.9868    0.9967    0.9917       900
+        spam     0.9748    0.9062    0.9393       128
+
+    accuracy                         0.9854      1028
+   macro avg     0.9808    0.9515    0.9655      1028
+weighted avg     0.9853    0.9854    0.9852      1028
+
+
+--- Model 2 Tfidf + MultinomialNB ---
+              precision    recall  f1-score   support
+
+         ham     0.9524    1.0000    0.9756       900
+        spam     1.0000    0.6484    0.7867       128
+
+    accuracy                         0.9562      1028
+   macro avg     0.9762    0.8242    0.8812      1028
+weighted avg     0.9583    0.9562    0.9521      1028
+
+
+--- Model 3 Tfidf + LogReg ---
+              precision    recall  f1-score   support
+
+         ham     0.9625    0.9989    0.9804       900
+        spam     0.9894    0.7266    0.8378       128
+
+    accuracy                         0.9650      1028
+   macro avg     0.9759    0.8627    0.9091      1028
+weighted avg     0.9659    0.9650    0.9626      1028
+
+
+--- Model 4 Tfidf + LogReg balanced ---
+              precision    recall  f1-score   support
+
+         ham     0.9900    0.9878    0.9889       900
+        spam     0.9154    0.9297    0.9225       128
+
+    accuracy                         0.9805      1028
+   macro avg     0.9527    0.9587    0.9557      1028
+weighted avg     0.9807    0.9805    0.9806      1028
+
+
+--- Model 5 Tfidf(stopwords) + LogReg balanced ---
+              precision    recall  f1-score   support
+
+         ham     0.9878    0.9878    0.9878       900
+        spam     0.9141    0.9141    0.9141       128
+
+    accuracy                         0.9786      1028
+   macro avg     0.9509    0.9509    0.9509      1028
+weighted avg     0.9786    0.9786    0.9786      1028
+
+
+======================================================================
+TASK 4: COMPARISON TABLE
+======================================================================
+                                      accuracy  spam_precision  spam_recall  spam_f1
+model                                                                               
+1 CountVec + MultinomialNB              0.9854          0.9748       0.9062   0.9393
+2 Tfidf + MultinomialNB                 0.9562          1.0000       0.6484   0.7867
+3 Tfidf + LogReg                        0.9650          0.9894       0.7266   0.8378
+4 Tfidf + LogReg balanced               0.9805          0.9154       0.9297   0.9225
+5 Tfidf(stopwords) + LogReg balanced    0.9786          0.9141       0.9141   0.9141
+
+Best spam recall: 4 Tfidf + LogReg balanced (0.9297)
+Tied models on best recall: ['4 Tfidf + LogReg balanced']
+
+Naive Bayes comparison (Count vs TF-IDF):
+  accuracy        Count=0.9854  TF-IDF=0.9562  -> Count
+  spam_precision  Count=0.9748  TF-IDF=1.0000  -> TF-IDF
+  spam_recall     Count=0.9062  TF-IDF=0.6484  -> Count
+  spam_f1         Count=0.9393  TF-IDF=0.7867  -> Count
+
+======================================================================
+TASK 5: CONFUSION MATRICES (models 3 and 4)
+======================================================================
+
+Model 3 Tfidf + LogReg
+Rows = actual, columns = predicted (order: ham, spam)
+             pred ham  pred spam
+actual ham        899          1
+actual spam        35         93
+TP=93  FP=1  FN=35  TN=899
+
+Model 4 Tfidf + LogReg balanced
+Rows = actual, columns = predicted (order: ham, spam)
+             pred ham  pred spam
+actual ham        889         11
+actual spam         9        119
+TP=119  FP=11  FN=9  TN=889
+
+======================================================================
+TASK 6: METRICS BY HAND (model 4)
+======================================================================
+TP=119, FP=11, FN=9, TN=889
+Precision = TP / (TP + FP) = 119 / (119 + 11) = 119/130 = 0.9154
+Recall    = TP / (TP + FN) = 119 / (119 + 9) = 119/128 = 0.9297
+F1        = 2PR / (P + R) = 2 x 0.9154 x 0.9297 / (0.9154 + 0.9297) = 0.9225
+Classification report (spam): precision=0.9154 recall=0.9297 f1=0.9225
+Match with report: True
+
+======================================================================
+TASK 7: CLASS IMBALANCE (model 3 vs model 4)
+======================================================================
+Model 3: caught spam (TP)=93, missed spam (FN)=35, false alarms (FP)=1
+Model 4: caught spam (TP)=119, missed spam (FN)=9, false alarms (FP)=11
+Extra spam caught by class_weight='balanced': 26
+Extra false alarms caused: 10
+
+======================================================================
+TASK 8: WHAT MODEL 4 LEARNED
+======================================================================
+Top 10 words pushing towards SPAM (largest positive weights):
+  call            +4.9784
+  txt             +4.7895
+  text            +3.7603
+  uk              +3.3687
+  reply           +3.3524
+  www             +3.3279
+  free            +3.2505
+  stop            +3.1991
+  150p            +3.1635
+  claim           +3.0990
+
+Top 10 words pushing towards HAM (most negative weights):
+  me              -2.9746
+  my              -2.5039
+  ok              -2.0718
+  that            -2.0283
+  it              -1.9415
+  am              -1.6905
+  come            -1.6215
+  can             -1.5759
+  but             -1.5704
+  da              -1.5403
+
+======================================================================
+TASK 9: ERROR ANALYSIS (model 4)
+======================================================================
+Missed spam in test set: 9   False alarms in test set: 11
+
+--- 5 missed spam messages (spam predicted as ham) ---
+ * Goal! Arsenal 4 (Henry, 7 v Liverpool 2 Henry scores with a simple shot from 6 yards from a pass by Bergkamp to give Arsenal a 2 goal margin after 78 mins.
+ * http//tms. widelive.com/index. wml?id=820554ad0a1705572711&first=trueåÁC C RingtoneåÁ
+ * In The Simpsons Movie released in July 2007 name the band that died at the start of the film? A-Green Day, B-Blue Day, C-Red Day. (Send A, B or C)
+ * ASKED 3MOBILE IF 0870 CHATLINES INCLU IN FREE MINS. INDIA CUST SERVs SED YES. L8ER GOT MEGA BILL. 3 DONT GIV A SHIT. BAILIFF DUE IN DAYS. I O å£250 3 WANT å£800
+ * You will be receiving this week's Triple Echo ringtone shortly. Enjoy it!
+
+--- 5 false alarms (ham predicted as spam) ---
+ * Have you heard from this week?
+ * Your account has been refilled successfully by INR <DECIMAL> . Your KeralaCircle prepaid account balance is Rs <DECIMAL> . Your Transaction ID is KR <#> .
+ * \Hi missed your Call and my mumHas beendropping red wine all over theplace! what is your adress?\""
+ * Host-based IDPS for linux systems.
+ * Why didn't u call on your lunch?
+
+======================================================================
+TASK 10: NEW MESSAGES (model 4)
+======================================================================
+
+Message : CONGRATULATIONS! You have won a FREE $1000 gift card. Click http://claim-prize.example now to claim your reward!
+Intended: spam | Predicted: spam | P(spam) = 0.9796 | OK
+
+Message : URGENT: Your bank account is suspended. Call 0800 123 456 immediately to verify your details and avoid closure.
+Intended: spam | Predicted: spam | P(spam) = 0.8489 | OK
+
+Message : Win a free iPhone! Text WIN to 80085 now. Reply STOP to opt out. T&Cs apply.
+Intended: spam | Predicted: spam | P(spam) = 0.9899 | OK
+
+Message : Hey, are we still meeting for lunch tomorrow? Let me know what time works for you.
+Intended: ham | Predicted: ham | P(spam) = 0.0448 | OK
+
+Message : I'll be late to the lecture, please save me a seat and send me the slides afterwards.
+Intended: ham | Predicted: ham | P(spam) = 0.1086 | OK
