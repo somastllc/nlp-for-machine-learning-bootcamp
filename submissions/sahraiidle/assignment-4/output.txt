@@ -1,0 +1,220 @@
+
+=== 1) EXPLORE THE RAW DATASET ===
+Rows: 5582
+Columns: ['label', 'text']
+Missing text: 20
+Duplicate text: 430
+Label counts:
+label
+ham      4822
+spam      745
+HAM         5
+Ham         4
+ham.        3
+Spam        1
+ ham        1
+Spam        1
+Name: count, dtype: int64
+Spam share: 13.38 %
+
+=== 2) REMOVE MISSING TEXT ===
+Rows: 5582 -> 5562
+
+=== 3) NORMALIZE LABELS ===
+label
+ham     4815
+spam     747
+Name: count, dtype: int64
+
+=== 4) REMOVE DUPLICATE TEXT ===
+Rows: 5562 -> 5151
+
+=== 5) FINAL CLEAN DATASET ===
+Rows: 5151
+Missing text: 0
+Duplicate text: 0
+Labels:
+label
+ham     4498
+spam     653
+Name: count, dtype: int64
+Spam share: 12.68 %
+
+=== 6) SAVE CLEAN DATASET ===
+Saved: dataset/clean_sms_spam_practice.csv
+
+=== 1) LOAD CLEANED DATASET ===
+Rows: 5151
+Columns: ['label', 'text']
+Labels: {'ham': 4498, 'spam': 653}
+Spam share: 12.68 %
+
+=== 2) STRATIFIED TRAIN/TEST SPLIT ===
+Training messages: 4120
+Training spam share: 12.67 %
+Test messages: 1031
+Test spam share: 12.71 %
+
+=== 1. CountVectorizer + MultinomialNB ===
+              precision    recall  f1-score   support
+
+         ham       0.98      1.00      0.99       900
+        spam       0.97      0.89      0.93       131
+
+    accuracy                           0.98      1031
+   macro avg       0.98      0.94      0.96      1031
+weighted avg       0.98      0.98      0.98      1031
+
+
+=== 2. TF-IDF + MultinomialNB ===
+              precision    recall  f1-score   support
+
+         ham       0.95      1.00      0.97       900
+        spam       1.00      0.63      0.78       131
+
+    accuracy                           0.95      1031
+   macro avg       0.97      0.82      0.87      1031
+weighted avg       0.96      0.95      0.95      1031
+
+
+=== 3. TF-IDF + Logistic Regression ===
+              precision    recall  f1-score   support
+
+         ham       0.97      1.00      0.98       900
+        spam       0.99      0.77      0.87       131
+
+    accuracy                           0.97      1031
+   macro avg       0.98      0.88      0.93      1031
+weighted avg       0.97      0.97      0.97      1031
+
+
+=== 4. TF-IDF + Balanced Logistic Regression ===
+              precision    recall  f1-score   support
+
+         ham       0.99      0.99      0.99       900
+        spam       0.94      0.92      0.93       131
+
+    accuracy                           0.98      1031
+   macro avg       0.96      0.95      0.96      1031
+weighted avg       0.98      0.98      0.98      1031
+
+
+=== 5. TF-IDF + English Stopwords + Balanced Logistic Regression ===
+              precision    recall  f1-score   support
+
+         ham       0.99      0.99      0.99       900
+        spam       0.92      0.90      0.91       131
+
+    accuracy                           0.98      1031
+   macro avg       0.95      0.94      0.95      1031
+weighted avg       0.98      0.98      0.98      1031
+
+
+=== 4) MODEL COMPARISON ===
+                                                    Accuracy  ...  Spam F1
+1. CountVectorizer + MultinomialNB                     0.984  ...    0.932
+2. TF-IDF + MultinomialNB                              0.953  ...    0.776
+3. TF-IDF + Logistic Regression                        0.970  ...    0.867
+4. TF-IDF + Balanced Logistic Regression               0.982  ...    0.927
+5. TF-IDF + English Stopwords + Balanced Logist...     0.978  ...    0.911
+
+[5 rows x 4 columns]
+
+Best spam recall: 4. TF-IDF + Balanced Logistic Regression
+Spam recall: 0.916
+
+Naive Bayes comparison:
+CountVectorizer spam recall: 0.893
+TF-IDF spam recall: 0.634
+
+=== 5) CONFUSION MATRIX: MODEL 3 ===
+Rows = actual, columns = predicted
+             Predicted spam  Predicted ham
+Actual spam             101             30
+Actual ham                1            899
+
+=== MODEL 3 VALUES ===
+TP: 101
+FP: 1
+FN: 30
+TN: 899
+
+=== 5) CONFUSION MATRIX: MODEL 4 ===
+Rows = actual, columns = predicted
+             Predicted spam  Predicted ham
+Actual spam             120             11
+Actual ham                8            892
+
+=== MODEL 4 VALUES ===
+TP: 120
+FP: 8
+FN: 11
+TN: 892
+
+=== 6) MODEL 4 METRICS BY HAND ===
+Precision = TP / (TP + FP) = 120 / 128 = 0.9375
+Recall = TP / (TP + FN) = 120 / 131 = 0.916
+F1 = 2 * Precision * Recall / (Precision + Recall) = 0.9266
+
+Classification report values:
+Precision: 0.9375
+Recall: 0.916
+F1: 0.9266
+
+=== 7) CLASS IMBALANCE COMPARISON ===
+Model 3 spam caught: 101
+Model 4 spam caught: 120
+Additional spam caught: 19
+Model 3 false alarms: 1
+Model 4 false alarms: 8
+Additional false alarms: 7
+
+=== 8) WHAT MODEL 4 LEARNED ===
+10 strongest positive spam features:
+  call | weight: 5.0069
+  txt | weight: 4.8318
+  text | weight: 3.6146
+  free | weight: 3.471
+  claim | weight: 3.2631
+  stop | weight: 3.2196
+  reply | weight: 3.1988
+  mobile | weight: 3.1588
+  www | weight: 3.1506
+  150p | weight: 2.9601
+
+10 strongest negative ham features:
+  me | weight: -2.9767
+  my | weight: -2.6248
+  ok | weight: -2.0668
+  that | weight: -1.9079
+  lt | weight: -1.8808
+  gt | weight: -1.8742
+  come | weight: -1.7683
+  it | weight: -1.6595
+  can | weight: -1.6399
+  how | weight: -1.6125
+
+=== 9) ERROR ANALYSIS ===
+Missed spam: 11
+False alarms: 8
+
+Five missed spam messages:
+ - ringtoneking 84484
+ - Sorry I missed your call let's talk when you have the time. I'm on 07090201529
+ - dating:i have had two of these. Only started after i sent a text to talk sport radio last week. Any connection do you think or coincidence?
+ - 2/2 146tf150p
+ - Goal! Arsenal 4 (Henry, 7 v Liverpool 2 Henry scores with a simple shot from 6 yards from a pass by Bergkamp to give Arsenal a 2 goal margin after 78 mins.
+
+Five false alarms:
+ - Host-based IDPS for linux systems.
+ - Have you heard from this week?
+ - Why didn't u call on your lunch?
+ - I liked the new mobile
+ - Waiting for your call.
+
+=== 10) NEW MESSAGE PREDICTIONS ===
+spam | spam probability: 0.969 | Congratulations! You have won a free cash prize. Claim it now!
+spam | spam probability: 0.966 | URGENT! Call now to receive your £1000 reward.
+ham | spam probability: 0.085 | Are we still meeting for lunch tomorrow?
+ham | spam probability: 0.352 | Please send me the notes from today's class.
+ham | spam probability: 0.041 | Hey, can you call me when you get home?
