@@ -4,136 +4,130 @@
 
 ## 1. Supervised text classification
 
-**Definition.** Supervised text classification is the task of learning a function that maps a piece of text (an email, an SMS, a review, a news article) to a label from a fixed set, using a training set of texts whose correct labels are already known. The model sees labelled examples, finds statistical regularities between the words in the text and the labels, and then applies them to new texts it has never seen (Jurafsky & Martin, 2024, ch. 4; Sebastiani, 2002). The word *supervised* means that a human (or some trusted process) supplied the answers during training.
+Supervised text classification means learning a rule that assigns a label to a text, using training examples whose labels are already known. The model reads many labelled documents, finds which words and word patterns go with which label, and then applies that knowledge to new documents [1][2]. A typical workflow has three stages: convert the text to numeric features (word counts or TF-IDF), fit a classifier on those features, and evaluate it on documents it has not seen.
 
-A typical pipeline has three steps: (1) turn text into numbers (features, for example word counts or TF-IDF weights); (2) fit a classifier on those features; (3) evaluate on held-out data.
-
-| Type | Definition | Real-life example |
+| Type | Definition | Example |
 |---|---|---|
-| **Binary** | Exactly two classes; each text gets one of them. | An SMS is either *spam* or *ham* (not spam). |
-| **Multiclass** | Three or more classes; each text gets exactly **one** class. | A news article is assigned to one of *sports, politics, business, technology*. |
-| **Multilabel** | Several labels exist and each text can have **zero, one or many** of them at the same time. | A Stack Overflow question tagged with *python*, *pandas* and *dataframe* simultaneously. |
+| Binary | Two classes; each text receives exactly one. | An SMS is spam or ham. |
+| Multiclass | Three or more classes; each text receives exactly one. | A news article is placed in sports, politics, business or technology. |
+| Multilabel | Several labels; each text can receive none, one or many. | A programming question tagged `python`, `pandas` and `dataframe` at once. |
 
-In binary and multiclass problems the classes are mutually exclusive; in multilabel problems the labels are independent yes/no decisions (often handled as one binary classifier per label).
+The key difference is that classes in binary and multiclass problems exclude each other, while multilabel labels are independent yes/no decisions, which are often implemented as one binary classifier per label [2].
 
 ## 2. Train/test split, stratification, duplicates and the test set
 
-**Train/test split.** We divide the labelled data into a **training set** (used to fit the model) and a **test set** (used once, at the end, to estimate how well the model will work on new data). Measuring performance on the same data used for training is misleading, because a model can simply memorise the training examples; the test set gives an honest estimate of *generalisation* (Hastie, Tibshirani & Friedman, 2009, ch. 7). In scikit-learn this is done with `train_test_split`, for example with `test_size=0.2`.
+A model fitted on some data will usually score better on that data than on new data, because it can memorise details of the training examples. To estimate real performance, the labelled data is divided into a training set, used to fit the model, and a test set, used to measure it [3]. In scikit-learn this is done with `train_test_split`, and `test_size=0.2` reserves 20% of the rows for testing [4].
 
-**Stratification.** With random splitting, the class proportions in the train and test sets can drift, especially when one class is rare. *Stratified* splitting forces both sets to keep (almost) the same class proportions as the full dataset (scikit-learn developers, 2024). If spam is 13% of all messages, a stratified split gives roughly 13% spam in both train and test. This makes the evaluation more stable and prevents an unlucky split with too few positives in the test set.
+Stratification keeps the class proportions the same in both parts. With plain random sampling, a rare class can end up over- or under-represented in the test set by chance. Passing `stratify=y` to `train_test_split` prevents this [4]. For a dataset with about 13% spam, both parts keep roughly 13% spam.
 
-**Why duplicates must be removed before splitting.** If the same message appears several times, a copy may land in the training set and another copy in the test set. The model then "predicts" a test message that it has literally seen during training, so test scores become too optimistic. This is a form of **data leakage**. Removing duplicates first guarantees that the test messages are genuinely unseen. (Duplicates also give repeated messages extra weight during training.)
+Duplicates must be removed before splitting. If an identical message lands in both the training and the test set, the model is tested on something it has already seen, so the score is inflated. This is a form of data leakage. Removing duplicates first guarantees that each test message is new to the model.
 
-**Why the test set must never influence model choices.** If we try many models, features or hyperparameters and keep the one that scores best on the test set, then the test set has been used for selection. The reported score is then biased upward because we picked the configuration that happened to fit that particular sample best; the test set is no longer an unbiased estimate of future performance (Hastie et al., 2009; Raschka, 2018). Choices should be made with cross-validation or a separate validation set taken from the training data; the test set is touched once, for the final report.
+The test set must not influence model choices. If several models, features or settings are compared on the test set and the best one is kept, the test score becomes an optimistic estimate, because the choice itself was fitted to that sample [3][5]. Model selection should use cross-validation or a validation set taken from the training data, and the test set is used once at the end.
 
 ## 3. Multinomial Naive Bayes
 
-**How it classifies.** Naive Bayes applies Bayes' rule. For a document *d* with words *w₁ … wₙ* and a class *c*:
+Naive Bayes classifies a document *d* by choosing the class *c* with the highest posterior probability. From Bayes' rule, and dropping the denominator that is the same for all classes [1][6]:
 
-> P(c | d) ∝ P(c) × P(w₁ | c) × P(w₂ | c) × … × P(wₙ | c)
+$$\hat{c} = \arg\max_c \; P(c)\prod_{i=1}^{n} P(w_i \mid c)$$
 
-The classifier computes this score for every class and predicts the class with the highest value (Jurafsky & Martin, 2024, ch. 4; Manning, Raghavan & Schütze, 2008, ch. 13).
+Here *P(c)* is the prior, the fraction of training documents in class *c*, and *P(w | c)* is the probability of word *w* in class *c*. In the multinomial model it is estimated from word counts with add-α smoothing:
 
-- **Prior P(c):** how common the class is in the training data (for example, the fraction of spam messages).
-- **Likelihood P(w | c):** in the *multinomial* model, the probability of word *w* appearing in a document of class *c*, estimated from word counts in that class: (count of *w* in class *c* + α) / (total words in class *c* + α × vocabulary size). The α (usually 1) is **Laplace/additive smoothing**, which prevents a word never seen in a class from producing a probability of zero.
-- In practice, log-probabilities are summed to avoid numerical underflow.
+$$P(w \mid c) = \frac{\text{count}(w, c) + \alpha}{\sum_{w'} \text{count}(w', c) + \alpha |V|}$$
 
-The multinomial model uses word **counts** (a word appearing three times counts three times); TF-IDF values, though not integers, also work in practice.
+Smoothing prevents a word that never occurred in a class from setting the whole product to zero. In practice the logarithms of the probabilities are added to avoid numerical underflow [1].
 
-**The "naive" assumption.** Naive Bayes assumes that, given the class, all words are **conditionally independent** of each other and their positions do not matter (bag of words). In reality words are strongly related ("free" and "prize" tend to occur together in spam), so the assumption is false.
-
-**Why it still works well for text.**
-
-1. For *classification*, we only need the correct class to have the highest score, not accurate probabilities. Domingos & Pazzani (1997) showed that Naive Bayes can be optimal even when the independence assumption is violated, because dependencies often affect all classes in a similar way and cancel out in the comparison.
-2. Text has many features and relatively little data per feature; a simple model with very few parameters has low variance and rarely overfits (Ng & Jordan, 2001).
-3. Training is just counting, so it is extremely fast and scales to large vocabularies.
-4. Strongly indicative words ("winner", "claim", "txt") dominate the sum, so even rough probabilities give the right decision.
-
-Its weakness is that the probabilities it outputs are usually over-confident (close to 0 or 1) and poorly calibrated (Rennie et al., 2003).
+The naive assumption is that, given the class, words are conditionally independent and their order does not matter. This is clearly false: "free" and "prize" occur together far more often than chance in spam. The model still works for text for several reasons. Classification only needs the correct class to receive the highest score, not accurate probabilities, and Domingos and Pazzani showed that the classifier can be optimal under zero-one loss even when the independence assumption is strongly violated [7]. Text also has many features and little data for each, so a model with few parameters has low variance, and Naive Bayes can reach its best accuracy with fewer training examples than logistic regression [8]. Its main weakness is that the probabilities it outputs are often too extreme, so they should not be read as calibrated confidence [9].
 
 ## 4. Logistic Regression
 
-**How it classifies.** Logistic regression is a **discriminative** linear model: it directly models P(class | text). Each document is a feature vector **x** (for example TF-IDF weights); the model learns one weight *wⱼ* per feature and a bias *b*. It computes a score
+Logistic regression is a discriminative linear model: it models *P(class | text)* directly. Each document is a feature vector **x** (for example TF-IDF values), and the model learns a weight *w_j* for every feature and a bias *b*. It computes a score and turns it into a probability with the sigmoid function [1]:
 
-> z = w · x + b
+$$z = \mathbf{w}\cdot\mathbf{x} + b, \qquad P(\text{spam}\mid \mathbf{x}) = \frac{1}{1 + e^{-z}}$$
 
-and converts it to a probability with the sigmoid (logistic) function:
+With the default threshold, a message is labelled spam when this probability is at least 0.5, which is the same as *z ≥ 0*. The weights are found by minimising the log-loss, normally with L2 regularisation to limit overfitting [1].
 
-> P(spam | x) = 1 / (1 + e^(−z))
+The sign and size of a weight show how a feature affects the decision. A positive weight raises the log-odds of spam, a negative weight lowers them, and a weight near zero means the word adds little. Increasing a feature by one unit multiplies the odds of spam by *e^(w_j)* when the other features are fixed [1].
 
-By default, the message is classified as spam if this probability is ≥ 0.5 (equivalently z ≥ 0). Training finds the weights that minimise the **log-loss** (cross-entropy), usually with L2 regularisation to prevent overfitting (Jurafsky & Martin, 2024, ch. 5).
-
-**What the weights mean.** Each weight tells how a feature pushes the score. A **positive** weight on a word increases the log-odds of the positive class (spam); a **negative** weight pushes toward the other class (ham); a weight near zero means the word is not informative. Precisely, increasing a feature by one unit multiplies the odds of the positive class by e^(wⱼ), all other features held fixed.
-
-**Inspecting the model.** After training, we pair each weight with its word (from the vectorizer's vocabulary), sort them, and look at the largest positive and most negative ones. This reveals what the model relies on, lets us check whether it uses sensible signals (e.g. "claim", "prize", "urgent" for spam), and can expose problems such as dataset artefacts or spurious correlations (Ribeiro, Singh & Guestrin, 2016). Caveat: correlated features share weight, so a low weight does not always mean a word is unimportant.
+To inspect what the model learned, each weight is matched to its word through the vectorizer vocabulary, then sorted. The largest positive and most negative weights show which words the model relies on. This helps to check that the model uses sensible signals such as "prize" or "claim" and not accidental patterns in the dataset [10]. A limitation is that correlated words share weight, so a small weight does not always mean that a word is unimportant.
 
 ## 5. Precision, recall, F1 and accuracy
 
-With spam as the **positive** class, the confusion matrix has four cells:
+With spam as the positive class, the confusion matrix contains four counts [11]:
 
 | | Predicted ham | Predicted spam |
 |---|---|---|
-| **Actually ham** | TN (true negative) | FP (false positive: a false alarm) |
-| **Actually spam** | FN (false negative: missed spam) | TP (true positive) |
+| Actual ham | TN | FP (false alarm) |
+| Actual spam | FN (missed spam) | TP |
 
-- **Accuracy** = (TP + TN) / (TP + TN + FP + FN): the share of all predictions that are correct.
-- **Precision** = TP / (TP + FP): of the messages flagged as spam, how many really are spam.
-- **Recall** (sensitivity) = TP / (TP + FN): of all real spam, how much was caught.
-- **F1** = 2 × precision × recall / (precision + recall): the harmonic mean of precision and recall; it is low if either one is low.
+$$\text{Accuracy}=\frac{TP+TN}{TP+TN+FP+FN},\quad \text{Precision}=\frac{TP}{TP+FP},\quad \text{Recall}=\frac{TP}{TP+FN},\quad F_1=\frac{2PR}{P+R}$$
 
-**Why accuracy misleads on imbalanced data.** Suppose 87% of messages are ham. A useless model that always predicts "ham" gets 87% accuracy while catching **0%** of spam (recall = 0). Because the majority class dominates the count, accuracy hides poor performance on the minority class, which is usually the class we care about (He & Garcia, 2009; Saito & Rehmsmeier, 2015). Per-class precision, recall and F1 give a more honest picture.
+Precision answers how many of the messages flagged as spam really are spam. Recall answers how much of the real spam was caught. F1 is the harmonic mean of the two, so it is low when either one is low.
+
+Accuracy can mislead on imbalanced data. If 87% of messages are ham, a model that always predicts ham reaches 87% accuracy and catches no spam at all. The majority class dominates the count, so accuracy hides failure on the minority class, which is usually the class that matters [11][12]. Per-class precision, recall and F1 give a more honest view.
 
 ## 6. Handling class imbalance
 
-| Method | How it works | Trade-off |
+| Method | What it does | Trade-off |
 |---|---|---|
-| **Class weights** (e.g. `class_weight='balanced'`) | Errors on the minority class get a larger penalty in the loss; the weight is inversely proportional to class frequency. | Usually raises minority recall but lowers precision (more false alarms). No data is changed, so it is cheap. |
-| **Oversampling** (random, or SMOTE; Chawla et al., 2002) | Duplicate or synthesise minority examples until classes are balanced. | Increases minority recall; random duplication can cause overfitting, and synthetic text examples are hard to make meaningful. |
-| **Undersampling** | Remove majority-class examples. | Fast and balances classes, but throws away information and may hurt overall performance. |
-| **Changing the decision threshold** | Predict spam when P(spam) ≥ t instead of 0.5, with t chosen on validation data. | Lowering t increases recall and reduces precision; raising t does the opposite. The model itself is unchanged (Elkan, 2001). Needs reasonably calibrated probabilities. |
-| **Better metrics / cost-sensitive evaluation** | Use precision, recall, F1 or precision–recall curves; assign explicit costs to FP and FN. | Does not change the model by itself but ensures we optimise what matters. |
+| Class weights | Errors on the minority class cost more in the loss. In scikit-learn, `class_weight="balanced"` uses *n_samples / (n_classes × class_count)* [17]. | Usually raises minority recall and lowers precision, since the model accepts more false alarms. The data is unchanged. |
+| Oversampling (random, SMOTE) | Duplicates or synthesises minority examples [13]. | Can improve minority recall, but random duplication risks overfitting and synthetic text examples are hard to make realistic. |
+| Undersampling | Removes majority-class examples [12]. | Balances the classes cheaply but discards information. |
+| Decision threshold | Predicts spam when *P(spam) ≥ t* for a chosen *t* instead of 0.5. | Lowering *t* trades precision for recall and raising it does the reverse. The model is unchanged, and the probabilities should be reasonably calibrated [14]. |
 
-The common theme is that these methods **move the balance between false positives and false negatives**; none of them makes the model better at the underlying problem for free.
+All of these methods move the balance between false positives and false negatives. None removes the underlying difficulty, so the right choice depends on which error is more costly in the application [14].
 
 ## 7. Case study: SMS spam filtering
 
-**Source.** Almeida, T. A., Gómez Hidalgo, J. M., & Yamakami, A. (2011). *Contributions to the study of SMS spam filtering: new collection and results.* Proceedings of the 11th ACM Symposium on Document Engineering (DocEng '11), 259–262. https://doi.org/10.1145/2034691.2034742 — Dataset: https://archive.ics.uci.edu/dataset/228/sms+spam+collection
+The study is Almeida, Gómez Hidalgo and Yamakami (2011), published at the ACM Symposium on Document Engineering [15].
 
-- **Data:** The authors built the **SMS Spam Collection**, with 5,574 English messages labelled *ham* (4,827, about 86.6%) or *spam* (747, about 13.4%), gathered from public sources. The dataset is strongly imbalanced.
-- **Features:** Text was tokenised into words (bag of words), with experiments on lower-casing and tokenisation choices; SMS-specific problems (short length, abbreviations, informal spelling) were discussed.
-- **Models compared:** Several well-known classifiers, including Naive Bayes variants, Support Vector Machines, k-nearest neighbours and others, compared using cross-validation.
-- **Results:** The SVM gave the best overall results, with a high spam-catching rate and a low rate of blocked legitimate messages; Naive Bayes-based methods were competitive and very fast.
-
-*Verify the exact figures in the paper before submitting.*
+- **Data.** The authors released the SMS Spam Collection, which they describe as a real, public and non-encoded collection and the largest of its kind known to them at that time. It contains 5,574 English messages, 4,827 ham (86.6%) and 747 spam (13.4%). The messages come from a UK forum where users report spam (425 spam messages), the NUS SMS Corpus, volunteer contributions and an earlier SMS spam corpus [16].
+- **Task.** The paper notes that SMS messages are short, so content-based filters can lose accuracy, and that public SMS datasets for comparing classifiers were scarce [15].
+- **Models and result.** Several established machine learning methods were compared, and the support vector machine outperformed the others, so the authors propose it as a baseline for later work [15].
+- **Limitation of this summary.** The paper's exact feature settings, the list of all compared models and its numeric scores were not checked here, so they are not reported.
 
 ## References
 
-Each entry has a link (DOI, arXiv or publisher/author page). Open each one before submitting to confirm it loads and matches what you cite.
+[1] D. Jurafsky and J. H. Martin, *Speech and Language Processing*, 3rd ed. draft, ch. 4–5. https://web.stanford.edu/~jurafsky/slp3/
 
-- Almeida, T. A., Gómez Hidalgo, J. M., & Yamakami, A. (2011). Contributions to the study of SMS spam filtering: new collection and results. *Proceedings of the 11th ACM Symposium on Document Engineering (DocEng '11)*, 259–262. https://doi.org/10.1145/2034691.2034742
-- Almeida, T. A., & Gómez Hidalgo, J. M. (n.d.). SMS Spam Collection (dataset, UCI Machine Learning Repository). https://archive.ics.uci.edu/dataset/228/sms+spam+collection
-- Chawla, N. V., Bowyer, K. W., Hall, L. O., & Kegelmeyer, W. P. (2002). SMOTE: Synthetic minority over-sampling technique. *Journal of Artificial Intelligence Research, 16*, 321–357. https://doi.org/10.1613/jair.953 (free copy: https://arxiv.org/abs/1106.1813)
-- Domingos, P., & Pazzani, M. (1997). On the optimality of the simple Bayesian classifier under zero-one loss. *Machine Learning, 29*, 103–130. https://doi.org/10.1023/A:1007413511361
-- Elkan, C. (2001). The foundations of cost-sensitive learning. *Proceedings of IJCAI 2001*, 973–978. https://ijcai.org/proceedings/2001/133
-- Hastie, T., Tibshirani, R., & Friedman, J. (2009). *The Elements of Statistical Learning* (2nd ed.). Springer. https://doi.org/10.1007/978-0-387-84858-7 (free PDF: https://hastie.su.domains/ElemStatLearn/)
-- He, H., & Garcia, E. A. (2009). Learning from imbalanced data. *IEEE Transactions on Knowledge and Data Engineering, 21*(9), 1263–1284. https://doi.org/10.1109/TKDE.2008.239
-- Jurafsky, D., & Martin, J. H. (2024). *Speech and Language Processing* (3rd ed. draft), ch. 4 (Naive Bayes) and ch. 5 (Logistic Regression). https://web.stanford.edu/~jurafsky/slp3/
-- Manning, C. D., Raghavan, P., & Schütze, H. (2008). *Introduction to Information Retrieval*, ch. 13. Cambridge University Press. https://nlp.stanford.edu/IR-book/
-- Ng, A. Y., & Jordan, M. I. (2001). On discriminative vs. generative classifiers: A comparison of logistic regression and naive Bayes. *Advances in Neural Information Processing Systems 14 (NIPS 2001)*. https://ai.stanford.edu/~ang/papers/nips01-discriminativegenerative.pdf
-- Raschka, S. (2018). Model evaluation, model selection, and algorithm selection in machine learning. arXiv:1811.12808. https://arxiv.org/abs/1811.12808
-- Rennie, J. D. M., Shih, L., Teevan, J., & Karger, D. R. (2003). Tackling the poor assumptions of naive Bayes text classifiers. *Proceedings of ICML 2003*, 616–623. https://web.stanford.edu/class/cs276/handouts/rennie.icml03.pdf
-- Ribeiro, M. T., Singh, S., & Guestrin, C. (2016). "Why should I trust you?": Explaining the predictions of any classifier. *KDD 2016*. https://arxiv.org/abs/1602.04938
-- Saito, T., & Rehmsmeier, M. (2015). The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets. *PLoS ONE, 10*(3), e0118432. https://doi.org/10.1371/journal.pone.0118432
-- Sebastiani, F. (2002). Machine learning in automated text categorization. *ACM Computing Surveys, 34*(1), 1–47. https://doi.org/10.1145/505282.505283 (free copy: https://arxiv.org/abs/cs/0110053)
-- scikit-learn developers. User guide: model evaluation and `train_test_split`. https://scikit-learn.org/stable/modules/cross_validation.html and https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html
+[2] F. Sebastiani, "Machine learning in automated text categorization," *ACM Computing Surveys*, 34(1), 1–47, 2002. https://doi.org/10.1145/505282.505283
+
+[3] T. Hastie, R. Tibshirani and J. Friedman, *The Elements of Statistical Learning*, 2nd ed., Springer, 2009. https://doi.org/10.1007/978-0-387-84858-7
+
+[4] scikit-learn developers, `sklearn.model_selection.train_test_split`. https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html
+
+[5] S. Raschka, "Model evaluation, model selection, and algorithm selection in machine learning," arXiv:1811.12808, 2018. https://arxiv.org/abs/1811.12808
+
+[6] C. D. Manning, P. Raghavan and H. Schütze, *Introduction to Information Retrieval*, ch. 13, Cambridge University Press, 2008. https://nlp.stanford.edu/IR-book/
+
+[7] P. Domingos and M. Pazzani, "On the optimality of the simple Bayesian classifier under zero-one loss," *Machine Learning*, 29, 103–130, 1997. https://doi.org/10.1023/A:1007413511361
+
+[8] A. Y. Ng and M. I. Jordan, "On discriminative vs. generative classifiers: a comparison of logistic regression and naive Bayes," *NIPS 14*, 2001. https://ai.stanford.edu/~ang/papers/nips01-discriminativegenerative.pdf
+
+[9] J. D. M. Rennie, L. Shih, J. Teevan and D. R. Karger, "Tackling the poor assumptions of naive Bayes text classifiers," *ICML 2003*, 616–623. https://web.stanford.edu/class/cs276/handouts/rennie.icml03.pdf
+
+[10] M. T. Ribeiro, S. Singh and C. Guestrin, "Why should I trust you?: Explaining the predictions of any classifier," *KDD 2016*. https://arxiv.org/abs/1602.04938
+
+[11] T. Saito and M. Rehmsmeier, "The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets," *PLoS ONE*, 10(3), e0118432, 2015. https://doi.org/10.1371/journal.pone.0118432
+
+[12] H. He and E. A. Garcia, "Learning from imbalanced data," *IEEE Trans. Knowledge and Data Engineering*, 21(9), 1263–1284, 2009. https://doi.org/10.1109/TKDE.2008.239
+
+[13] N. V. Chawla, K. W. Bowyer, L. O. Hall and W. P. Kegelmeyer, "SMOTE: Synthetic minority over-sampling technique," *JAIR*, 16, 321–357, 2002. https://doi.org/10.1613/jair.953
+
+[14] C. Elkan, "The foundations of cost-sensitive learning," *IJCAI 2001*, 973–978. https://ijcai.org/proceedings/2001/133
+
+[15] T. A. Almeida, J. M. Gómez Hidalgo and A. Yamakami, "Contributions to the study of SMS spam filtering: new collection and results," *DocEng '11*, 259–262, 2011. https://doi.org/10.1145/2034691.2034742
+
+[16] T. A. Almeida and J. M. Gómez Hidalgo, SMS Spam Collection, UCI Machine Learning Repository. https://archive.ics.uci.edu/dataset/228/sms+spam+collection
+
+[17] scikit-learn developers, `sklearn.linear_model.LogisticRegression`. https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html
 
 ---
 
 # Part B – Practical
 
-> All numbers below must come from your own `output.txt`. Replace every **[FILL]** after running:
-> `python data_processing_practice.py > output.txt` then `python classification_practice.py >> output.txt`
+The experimental results of Part B depend on the output of the two scripts on `dataset/sms_spam.csv`. That dataset was not available when this report was written, so no results are reported below and none were estimated. This section lists what must be filled from `output.txt`.
 
+<<<<<<< HEAD
 ## Comparison table (Task 4)
 
 | Model | Accuracy | Spam precision | Spam recall | Spam F1 |
@@ -173,3 +167,11 @@ Each entry has a link (DOI, arXiv or publisher/author page). Open each one befor
 
 **Task 10: New messages.** [FILL: table of my five messages, predicted label and P(spam)]. [FILL: which one was wrong or uncertain, and why.]
 
+=======
+| Item | Source in output.txt |
+|---|---|
+| Comparison table (accuracy, spam precision, recall, F1 for models 1–5) | Section 4 |
+| Hand calculation for model 4 | Section 6 |
+| Short answers for Tasks 1–10 | Sections 1–10 |
+| Final model recommendation | Sections 4, 5 and 7 |
+>>>>>>> b31a6a0 (Fix answers and practice files)
