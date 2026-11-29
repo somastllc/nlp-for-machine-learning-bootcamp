@@ -1,0 +1,313 @@
+==================================================
+STEP 1: LOADING DATASET
+==================================================
+Dataset loaded successfully!
+
+STEP 1: DATASET INFORMATION
+Dataset shape: (5582, 2)
+
+Column names:
+Index(['label', 'text'], dtype='str')
+
+First 5 messages:
+  label                                               text
+0   ham         Watching tv lor. Nice one then i like lor.
+1   ham                        I want to go to perumbavoor
+2   ham  Its not the same here. Still looking for a job...
+3   ham  Hi frnd, which is best way to avoid missunders...
+4   ham  Ok i will tell her to stay out. Yeah its been ...
+
+Data types:
+label    str
+text     str
+dtype: object
+
+STEP 2: CLEANING LABELS
+Labels after cleaning:
+label
+ham     4835
+spam     747
+Name: count, dtype: int64
+
+STEP 3: HANDLING MISSING VALUES
+Missing text before cleaning: 20
+Missing text after cleaning: 0
+Rows remaining: 5562
+
+STEP 4: REMOVING DUPLICATES
+Duplicates before cleaning: 411
+Duplicates after cleaning: 0
+Rows after removing duplicates: 5151
+
+STEP 5: SAVING CLEANED DATASET
+Cleaned dataset saved successfully!
+
+Final dataset shape: (5151, 2)
+
+Final label counts:
+label
+ham     4498
+spam     653
+Name: count, dtype: int64
+==================================================
+STEP 1: LOADING CLEANED DATASET
+==================================================
+Dataset loaded successfully!
+Dataset shape: (5151, 2)
+
+First 5 messages:
+  label                                               text
+0   ham         Watching tv lor. Nice one then i like lor.
+1   ham                        I want to go to perumbavoor
+2   ham  Its not the same here. Still looking for a job...
+3   ham  Hi frnd, which is best way to avoid missunders...
+4   ham  Ok i will tell her to stay out. Yeah its been ...
+
+==================================================
+STEP 2: SEPARATING FEATURES AND LABELS
+==================================================
+Features (X):
+0           Watching tv lor. Nice one then i like lor.
+1                          I want to go to perumbavoor
+2    Its not the same here. Still looking for a job...
+3    Hi frnd, which is best way to avoid missunders...
+4    Ok i will tell her to stay out. Yeah its been ...
+Name: text, dtype: str
+
+Target (y):
+0    ham
+1    ham
+2    ham
+3    ham
+4    ham
+Name: label, dtype: str
+
+Number of messages: 5151
+Number of labels: 5151
+
+==================================================
+STEP 2: SEPARATING FEATURES AND LABELS
+==================================================
+Features (X):
+0           Watching tv lor. Nice one then i like lor.
+1                          I want to go to perumbavoor
+2    Its not the same here. Still looking for a job...
+3    Hi frnd, which is best way to avoid missunders...
+4    Ok i will tell her to stay out. Yeah its been ...
+Name: text, dtype: str
+
+Target (y):
+0    ham
+1    ham
+2    ham
+3    ham
+4    ham
+Name: label, dtype: str
+
+Number of messages: 5151
+Number of labels: 5151
+
+==================================================
+STEP 3: TRAIN TEST SPLIT
+==================================================
+Training samples: 4120
+Testing samples: 1031
+
+Training label distribution:
+label
+ham     3598
+spam     522
+Name: count, dtype: int64
+
+Testing label distribution:
+label
+ham     900
+spam    131
+Name: count, dtype: int64
+
+Training spam percentage: 12.67 %
+Testing spam percentage: 12.71 %
+
+==================================================
+STEP 4: BUILDING FIVE CLASSIFICATION MODELS
+==================================================
+
+TRAINING FIVE MODELS
+
+Training: Model 1: CountVectorizer + MultinomialNB
+
+Training: Model 2: TF-IDF + MultinomialNB
+
+Training: Model 3: TF-IDF + Logistic Regression
+
+Training: Model 4: TF-IDF + Balanced Logistic Regression
+
+Training: Model 5: TF-IDF + Stop Words + Balanced Logistic Regression
+
+==================================================
+STEP 5: EVALUATING FIVE MODELS
+==================================================
+
+ Model 1: CountVectorizer + MultinomialNB
+              precision    recall  f1-score   support
+
+         ham       0.98      1.00      0.99       900
+        spam       0.97      0.89      0.93       131
+
+    accuracy                           0.98      1031
+   macro avg       0.98      0.94      0.96      1031
+weighted avg       0.98      0.98      0.98      1031
+
+
+ Model 2: TF-IDF + MultinomialNB
+              precision    recall  f1-score   support
+
+         ham       0.95      1.00      0.97       900
+        spam       1.00      0.63      0.78       131
+
+    accuracy                           0.95      1031
+   macro avg       0.97      0.82      0.87      1031
+weighted avg       0.96      0.95      0.95      1031
+
+
+ Model 3: TF-IDF + Logistic Regression
+              precision    recall  f1-score   support
+
+         ham       0.97      1.00      0.98       900
+        spam       0.99      0.77      0.87       131
+
+    accuracy                           0.97      1031
+   macro avg       0.98      0.88      0.93      1031
+weighted avg       0.97      0.97      0.97      1031
+
+
+ Model 4: TF-IDF + Balanced Logistic Regression
+              precision    recall  f1-score   support
+
+         ham       0.99      0.99      0.99       900
+        spam       0.94      0.92      0.93       131
+
+    accuracy                           0.98      1031
+   macro avg       0.96      0.95      0.96      1031
+weighted avg       0.98      0.98      0.98      1031
+
+
+ Model 5: TF-IDF + Stop Words + Balanced Logistic Regression
+              precision    recall  f1-score   support
+
+         ham       0.99      0.99      0.99       900
+        spam       0.92      0.90      0.91       131
+
+    accuracy                           0.98      1031
+   macro avg       0.95      0.94      0.95      1031
+weighted avg       0.98      0.98      0.98      1031
+
+
+==================================================
+MODEL COMPARISON TABLE
+==================================================
+                                                      Model  Accuracy  Spam Precision  Spam Recall  Spam F1
+                   Model 1: CountVectorizer + MultinomialNB    0.9835          0.9750       0.8931   0.9323
+                            Model 2: TF-IDF + MultinomialNB    0.9534          1.0000       0.6336   0.7757
+                      Model 3: TF-IDF + Logistic Regression    0.9699          0.9902       0.7710   0.8670
+             Model 4: TF-IDF + Balanced Logistic Regression    0.9816          0.9375       0.9160   0.9266
+Model 5: TF-IDF + Stop Words + Balanced Logistic Regression    0.9777          0.9219       0.9008   0.9112
+
+==================================================
+STEP 6: CONFUSION MATRICES
+==================================================
+
+Model 3 Confusion Matrix:
+[[899   1]
+ [ 30 101]]
+
+Model 4 Confusion Matrix:
+[[892   8]
+ [ 11 120]]
+
+MODEL 3 RESULTS
+TP: 101
+FP: 1
+FN: 30
+TN: 899
+
+MODEL 4 RESULTS
+TP: 120
+FP: 8
+FN: 11
+TN: 892
+
+MODEL 4: CALCULATIONS
+Precision = 120 / 128 = 0.9375
+Recall = 120 / 131 = 0.916
+F1-score = 0.9266
+
+MODEL 3 VS MODEL 4
+Extra spam messages caught: 19
+Extra false alarms: 7
+
+==================================================
+ERROR ANALYSIS - MODEL 4
+==================================================
+
+5 MISSED SPAM MESSAGES:
+                                ringtoneking 84484
+Sorry I missed your call let's talk when you ha...
+dating:i have had two of these. Only started af...
+                                     2/2 146tf150p
+Goal! Arsenal 4 (Henry, 7 v Liverpool 2 Henry s...
+
+5 FALSE ALARMS:
+Host-based IDPS for linux systems.
+    Have you heard from this week?
+  Why didn't u call on your lunch?
+            I liked the new mobile
+            Waiting for your call.
+
+STEP 7A: MODEL INTERPRETATION
+
+Top 10 Spam-related words:
+call 5.006932581489495
+txt 4.83183895525682
+text 3.6145657251941437
+free 3.470963209330471
+claim 3.263085974382058
+stop 3.219647154950439
+reply 3.198800510708642
+mobile 3.15881022298621
+www 3.1506155296849245
+150p 2.960124103254966
+
+Top 10 Ham-related words:
+me -2.9767265684924387
+my -2.6247514430205934
+ok -2.0667560682173858
+that -1.9078911224710335
+lt -1.8807547258217983
+gt -1.8741500464145449
+come -1.7682522241272514
+it -1.6594965710566414
+can -1.6398813381775381
+how -1.6125073893509934
+
+STEP 7B: TESTING NEW SMS MESSAGES
+
+Message: Hey, are we still meeting at the library after school?
+Prediction: ham
+Spam probability: 3.94 %
+
+Message: I will send you the class notes tonight.
+Prediction: ham
+Spam probability: 16.51 %
+
+Message: Congratulations! You have won a free gift!
+Prediction: spam
+Spam probability: 81.15 %
+
+Message: Limited offer! Get a free entry in our prize draw today.
+Prediction: spam
+Spam probability: 80.02 %
+
+Message: Can you call me when you finish your homework?
+Prediction: ham
+Spam probability: 15.83 %
