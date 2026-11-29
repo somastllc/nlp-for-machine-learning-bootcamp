@@ -173,6 +173,3 @@ Each entry has a link (DOI, arXiv or publisher/author page). Open each one befor
 
 **Task 10: New messages.** [FILL: table of my five messages, predicted label and P(spam)]. [FILL: which one was wrong or uncertain, and why.]
 
-## Final choice for a phone spam filter
-
-[FILL: one paragraph in your own words. State which model you choose, give evidence from your table and confusion matrices (recall, precision, number of false alarms), and say which mistake you think is worse. Suggested reasoning: a false alarm can hide an important message such as a bank code, while a missed spam is only an annoyance, so precision matters a lot.]
