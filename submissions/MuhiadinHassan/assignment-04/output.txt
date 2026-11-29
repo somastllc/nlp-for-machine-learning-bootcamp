@@ -1,0 +1,181 @@
+
+==============================================================================
+1. LOAD AND EXPLORE SMS DATA
+==============================================================================
+Input file: C:\Users\pc\Documents\Codex\2026-10-24\a\outputs\assignment-04\dataset\sms_spam.csv
+Rows: 5574
+Missing or blank text: 0
+Duplicate text messages (case/whitespace normalized): 415
+Label counts before cleaning: {'ham': 4827, 'spam': 747}
+Spam share before cleaning: 13.4015%
+
+==============================================================================
+2. REMOVE MISSING TEXT AND DUPLICATES
+==============================================================================
+Rows after cleaning: 5159
+Removed rows: 415
+Clean label counts: {'ham': 4517, 'spam': 642}
+Clean spam share: 12.4443%
+Saved cleaned CSV: C:\Users\pc\Documents\Codex\2026-10-24\a\outputs\assignment-04\dataset\clean_sms_spam_practice.csv
+
+==============================================================================
+1. STRATIFIED TRAIN/TEST SPLIT
+==============================================================================
+Training rows: 4127
+Training spam count: 514
+Training spam share: 12.4546%
+Test rows: 1032
+Test spam count: 128
+Test spam share: 12.4031%
+
+==============================================================================
+2. TRAIN FIVE PIPELINES AND PRINT CLASSIFICATION REPORTS
+==============================================================================
+
+--- Count + MultinomialNB ---
+              precision    recall  f1-score   support
+
+         ham       0.98      1.00      0.99       904
+        spam       0.98      0.89      0.93       128
+
+    accuracy                           0.98      1032
+   macro avg       0.98      0.94      0.96      1032
+weighted avg       0.98      0.98      0.98      1032
+
+
+--- TF-IDF + MultinomialNB ---
+              precision    recall  f1-score   support
+
+         ham       0.95      1.00      0.98       904
+        spam       1.00      0.66      0.80       128
+
+    accuracy                           0.96      1032
+   macro avg       0.98      0.83      0.89      1032
+weighted avg       0.96      0.96      0.95      1032
+
+
+--- TF-IDF + LogisticRegression ---
+              precision    recall  f1-score   support
+
+         ham       0.97      1.00      0.98       904
+        spam       0.99      0.76      0.86       128
+
+    accuracy                           0.97      1032
+   macro avg       0.98      0.88      0.92      1032
+weighted avg       0.97      0.97      0.97      1032
+
+
+--- TF-IDF + LogisticRegression (balanced) ---
+              precision    recall  f1-score   support
+
+         ham       0.99      0.98      0.99       904
+        spam       0.88      0.94      0.91       128
+
+    accuracy                           0.98      1032
+   macro avg       0.94      0.96      0.95      1032
+weighted avg       0.98      0.98      0.98      1032
+
+
+--- TF-IDF English stopwords + LogisticRegression (balanced) ---
+              precision    recall  f1-score   support
+
+         ham       0.99      0.99      0.99       904
+        spam       0.94      0.91      0.92       128
+
+    accuracy                           0.98      1032
+   macro avg       0.96      0.95      0.96      1032
+weighted avg       0.98      0.98      0.98      1032
+
+
+==============================================================================
+3. COMPARISON TABLE: ACCURACY AND SPAM METRICS
+==============================================================================
+Model                                                       Accuracy  Precision    Recall        F1
+Count + MultinomialNB                                         0.9845     0.9828    0.8906    0.9344
+TF-IDF + MultinomialNB                                        0.9583     1.0000    0.6641    0.7981
+TF-IDF + LogisticRegression                                   0.9690     0.9898    0.7578    0.8584
+TF-IDF + LogisticRegression (balanced)                        0.9767     0.8824    0.9375    0.9091
+TF-IDF English stopwords + LogisticRegression (balanced)      0.9816     0.9360    0.9141    0.9249
+Best spam recall: TF-IDF + LogisticRegression (balanced) (0.9375)
+Naive Bayes count vs TF-IDF spam F1: 0.9344 vs 0.7981
+
+==============================================================================
+4. CONFUSION MATRICES: LOGISTIC REGRESSION MODELS
+==============================================================================
+
+TF-IDF + LogisticRegression (rows=true [ham, spam], columns=predicted [ham, spam]):
+[[903   1]
+ [ 31  97]]
+TN=903, FP=1, FN=31, TP=97
+
+TF-IDF + LogisticRegression (balanced) (rows=true [ham, spam], columns=predicted [ham, spam]):
+[[888  16]
+ [  8 120]]
+TN=888, FP=16, FN=8, TP=120
+
+==============================================================================
+5. HAND CALCULATION FROM BALANCED MODEL CONFUSION MATRIX
+==============================================================================
+Precision = TP/(TP+FP) = 120/(120+16) = 0.882353
+Recall = TP/(TP+FN) = 120/(120+8) = 0.937500
+F1 = 2*precision*recall/(precision+recall) = 0.909091
+Classification report values should match up to rounding.
+
+==============================================================================
+6. EFFECT OF BALANCED CLASS WEIGHTS
+==============================================================================
+Additional spam messages caught (TP increase): 23
+Additional false alarms (FP increase): 15
+Change in missed spam (FN, positive means more missed): -23
+
+==============================================================================
+7. MOST POSITIVE AND NEGATIVE LOGISTIC REGRESSION WORD WEIGHTS
+==============================================================================
+Most negative weights (push toward ham):
+  me: -2.707913
+  my: -2.608934
+  that: -2.278523
+  it: -1.910315
+  ok: -1.887146
+  lt: -1.822992
+  gt: -1.810616
+  but: -1.761132
+  da: -1.569076
+  come: -1.555172
+Largest positive weights (push toward spam):
+  call: 5.002691
+  txt: 4.892358
+  stop: 3.728076
+  free: 3.690902
+  text: 3.509432
+  uk: 3.388279
+  claim: 3.239821
+  mobile: 3.224447
+  reply: 3.062597
+  150p: 3.011096
+
+==============================================================================
+8. ERROR ANALYSIS: MISSED SPAM AND FALSE ALARMS
+==============================================================================
+Missed spam messages (actual spam predicted ham):
+ - Dorothy@kiefer.com (Bank of Granite issues Strong-Buy) EXPLOSIVE PICK FOR OUR MEMBERS *****UP OVER 300% *********** Nasdaq Symbol CDGT That is a $5.00 per..
+ - Did you hear about the new "Divorce Barbie"? It comes with all of Ken's stuff!
+ - dating:i have had two of these. Only started after i sent a text to talk sport radio last week. Any connection do you think or coincidence?
+ - You will be receiving this week's Triple Echo ringtone shortly. Enjoy it!
+ - In The Simpsons Movie released in July 2007 name the band that died at the start of the film? A-Green Day, B-Blue Day, C-Red Day. (Send A, B or C)
+False alarms (actual ham predicted spam):
+ - These won't do. Have to move on to morphine
+ - I'm e person who's doing e sms survey...
+ - Sorry i missed your call. Can you please call back.
+ - Now am free call me pa.
+ - Mathews or tait or edwards or anderson
+Missed spam available: 8; false alarms available: 16
+
+==============================================================================
+9. PREDICTIONS FOR FIVE NEW EXAMPLE MESSAGES
+==============================================================================
+Prediction=spam; spam probability=0.974032; message=Congratulations you won a cash prize! Reply CLAIM to collect it now.
+Prediction=spam; spam probability=0.650329; message=URGENT: your account is suspended, verify your details at this link.
+Prediction=ham; spam probability=0.057942; message=Hi, are we still meeting for lunch at one today?
+Prediction=ham; spam probability=0.212332; message=Your appointment is confirmed for tomorrow at 10 AM.
+Prediction=ham; spam probability=0.139504; message=Can you call me when you arrive? Thanks.
