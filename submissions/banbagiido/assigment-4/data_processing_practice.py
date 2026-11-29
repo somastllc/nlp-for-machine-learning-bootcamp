@@ -1,36 +1,73 @@
+import html
 import pandas as pd
 
-# If your CSV uses other column names (e.g. v1 / v2), change these two lines.
-TEXT_COL = 'text'
-LABEL_COL = 'label'
+# --------------------------------
+# 1) Explore the raw dataset
+# --------------------------------
+df = pd.read_csv("dataset/sms_spam.csv", encoding="utf-8")
 
+print("\n=== 1) EXPLORE THE DATASET ===")
+print("Rows:", len(df))
+print("Missing text:", df["text"].isna().sum())
+print("Duplicate text:", df["text"].duplicated().sum())
+print("Label counts:")
+print(df["label"].value_counts())
 
-def heading(title):
-    print()
-    print('=' * 60)
-    print(title)
-    print('=' * 60)
+# --------------------------------
+# 2) Remove missing text
+# --------------------------------
+before = len(df)
+df = df.dropna(subset=["text"]).copy()
 
+print("\n=== 2) REMOVE MISSING TEXT ===")
+print("Rows:", before, "->", len(df))
 
-heading('TASK 1: Explore the raw dataset')
-df = pd.read_csv('dataset/sms_spam.csv', encoding='latin-1')
-print('Rows:', len(df))
-print('Missing text:', df[TEXT_COL].isna().sum())
-print('Duplicate text:', df[TEXT_COL].duplicated().sum())
-print('Label counts:')
-print(df[LABEL_COL].value_counts())
-spam_share = (df[LABEL_COL] == 'spam').mean()
-print(f'Spam share: {spam_share:.4f} ({spam_share * 100:.2f}%)')
+# --------------------------------
+# 3) Normalize labels
+# --------------------------------
+df["label"] = df["label"].str.strip().str.lower().str.rstrip(".")
 
-heading('TASK 2a: Clean the dataset')
-clean = df.dropna(subset=[TEXT_COL])
-print('Rows after removing missing text:', len(clean))
-clean = clean.drop_duplicates(subset=[TEXT_COL])
-print('Rows after removing duplicates:', len(clean))
-print('Label counts after cleaning:')
-print(clean[LABEL_COL].value_counts())
-clean_share = (clean[LABEL_COL] == 'spam').mean()
-print(f'Spam share after cleaning: {clean_share:.4f}')
+print("\n=== 3) NORMALIZE LABELS ===")
+print(df["label"].value_counts())
+print("Spam share:", round((df["label"] == "spam").mean() * 100, 2), "%")
 
-clean[[LABEL_COL, TEXT_COL]].to_csv('dataset/clean_sms_spam_practice.csv', index=False)
-print('Saved dataset/clean_sms_spam_practice.csv')
+# --------------------------------
+# 4) Decode HTML entities
+# --------------------------------
+df["text"] = df["text"].apply(html.unescape)
+
+print("\n=== 4) DECODE HTML ENTITIES ===")
+print("HTML entities decoded")
+
+# --------------------------------
+# 5) Normalize whitespace
+# --------------------------------
+df["text"] = df["text"].str.split().str.join(" ")
+
+print("\n=== 5) NORMALIZE WHITESPACE ===")
+print("Whitespace normalized")
+
+# --------------------------------
+# 6) Remove duplicate messages
+# --------------------------------
+before = len(df)
+df = df.drop_duplicates(subset=["text"])
+
+print("\n=== 6) REMOVE DUPLICATES ===")
+print("Rows:", before, "->", len(df))
+
+# --------------------------------
+# 7) Save the cleaned dataset
+# --------------------------------
+df[["label", "text"]].to_csv(
+    "dataset/clean_sms_spam_practice.csv",
+    index=False
+)
+
+print("\n=== 7) FINAL DATASET ===")
+print("Rows:", len(df))
+print("Missing text:", df["text"].isna().sum())
+print("Duplicate text:", df["text"].duplicated().sum())
+print("Labels:", df["label"].value_counts().to_dict())
+print("Spam share:", round((df["label"] == "spam").mean() * 100, 2), "%")
+print("Saved: dataset/clean_sms_spam_practice.csv")
