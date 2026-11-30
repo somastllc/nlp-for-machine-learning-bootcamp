@@ -1,0 +1,179 @@
+﻿===== DATA PROCESSING =====
+Original rows: 5582
+Columns: ['label', 'text']
+Missing text: 20
+Missing labels: 0
+Duplicate texts: 430
+Original labels:
+ label
+ham      4822
+spam      745
+HAM         5
+Ham         4
+ham.        3
+Spam        1
+ ham        1
+Spam        1
+Name: count, dtype: int64
+Cleaned rows: 5140
+Cleaned labels:
+ label
+ham     4498
+spam     642
+Name: count, dtype: int64
+Spam share: 12.49%
+Saved: C:\Users\pc\nlp-for-machine-learning-bootcamp\submissions\AsiyaIbrahim\assignment-04\dataset\clean_sms_spam_practice.csv
+===== CLASSIFICATION =====
+Total: 5140
+Train: 4112 Test: 1028
+Train spam share: 12.50%
+Test spam share: 12.45%
+
+============================================================
+Model 1 - Count + Naive Bayes
+              precision    recall  f1-score   support
+
+         ham       0.99      1.00      0.99       900
+        spam       0.97      0.91      0.94       128
+
+    accuracy                           0.99      1028
+   macro avg       0.98      0.95      0.97      1028
+weighted avg       0.99      0.99      0.99      1028
+
+
+============================================================
+Model 2 - TF-IDF + Naive Bayes
+              precision    recall  f1-score   support
+
+         ham       0.95      1.00      0.98       900
+        spam       1.00      0.65      0.79       128
+
+    accuracy                           0.96      1028
+   macro avg       0.98      0.82      0.88      1028
+weighted avg       0.96      0.96      0.95      1028
+
+
+============================================================
+Model 3 - TF-IDF + Logistic Regression
+              precision    recall  f1-score   support
+
+         ham       0.96      1.00      0.98       900
+        spam       0.99      0.73      0.84       128
+
+    accuracy                           0.96      1028
+   macro avg       0.98      0.86      0.91      1028
+weighted avg       0.97      0.96      0.96      1028
+
+
+============================================================
+Model 4 - Balanced Logistic Regression
+              precision    recall  f1-score   support
+
+         ham       0.99      0.99      0.99       900
+        spam       0.92      0.93      0.93       128
+
+    accuracy                           0.98      1028
+   macro avg       0.96      0.96      0.96      1028
+weighted avg       0.98      0.98      0.98      1028
+
+
+============================================================
+Model 5 - Balanced LR + Stop Words
+              precision    recall  f1-score   support
+
+         ham       0.99      0.99      0.99       900
+        spam       0.92      0.92      0.92       128
+
+    accuracy                           0.98      1028
+   macro avg       0.96      0.96      0.96      1028
+weighted avg       0.98      0.98      0.98      1028
+
+
+MODEL COMPARISON
+                                         Accuracy  Spam Precision  Spam Recall  Spam F1
+Model 1 - Count + Naive Bayes             0.9854          0.9748       0.9062   0.9393
+Model 2 - TF-IDF + Naive Bayes            0.9562          1.0000       0.6484   0.7867
+Model 3 - TF-IDF + Logistic Regression    0.9650          0.9894       0.7266   0.8378
+Model 4 - Balanced Logistic Regression    0.9815          0.9225       0.9297   0.9261
+Model 5 - Balanced LR + Stop Words        0.9805          0.9219       0.9219   0.9219
+Best spam recall: Model 4 - Balanced Logistic Regression
+
+Model 3 - TF-IDF + Logistic Regression
+[[899   1]
+ [ 35  93]]
+TN=899, FP=1, FN=35, TP=93
+
+Model 4 - Balanced Logistic Regression
+[[890  10]
+ [  9 119]]
+TN=890, FP=10, FN=9, TP=119
+
+Model 4 precision=0.9225
+Model 4 recall=0.9297
+Model 4 F1=0.9261
+
+Model 4 minus Model 3:
+Change in TP: 26
+Change in FP: 9
+
+Features most associated with spam:
+call 5.0009
+txt 4.7531
+text 3.7376
+uk 3.3566
+reply 3.3307
+www 3.3076
+free 3.2074
+stop 3.1698
+150p 3.1348
+claim 3.0859
+
+Features most associated with the other class:
+me -2.9966
+my -2.5251
+ok -2.0911
+that -2.0164
+it -1.9445
+lt -1.8892
+gt -1.8839
+am -1.6727
+come -1.5917
+but -1.5809
+
+Missed spam examples:
+- Goal! Arsenal 4 (Henry, 7 v Liverpool 2 Henry scores with a simple shot from 6 yards from a pass by Bergkamp to give Arsenal a 2 goal margin after 78 mins.
+- http//tms. widelive.com/index. wml?id=820554ad0a1705572711&first=true��C C Ringtone��
+- In The Simpsons Movie released in July 2007 name the band that died at the start of the film? A-Green Day, B-Blue Day, C-Red Day. (Send A, B or C)
+- ASKED 3MOBILE IF 0870 CHATLINES INCLU IN FREE MINS. INDIA CUST SERVs SED YES. L8ER GOT MEGA BILL. 3 DONT GIV A SHIT. BAILIFF DUE IN DAYS. I O �250 3 WANT �800
+- You will be receiving this week's Triple Echo ringtone shortly. Enjoy it!
+
+False alarm examples:
+- Have you heard from this week?
+- \Hi missed your Call and my mumHas beendropping red wine all over theplace! what is your adress?\""
+- Host-based IDPS for linux systems.
+- Why didn't u call on your lunch?
+- I liked the new mobile
+
+New message predictions:
+
+Message: Congratulations! You have won a free prize. Claim now!
+Prediction: spam
+Spam probability: 0.9650
+
+Message: URGENT! You have received a cash reward. Call now!
+Prediction: spam
+Spam probability: 0.8609
+
+Message: Hello, how are you doing today?
+Prediction: ham
+Spam probability: 0.0878
+
+Message: I will meet you at school tomorrow.
+Prediction: ham
+Spam probability: 0.0632
+
+Message: Thank you for your help. See you soon.
+Prediction: ham
+Spam probability: 0.3367
+
+CLASSIFICATION COMPLETED

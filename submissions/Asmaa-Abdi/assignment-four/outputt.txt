@@ -1,0 +1,178 @@
+  label                                               text
+0   ham         Watching tv lor. Nice one then i like lor.
+1   ham                        I want to go to perumbavoor
+2   ham  Its not the same here. Still looking for a job...
+3   ham  Hi frnd, which is best way to avoid missunders...
+4   ham  Ok i will tell her to stay out. Yeah its been ...
+train , test
+train sample 4120
+test sample 1031
+train label
+ label
+ham     3598
+spam     522
+Name: count, dtype: int64
+test label
+ label
+ham     900
+spam    131
+Name: count, dtype: int64
+1. count + multinomialnb: complete training
+2. TfidfVectorizer + MultinomialNB: complete training
+3. TfidfVectorizer + LogisticRegression: complete training
+4. TfidfVectorizer + LogisticRegression (balanced): complete training
+5. TfidfVectorizer (stop_words) + LogisticRegression (balanced): complete training
+============================================================
+MODEL: 1. count + multinomialnb
+============================================================
+              precision    recall  f1-score   support
+
+         ham       0.98      1.00      0.99       900
+        spam       0.97      0.89      0.93       131
+
+    accuracy                           0.98      1031
+   macro avg       0.98      0.94      0.96      1031
+weighted avg       0.98      0.98      0.98      1031
+
+============================================================
+MODEL: 2. TfidfVectorizer + MultinomialNB
+============================================================
+              precision    recall  f1-score   support
+
+         ham       0.95      1.00      0.97       900
+        spam       1.00      0.63      0.78       131
+
+    accuracy                           0.95      1031
+   macro avg       0.97      0.82      0.87      1031
+weighted avg       0.96      0.95      0.95      1031
+
+============================================================
+MODEL: 3. TfidfVectorizer + LogisticRegression
+============================================================
+              precision    recall  f1-score   support
+
+         ham       0.97      1.00      0.98       900
+        spam       0.99      0.77      0.87       131
+
+    accuracy                           0.97      1031
+   macro avg       0.98      0.88      0.93      1031
+weighted avg       0.97      0.97      0.97      1031
+
+============================================================
+MODEL: 4. TfidfVectorizer + LogisticRegression (balanced)
+============================================================
+              precision    recall  f1-score   support
+
+         ham       0.99      0.99      0.99       900
+        spam       0.94      0.92      0.93       131
+
+    accuracy                           0.98      1031
+   macro avg       0.96      0.95      0.96      1031
+weighted avg       0.98      0.98      0.98      1031
+
+============================================================
+MODEL: 5. TfidfVectorizer (stop_words) + LogisticRegression (balanced)
+============================================================
+              precision    recall  f1-score   support
+
+         ham       0.99      0.99      0.99       900
+        spam       0.92      0.90      0.91       131
+
+    accuracy                           0.98      1031
+   macro avg       0.95      0.94      0.95      1031
+weighted avg       0.98      0.98      0.98      1031
+
+============================================================
+5. CONFUSION MATRICES
+============================================================
+Model 3 confusion matrix:
+ [[899   1]
+ [ 30 101]]
+Model 4 confusion matrix:
+ [[892   8]
+ [ 11 120]]
+============================================================
+6. METRICS BY HAND (MODEL 4)
+============================================================
+TN=892, FP=8, FN=11, TP=120
+precision: 0.9375
+recall: 0.916
+f1-score: 0.9266
+accuracy: 0.9816
+============================================================
+7. CLASS IMBALANCE
+============================================================
+Total label counts:
+ label
+ham     4498
+spam     653
+Name: count, dtype: int64
+Total label percentage (%):
+ label
+ham     87.32
+spam    12.68
+Name: proportion, dtype: float64
+Train label percentage (%):
+ label
+ham     87.33
+spam    12.67
+Name: proportion, dtype: float64
+Test label percentage (%):
+ label
+ham     87.29
+spam    12.71
+Name: proportion, dtype: float64
+Model 3 -> TP=101, FP=1, FN=30, TN=899
+Model 4 -> TP=120, FP=8, FN=11, TN=892
+Extra spam caught by balanced model: 19
+Extra false alarms caused by balanced model: 7
+============================================================
+8. WHAT THE MODEL LEARNED (MODEL 4)
+============================================================
+Top 10 positive weights (towards spam):
+ call: 5.0069
+ txt: 4.8318
+ text: 3.6146
+ free: 3.4710
+ claim: 3.2631
+ stop: 3.2196
+ reply: 3.1988
+ mobile: 3.1588
+ www: 3.1506
+ 150p: 2.9601
+
+Top 10 negative weights (towards ham):
+ me: -2.9767
+ my: -2.6248
+ ok: -2.0668
+ that: -1.9079
+ lt: -1.8808
+ gt: -1.8742
+ come: -1.7683
+ it: -1.6595
+ can: -1.6399
+ how: -1.6125
+============================================================
+9. ERROR ANALYSIS (MODEL 4)
+============================================================
+5 Missed Spam messages (actual='spam', predicted='ham'):
+ 1. ringtoneking 84484
+ 2. Sorry I missed your call let's talk when you have the time. I'm on 07090201529
+ 3. dating:i have had two of these. Only started after i sent a text to talk sport radio last week. Any connection do you think or coincidence?
+ 4. 2/2 146tf150p
+ 5. Goal! Arsenal 4 (Henry, 7 v Liverpool 2 Henry scores with a simple shot from 6 yards from a pass by Bergkamp to give Arsenal a 2 goal margin after 78 mins.
+
+5 False Alarm messages (actual='ham', predicted='spam'):
+ 1. Host-based IDPS for linux systems.
+ 2. Have you heard from this week?
+ 3. Why didn't u call on your lunch?
+ 4. I liked the new mobile
+ 5. Waiting for your call.
+============================================================
+10. NEW MESSAGES (MODEL 4)
+============================================================
+ 1. [SPAM | spam_prob=0.9873] Congratulations! You won a free iPhone. Call 0800123456 now to claim your prize!
+ 2. [SPAM | spam_prob=0.6969] URGENT: Your bank account is suspended. Click here to verify your PIN immediately.
+ 3. [HAM | spam_prob=0.0399] Hey, are we still meeting at the library at 3pm today?
+ 4. [HAM | spam_prob=0.0861] Can you send me the notes from today's lecture when you get home?
+ 5. [HAM | spam_prob=0.3024] Don't forget to buy milk and bread on your way back.
