@@ -1,0 +1,232 @@
+========== STEP 1: LOAD CLEANED DATASET ==========
+Cleaned dataset loaded.
+Rows: 5140
+Columns: ['label', 'text']
+
+Label counts:
+label
+ham     4498
+spam     642
+Name: count, dtype: int64
+
+========== STEP 2: TRAIN / TEST SPLIT ==========
+Training messages: 4112
+Testing messages: 1028
+Training spam share: 12.50%
+Testing spam share: 12.45%
+
+========== STEP 3: CREATE FIVE MODELS ==========
+
+========== STEP 4: TRAIN AND EVALUATE MODELS ==========
+
+------------------------------------------
+Model 1 - Count + Naive Bayes
+------------------------------------------
+
+Classification Report:
+              precision    recall  f1-score   support
+
+         ham       0.99      1.00      0.99       900
+        spam       0.97      0.91      0.94       128
+
+    accuracy                           0.99      1028
+   macro avg       0.98      0.95      0.97      1028
+weighted avg       0.99      0.99      0.99      1028
+
+
+------------------------------------------
+Model 2 - TF-IDF + Naive Bayes
+------------------------------------------
+
+Classification Report:
+              precision    recall  f1-score   support
+
+         ham       0.95      1.00      0.98       900
+        spam       1.00      0.65      0.79       128
+
+    accuracy                           0.96      1028
+   macro avg       0.98      0.82      0.88      1028
+weighted avg       0.96      0.96      0.95      1028
+
+
+------------------------------------------
+Model 3 - TF-IDF + Logistic Regression
+------------------------------------------
+
+Classification Report:
+              precision    recall  f1-score   support
+
+         ham       0.96      1.00      0.98       900
+        spam       0.99      0.73      0.84       128
+
+    accuracy                           0.96      1028
+   macro avg       0.98      0.86      0.91      1028
+weighted avg       0.97      0.96      0.96      1028
+
+
+------------------------------------------
+Model 4 - TF-IDF + Balanced Logistic Regression
+------------------------------------------
+
+Classification Report:
+              precision    recall  f1-score   support
+
+         ham       0.99      0.99      0.99       900
+        spam       0.92      0.93      0.92       128
+
+    accuracy                           0.98      1028
+   macro avg       0.95      0.96      0.96      1028
+weighted avg       0.98      0.98      0.98      1028
+
+
+------------------------------------------
+Model 5 - TF-IDF + English Stop Words + Balanced Logistic Regression
+------------------------------------------
+
+Classification Report:
+              precision    recall  f1-score   support
+
+         ham       0.99      0.99      0.99       900
+        spam       0.91      0.91      0.91       128
+
+    accuracy                           0.98      1028
+   macro avg       0.95      0.95      0.95      1028
+weighted avg       0.98      0.98      0.98      1028
+
+
+========== STEP 5: MODEL COMPARISON ==========
+                                                                      Accuracy  Spam Precision  Spam Recall  Spam F1
+Model 1 - Count + Naive Bayes                                           0.9854          0.9748       0.9062   0.9393
+Model 2 - TF-IDF + Naive Bayes                                          0.9562          1.0000       0.6484   0.7867
+Model 3 - TF-IDF + Logistic Regression                                  0.9650          0.9894       0.7266   0.8378
+Model 4 - TF-IDF + Balanced Logistic Regression                         0.9805          0.9154       0.9297   0.9225
+Model 5 - TF-IDF + English Stop Words + Balanced Logistic Regression    0.9786          0.9141       0.9141   0.9141
+
+Best spam recall:
+Model 4 - TF-IDF + Balanced Logistic Regression
+
+Naive Bayes comparison:
+CountVectorizer spam recall: 0.9062
+TfidfVectorizer spam recall: 0.6484
+CountVectorizer caught a higher share of spam.
+
+========== STEP 6: CONFUSION MATRICES ==========
+
+Model 3 confusion matrix:
+[[899   1]
+ [ 35  93]]
+TN: 899
+FP: 1
+FN: 35
+TP: 93
+
+Model 4 confusion matrix:
+[[889  11]
+ [  9 119]]
+TN: 889
+FP: 11
+FN: 9
+TP: 119
+
+========== STEP 7: METRICS BY HAND ==========
+Precision = TP / (TP + FP)
+119 / (119 + 11) = 0.9154
+
+Recall = TP / (TP + FN)
+119 / (119 + 9) = 0.9297
+
+F1 = 2 * (Precision * Recall) / (Precision + Recall)
+2 * (0.9154 * 0.9297) / (0.9154 + 0.9297) = 0.9225
+
+Model 4 classification report metrics:
+Precision: 0.9154
+Recall: 0.9297
+F1: 0.9225
+
+========== STEP 8: CLASS IMBALANCE ==========
+Model 3 true positives: 93
+Model 4 true positives: 119
+Extra spam messages caught by Model 4: 26
+
+Model 3 false positives: 1
+Model 4 false positives: 11
+Extra false alarms caused by Model 4: 10
+
+========== STEP 9: WHAT THE MODEL LEARNED ==========
+Positive coefficient class: spam
+
+10 largest positive weights:
+ word   weight
+ call 4.978424
+  txt 4.789510
+ text 3.760273
+   uk 3.368676
+reply 3.352440
+  www 3.327917
+ free 3.250509
+ stop 3.199140
+ 150p 3.163484
+claim 3.099032
+
+10 most negative weights:
+word    weight
+  me -2.974588
+  my -2.503851
+  ok -2.071776
+that -2.028317
+  it -1.941524
+  am -1.690467
+come -1.621486
+ can -1.575944
+ but -1.570390
+  da -1.540294
+
+========== STEP 10: ERROR ANALYSIS ==========
+
+5 missed spam messages:
+
+1. Goal! Arsenal 4 (Henry, 7 v Liverpool 2 Henry scores with a simple shot from 6 yards from a pass by Bergkamp to give Arsenal a 2 goal margin after 78 mins.
+
+2. http//tms. widelive.com/index. wml?id=820554ad0a1705572711&first=trueåÁC C RingtoneåÁ
+
+3. In The Simpsons Movie released in July 2007 name the band that died at the start of the film? A-Green Day, B-Blue Day, C-Red Day. (Send A, B or C)
+
+4. ASKED 3MOBILE IF 0870 CHATLINES INCLU IN FREE MINS. INDIA CUST SERVs SED YES. L8ER GOT MEGA BILL. 3 DONT GIV A SHIT. BAILIFF DUE IN DAYS. I O å£250 3 WANT å£800
+
+5. You will be receiving this week's Triple Echo ringtone shortly. Enjoy it!
+
+5 false alarms:
+
+1. Have you heard from this week?
+
+2. Your account has been refilled successfully by INR <DECIMAL> . Your KeralaCircle prepaid account balance is Rs <DECIMAL> . Your Transaction ID is KR <#> .
+
+3. \Hi missed your Call and my mumHas beendropping red wine all over theplace! what is your adress?\""
+
+4. Host-based IDPS for linux systems.
+
+5. Why didn't u call on your lunch?
+
+========== STEP 11: NEW MESSAGES ==========
+
+Message 1: Congratulations! You have won a free prize. Call now to claim.
+Prediction: spam
+Spam probability: 99.18%
+
+Message 2: URGENT! You have been selected for a cash reward. Reply WIN.
+Prediction: spam
+Spam probability: 95.71%
+
+Message 3: Hey, are we meeting at the library this afternoon?
+Prediction: ham
+Spam probability: 7.27%
+
+Message 4: I am on my way home. See you soon.
+Prediction: ham
+Spam probability: 1.94%
+
+Message 5: You have been selected for a special offer. Click here to claim.
+Prediction: spam
+Spam probability: 84.53%
+
+========== ALL TASKS COMPLETED ==========
