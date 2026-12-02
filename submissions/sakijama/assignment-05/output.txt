@@ -1,0 +1,92 @@
+
+=== 1) EXPLORE AND SPLIT ===
+Clean messages: 5140
+Label counts: {'ham': 4498, 'spam': 642}
+Training: 4112 | spam share: 12.5 %
+Testing:  1028 | spam share: 12.45 %
+
+=== 2) TOKENIZATION ===
+Original: K:)all the best:)congrats...
+Tokens:   ['k', 'all', 'the', 'best', 'congrats']
+
+=== 3) CBOW AND SKIP-GRAM ===
+CBOW vocabulary size: 3524
+Skip-gram vocabulary size: 3524
+Word: free
+CBOW first five coordinates: [ 1.036 -0.264 -0.99   0.159 -0.836]
+Skip-gram first five coordinates: [ 0.744  0.14   0.084 -0.501 -0.61 ]
+
+=== 4) INSPECT WORD EMBEDDINGS ===
+CBOW nearest to free : [('reply', 0.9442372918128967), ('claim', 0.9357081055641174), ('mins', 0.9334658980369568), ('86888', 0.9316902756690979), ('nokia', 0.9307293891906738)]
+Skip-gram nearest to free : [('bluetooth', 0.7160002589225769), ('camcorder', 0.7069279551506042), ('sms', 0.7067723274230957), ('unlimited', 0.7030254602432251), ('1st', 0.6934478282928467)]
+good vs great | CBOW: 0.8798 | Skip-gram: 0.7049
+free vs win | CBOW: 0.8892 | Skip-gram: 0.4762
+CBOW good/great dot product: 18.232595
+Length of good: 4.957239 | Length of great: 4.180622
+Manual cosine: 0.879767 | Model cosine: 0.879767
+Difference: 2.9e-08
+
+=== 5) MESSAGE VECTORS ===
+Training matrix shape: (4112, 50)
+Testing matrix shape:  (1028, 50)
+Test messages requiring a zero vector: 5
+
+=== 6) TRAIN THREE MODELS ===
+CBOW + Random Forest trees: 200
+CBOW + Logistic Regression trained
+TF-IDF + Logistic Regression trained | features: 30789
+
+=== 7) MODEL COMPARISON ===
+                                 Accuracy  Spam precision  Spam recall  Spam F1  False alarms
+1. CBOW + Random Forest             0.973           0.931        0.844    0.885             8
+2. CBOW + Logistic Regression       0.935           0.676        0.914    0.777            56
+3. TF-IDF + Logistic Regression     0.977           0.900        0.914    0.907            13
+
+Confusion matrix: 2. CBOW + Logistic Regression
+             Predicted spam  Predicted ham
+Actual spam             117             11
+Actual ham               56            844
+
+Confusion matrix: 3. TF-IDF + Logistic Regression
+             Predicted spam  Predicted ham
+Actual spam             117             11
+Actual ham               13            887
+
+=== 8) ERROR ANALYSIS: RANDOM FOREST ===
+Missed spam: 20 | False alarms: 8
+Up to five missed spam messages:
+ - cmon babe, make me horny, *turn* me on! Txt me your fantasy now babe -) Im hot, sticky and need you now. All replies cost å£1.50. 2 cancel send STOP
+ - Your free ringtone is waiting to be collected. Simply text the password \MIX\" to 85069 to verify. Get Usher and Britney. FML
+ - Goal! Arsenal 4 (Henry, 7 v Liverpool 2 Henry scores with a simple shot from 6 yards from a pass by Bergkamp to give Arsenal a 2 goal margin after 78 mins.
+ - I don't know u and u don't know me. Send CHAT to 86688 now and let's find each other! Only 150p/Msg rcvd. HG/Suite342/2Lands/Row/W1J6HL LDN. 18 years or over.
+ - You won't believe it but it's true. It's Incredible Txts! Reply G now to learn truly amazing things that will blow your mind. From O2FWD only 18p/txt
+Up to five false alarms:
+ - This is ur face test ( 1 2 3 4 5 6 7 8 9 <#> ) select any number i will tell ur face astrology.... am waiting. quick reply...
+ - :)
+ - hanks lotsly!
+ - 1) Go to write msg 2) Put on Dictionary mode 3)Cover the screen with hand, 4)Press <#> . 5)Gently remove Ur hand.. Its interesting..:)
+ - \ER
+
+=== 9) WORD ORDER AND AVERAGING ===
+Message A: free prize claim
+Mean vector A: [ 1.2619 -0.1247 -0.8053  0.1384 -0.6844  1.7713  0.1359  0.9146  0.4225
+ -2.3899 -0.6947 -0.8769 -1.043  -0.5986 -0.1477 -0.3277 -0.1714 -0.534
+ -0.4314 -0.8205  0.2053 -0.542  -0.4693  0.6086 -0.591  -0.8662 -0.447
+ -0.5569 -1.0519  0.6893  0.5559 -0.6431  1.3155  1.3145 -0.5623  1.9793
+  1.5223  1.5695  1.5408  0.025  -0.2278  0.1291 -1.4664  0.4342  0.007
+  1.299   1.5349 -0.116   0.4616  1.6597]
+Message B: claim prize free
+Mean vector B: [ 1.2619 -0.1247 -0.8053  0.1384 -0.6844  1.7713  0.1359  0.9146  0.4225
+ -2.3899 -0.6947 -0.8769 -1.043  -0.5986 -0.1477 -0.3277 -0.1714 -0.534
+ -0.4314 -0.8205  0.2053 -0.542  -0.4693  0.6086 -0.591  -0.8662 -0.447
+ -0.5569 -1.0519  0.6893  0.5559 -0.6431  1.3155  1.3145 -0.5623  1.9793
+  1.5223  1.5695  1.5408  0.025  -0.2278  0.1291 -1.4664  0.4342  0.007
+  1.299   1.5349 -0.116   0.4616  1.6597]
+Vectors equal (np.allclose): True
+
+=== 10) NEW SMS PREDICTIONS ===
+Intended: spam | Predicted: ham | URGENT! Claim your free cash prize today. Call now!
+Intended: spam | Predicted: spam | Congratulations! You won a reward. Reply WIN to collect it.
+Intended: ham | Predicted: ham | Can you send me the homework after class?
+Intended: ham | Predicted: ham | Are we meeting for lunch tomorrow afternoon?
+Intended: ham | Predicted: ham | I will be home late; please save dinner for me.
