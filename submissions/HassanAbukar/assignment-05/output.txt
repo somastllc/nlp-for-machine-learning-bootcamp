@@ -1,0 +1,173 @@
+
+=== 1) EXPLORE AND SPLIT ===
+Total messages: 5140
+
+Label counts:
+label
+ham     4498
+spam     642
+Name: count, dtype: int64
+
+Training messages: 4112
+Training spam share: 12.5 %
+
+Testing messages: 1028
+Testing spam share: 12.45 %
+
+=== 2) TOKENIZE ===
+Before preprocessing: Claim your FREE prize now!
+After preprocessing: ['claim', 'your', 'free', 'prize', 'now']
+
+=== 3) TRAIN CBOW AND SKIP-GRAM ===
+CBOW vocabulary size: 3524
+Skip-gram vocabulary size: 3524
+
+Word: free
+CBOW first five coordinates: [ 1.036 -0.264 -0.99   0.159 -0.836]
+Skip-gram first five coordinates: [ 0.744  0.14   0.084 -0.501 -0.61 ]
+
+=== 3) TRAIN CBOW AND SKIP-GRAM ===
+CBOW vocabulary size: 3524
+Skip-gram vocabulary size: 3524
+
+Word: free
+CBOW first five coordinates: [ 1.036 -0.264 -0.99   0.159 -0.836]
+Skip-gram first five coordinates: [ 0.744  0.14   0.084 -0.501 -0.61 ]
+
+=== 4) INSPECT THE EMBEDDINGS ===
+
+CBOW nearest words:
+[('reply', 0.9442372918128967), ('claim', 0.9357081055641174), ('mins', 0.9334658980369568), ('86888', 0.9316902756690979), ('nokia', 0.9307293891906738)]
+
+Skip-gram nearest words:
+[('bluetooth', 0.7160002589225769), ('camcorder', 0.7069279551506042), ('sms', 0.7067723274230957), ('unlimited', 0.7030254602432251), ('1st', 0.6934478282928467)]
+
+Words: good and great
+CBOW similarity: 0.88
+Skip-gram similarity: 0.705
+
+Words: free and win
+CBOW similarity: 0.889
+Skip-gram similarity: 0.476
+
+Manual cosine calculation:
+Dot product: 18.233
+Vector length 1: 4.957
+Vector length 2: 4.181
+Manual similarity: 0.88
+Model similarity: 0.88
+
+=== 5) BUILD MESSAGE VECTORS ===
+Training matrix shape: (4112, 50)
+Testing matrix shape: (1028, 50)
+Test messages with zero vectors: 5
+
+=== 6) TRAIN THREE MODELS ===
+Model 1: Random Forest + CBOW - Trained
+Model 2: Logistic Regression + CBOW - Trained
+Model 3: Logistic Regression + TF-IDF - Trained
+
+=== 7) EVALUATE AND COMPARE ===
+                              Accuracy  Spam Precision  ...  Spam F1  False Alarms
+Random Forest + CBOW             0.973           0.931  ...    0.885             8
+Logistic Regression + CBOW       0.935           0.676  ...    0.777            56
+Logistic Regression + TF-IDF     0.977           0.900  ...    0.907            13
+
+[3 rows x 5 columns]
+
+Model 2 - Logistic Regression + CBOW
+             Predicted Spam  Predicted Ham
+Actual Spam             117             11
+Actual Ham               56            844
+
+Model 3 - Logistic Regression + TF-IDF
+             Predicted Spam  Predicted Ham
+Actual Spam             117             11
+Actual Ham               13            887
+
+=== 8) ANALYZE MISTAKES ===
+
+Missed Spam Messages:
+- cmon babe, make me horny, *turn* me on! Txt me your fantasy now babe -) Im hot, sticky and need you now. All replies cost å£1.50. 2 cancel send STOP
+- Your free ringtone is waiting to be collected. Simply text the password \MIX\" to 85069 to verify. Get Usher and Britney. FML
+- Goal! Arsenal 4 (Henry, 7 v Liverpool 2 Henry scores with a simple shot from 6 yards from a pass by Bergkamp to give Arsenal a 2 goal margin after 78 mins.
+- I don't know u and u don't know me. Send CHAT to 86688 now and let's find each other! Only 150p/Msg rcvd. HG/Suite342/2Lands/Row/W1J6HL LDN. 18 years or over.
+- You won't believe it but it's true. It's Incredible Txts! Reply G now to learn truly amazing things that will blow your mind. From O2FWD only 18p/txt
+
+False Alarm Messages:
+- This is ur face test ( 1 2 3 4 5 6 7 8 9 <#> ) select any number i will tell ur face astrology.... am waiting. quick reply...
+- :)
+- hanks lotsly!
+- 1) Go to write msg 2) Put on Dictionary mode 3)Cover the screen with hand, 4)Press <#> . 5)Gently remove Ur hand.. Its interesting..:)
+- \ER
+
+=== 9) INSPECT THE EFFECT OF AVERAGING ===
+
+Message 1: ['good', 'movie', 'very', 'nice']
+Mean Vector 1: [ 1.1842458  -0.01087715  0.26892075  0.18726036 -0.06613053  0.29700145
+  0.03119397  0.56169987  0.11259858 -0.744936    0.6923529  -0.10538599
+  0.0947796   0.50489366 -0.10272903  0.13484885 -0.12280157  0.41153425
+ -0.16927484  0.10048307  0.77490634  0.03632914  0.00206023 -0.2456786
+  0.01372778 -0.15071175  0.61816525 -0.7028126   0.59843653 -0.4802242
+  0.78412527 -0.958562   -0.21470413  0.1164504   0.02572638  0.4237926
+  0.0665819   0.01343783 -0.03902891 -0.28039107 -0.29504058  0.22564046
+ -0.7611988  -0.7201176   0.05961855  0.6429916  -0.00632648  0.6533003
+ -0.01063115 -0.07055973]
+
+Message 2: ['very', 'nice', 'movie', 'good']
+Mean Vector 2: [ 1.1842458  -0.01087715  0.26892075  0.18726036 -0.06613053  0.29700148
+  0.03119397  0.56169987  0.11259858 -0.744936    0.6923529  -0.10538599
+  0.0947796   0.50489366 -0.10272903  0.13484885 -0.12280157  0.41153428
+ -0.16927485  0.10048307  0.7749064   0.03632914  0.00206023 -0.24567857
+  0.01372778 -0.15071173  0.61816525 -0.70281255  0.59843653 -0.4802242
+  0.78412527 -0.9585621  -0.21470413  0.11645041  0.02572637  0.42379263
+  0.0665819   0.01343783 -0.03902891 -0.28039107 -0.29504058  0.22564046
+ -0.7611988  -0.7201177   0.05961855  0.64299166 -0.00632648  0.6533003
+ -0.01063115 -0.07055972]
+
+Do the vectors match?
+True
+
+=== 9) INSPECT THE EFFECT OF AVERAGING ===
+
+Message 1: ['good', 'movie', 'very', 'nice']
+Mean Vector 1: [ 1.1842458  -0.01087715  0.26892075  0.18726036 -0.06613053  0.29700145
+  0.03119397  0.56169987  0.11259858 -0.744936    0.6923529  -0.10538599
+  0.0947796   0.50489366 -0.10272903  0.13484885 -0.12280157  0.41153425
+ -0.16927484  0.10048307  0.77490634  0.03632914  0.00206023 -0.2456786
+  0.01372778 -0.15071175  0.61816525 -0.7028126   0.59843653 -0.4802242
+  0.78412527 -0.958562   -0.21470413  0.1164504   0.02572638  0.4237926
+  0.0665819   0.01343783 -0.03902891 -0.28039107 -0.29504058  0.22564046
+ -0.7611988  -0.7201176   0.05961855  0.6429916  -0.00632648  0.6533003
+ -0.01063115 -0.07055973]
+
+Message 2: ['very', 'nice', 'movie', 'good']
+Mean Vector 2: [ 1.1842458  -0.01087715  0.26892075  0.18726036 -0.06613053  0.29700148
+  0.03119397  0.56169987  0.11259858 -0.744936    0.6923529  -0.10538599
+  0.0947796   0.50489366 -0.10272903  0.13484885 -0.12280157  0.41153428
+ -0.16927485  0.10048307  0.7749064   0.03632914  0.00206023 -0.24567857
+  0.01372778 -0.15071173  0.61816525 -0.70281255  0.59843653 -0.4802242
+  0.78412527 -0.9585621  -0.21470413  0.11645041  0.02572637  0.42379263
+  0.0665819   0.01343783 -0.03902891 -0.28039107 -0.29504058  0.22564046
+ -0.7611988  -0.7201177   0.05961855  0.64299166 -0.00632648  0.6533003
+ -0.01063115 -0.07055972]
+
+Do the vectors match?
+True
+
+=== 10) PREDICT NEW MESSAGES ===
+Message: Congratulations! You won a free prize. Claim now!
+Prediction: spam
+
+Message: URGENT! You have won cash. Call this number now!
+Prediction: spam
+
+Message: Get a free entry into our weekly lottery!
+Prediction: spam
+
+Message: Hi, are we meeting for lunch today?
+Prediction: ham
+
+Message: I will call you when I arrive home.
+Prediction: ham
+
