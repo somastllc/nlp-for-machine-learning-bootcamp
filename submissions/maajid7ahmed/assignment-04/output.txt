@@ -1,0 +1,137 @@
+
+=== 1) INITIAL SNAPSHOT ===
+Rows: 5582 | Columns: ['label', 'text']
+  label                                               text
+0   ham         Watching tv lor. Nice one then i like lor.
+1   ham                        I want to go to perumbavoor
+2   ham  Its not the same here. Still looking for a job...
+3   ham  Hi frnd, which is best way to avoid missunders...
+4   ham  Ok i will tell her to stay out. Yeah its been ...
+
+=== MISSING VALUES ===
+label     0
+text     20
+dtype: int64
+
+=== LABEL VALUES ===
+label
+ham      4822
+spam      745
+HAM         5
+Ham         4
+ham.        3
+Spam        1
+ ham        1
+Spam        1
+Name: count, dtype: int64
+
+=== 2) DROP MISSING TEXT ===
+Rows: 5582 -> 5562
+
+=== 3) NORMALIZE LABELS ===
+label
+ham     4815
+spam     747
+Name: count, dtype: int64
+
+=== 4) DECODE HTML ENTITIES ===
+Messages with HTML entities: 307
+Before: Get down in gandhipuram and walk to cross cut road. Right side &lt;#&gt; street road and turn at first right.
+After:  Get down in gandhipuram and walk to cross cut road. Right side <#> street road and turn at first right.
+
+=== 5) NORMALIZE WHITESPACE ===
+Messages with extra spaces fixed: 428
+Blank messages removed: 0
+
+=== 6) REMOVE DUPLICATES ===
+Rows: 5562 -> 5140
+
+=== 7) FINAL SNAPSHOT ===
+Rows: 5140
+Missing text: 0
+Labels: {'ham': 4498, 'spam': 642}
+Spam share: 12.5 %
+
+Saved dataset/clean_sms_spam.csv
+
+
+
+=== 1) LOAD THE CLEAN DATASET ===
+Rows: 5140 | Columns: ['label', 'text']
+Missing text: 0 | Duplicate text: 0
+Median words per message: 12.0
+Labels: {'ham': 4498, 'spam': 642}
+Spam share: 12.5 %
+Example ham:  Watching tv lor. Nice one then i like lor.
+Example spam: U are subscribed to the best Mobile Content Service in the UK for å£3 per 10 days until you send STOP to 82324. Helpline 08706091795
+NLTK tokenization/lemmatization available: False
+
+=== 2) STRATIFIED TRAIN/TEST SPLIT ===
+Training messages: 3598 | spam share: 12.5 %
+Test messages:     1542 | spam share: 12.5 %
+
+=== 3) PIPELINES TRAINED ===
+Pipeline steps: ['tfidf', 'model']
+Vocabulary size learned from training text: 27438
+
+=== 4) LOGISTIC REGRESSION RESULTS ===
+  Accuracy : 0.938
+  Precision: 1.0  (positive = spam)
+  Recall   : 0.503  (positive = spam)
+  F1-Score : 0.669  (positive = spam)
+              Pred: spam  Pred: ham
+Actual: spam          97         96
+Actual: ham            0       1349
+
+=== 5) NAIVE BAYES RESULTS ===
+  Accuracy : 0.946
+  Precision: 1.0  (positive = spam)
+  Recall   : 0.565  (positive = spam)
+  F1-Score : 0.722  (positive = spam)
+              Pred: spam  Pred: ham
+Actual: spam         109         84
+Actual: ham            0       1349
+
+=== 6) LOGISTIC REGRESSION WITH class_weight='balanced' ===
+  Accuracy : 0.975
+  Precision: 0.923  (positive = spam)
+  Recall   : 0.87  (positive = spam)
+  F1-Score : 0.896  (positive = spam)
+              Pred: spam  Pred: ham
+Actual: spam         168         25
+Actual: ham           14       1335
+
+=== 7) DOES PREPROCESSING HELP? (balanced Logistic Regression) ===
+Example message: Call 08712345678 to claim your £1000 prize! www.win.com
+  Letters only: call to claim your prize www win com
+  Markers:      call phonenumber to claim your money prize url
+  Raw text     | Precision: 0.923 | Recall: 0.87 | F1: 0.896
+  Letters only | Precision: 0.903 | Recall: 0.87 | F1: 0.887
+  Markers      | Precision: 0.935 | Recall: 0.902 | F1: 0.918
+
+=== 8) WHAT THE MODEL LEARNED (balanced Logistic Regression) ===
+Top 10 spam words: ['txt', 'free', 'claim', 'text', 'mobile', 'stop', 'www', 'prize', 'reply', '150p']
+Top 10 ham words:  ['ok', 'll', 'come', 'home', 'da', 'lor', 'did', 'got', 'like', 'good']
+
+=== 9) ERROR ANALYSIS (balanced Logistic Regression) ===
+Missed spam: 25 | False alarms: 14
+Three missed spam messages:
+  - INTERFLORA - åÒIt's not too late to order Interflora flowers for christmas call 0800 505060 to place your order before Midnight tomorrow.
+  - Did you hear about the new \Divorce Barbie\"? It comes with all of Ken's stuff!"
+  - How come it takes so little time for a child who is afraid of the dark to become a teenager who wants to stay out all night?
+Three false alarms:
+  - Send me the new number
+  - On the road so cant txt
+  - Text her. If she doesnt reply let me know so i can have her log in
+
+=== 10) SINGLE-MESSAGE CHECK ===
+  Message            : Bought one ringtone and now getting texts costing 3 pound offering more tones etc
+  Actual label       : spam
+  Logistic Regression: ham
+  Naive Bayes        : ham
+  Balanced LR        : spam
+
+=== NEW MESSAGES (balanced Logistic Regression) ===
+  spam | spam probability: 0.93 | URGENT! You have won a free reward, claim now
+  ham | spam probability: 0.11 | Are we still meeting for lunch tomorrow?
+  spam | spam probability: 0.67 | Call this number to get your prize today
