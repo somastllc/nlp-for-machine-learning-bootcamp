@@ -86,9 +86,7 @@ CBOW is generally faster to train, while Skip-gram can perform better with less 
 Its formula is:
 
 $$
-\text{Cosine Similarity}(A,B)
-=
-\frac{A \cdot B}{\|A\|\times\|B\|}
+\text{Cosine Similarity}(A,B) = \frac{A \cdot B}{\|A\|\times\|B\|}
 $$
 
 Where:
@@ -124,9 +122,9 @@ $$
 
 Calculate cosine similarity:
 
-\[
-\text{Cosine Similarity} = \frac{4}{\sqrt{5}\times\sqrt{5}}
-\]
+$$
+text{Cosine Similarity} = \frac{4}{\sqrt{5}\times\sqrt{5}}
+$$
 
 $$
 = \frac{4}{5} = 0.8
