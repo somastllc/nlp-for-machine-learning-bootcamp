@@ -1,7 +1,3 @@
-# Assignment 5 – Word Embeddings
-# Run from the repository root after running code/sms-data-processing.py.
-# This script completes the 10 practical tasks in Assignment 5.
-
 import re
 
 import numpy as np
