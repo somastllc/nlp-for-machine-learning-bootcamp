@@ -1,0 +1,130 @@
+======================================================================
+ASSIGNMENT 5 - WORD EMBEDDINGS (student: Abdrihman Hussein)
+======================================================================
+
+=== 1) EXPLORE THE CLEANED DATA AND SPLIT ===
+File: dataset/clean_sms_spam.csv
+Cleaned messages: 5140
+Label counts:
+label
+ham     4498
+spam     642
+
+Training messages: 4112 | spam: 514 | spam share: 12.5 %
+Test messages:     1028 | spam: 128 | spam share: 12.45 %
+Spam share in the full data: 12.49 %
+Stratification keeps the spam share close to 12.49 % in both splits.
+
+=== 2) TOKENIZE ONE MESSAGE ===
+Before: Claim your FREE prize now! Text WIN to 80086, or call 09061701461.
+Lowercase and split on spaces: ['claim', 'your', 'free', 'prize', 'now!', 'text', 'win', 'to', '80086,', 'or', 'call', '09061701461.']
+After word_tokenize + filter:   ['claim', 'your', 'free', 'prize', 'now', 'text', 'win', 'to', '80086', 'or', 'call', '09061701461']
+Rules: lowercase, separate punctuation with word_tokenize(), keep tokens that start
+with a word character. Punctuation is dropped; digits and short codes stay.
+
+=== 3) TRAIN CBOW AND SKIP-GRAM ===
+Settings: vector_size=50, window=3, min_count=2, epochs=20, workers=1, seed=7
+CBOW (sg=0) vocabulary size:     3311
+Skip-gram (sg=1) vocabulary size: 3311
+Dimensions per word: 50
+First five CBOW coordinates for 'free':     [ 1.984 -0.084  1.777  1.249 -0.628]
+First five skip-gram coordinates for 'free': [ 0.677 -0.33   0.676 -0.035 -0.389]
+
+=== 4) INSPECT THE EMBEDDINGS ===
+Five nearest neighbors of 'free' in CBOW:     ['tone', 'mins', '87021', 'nokia', '86888']
+Five nearest neighbors of 'free' in skip-gram: ['unlimited', 'etc', 'camcorder', '100', 'calls']
+
+Cosine similarities under both models:
+  'good' vs 'great': CBOW = 0.9257 | skip-gram = 0.6724
+  'free' vs 'win': CBOW = 0.8432 | skip-gram = 0.4987
+
+Manual cosine calculation for 'good' and 'great' (CBOW):
+  dot product = 21.5355
+  length(good) = 5.2260 | length(great) = 4.4516
+  cosine = 21.5355 / (5.2260 x 4.4516) = 0.9257
+  model similarity = 0.9257
+  matches: True
+
+=== 5) AVERAGE WORD VECTORS INTO MESSAGE VECTORS ===
+Training matrix shape: (4112, 50)
+Test matrix shape:     (1028, 50)
+Test messages that need a zero vector (no known tokens): 5
+First five values of the first training message: [ 0.816  0.074 -0.341  0.105 -0.02 ]
+
+=== 6) TRAIN THREE MODELS ===
+Model 1: mean CBOW vectors + Random Forest (200 trees)
+Model 2: mean CBOW vectors + Logistic Regression (max_iter=1000)
+Model 3: TF-IDF (stop_words=english, ngram_range=(1, 2)) + Logistic Regression (max_iter=1000)
+All use class_weight='balanced' and random_state=7.
+TF-IDF vocabulary size: 30789
+TF-IDF training matrix shape: (4112, 30789)
+  trained: 1) Mean CBOW + RandomForest(200)
+  trained: 2) Mean CBOW + LogisticRegression
+  trained: 3) TF-IDF + LogisticRegression
+
+=== 7) EVALUATE AND COMPARE (positive class = spam) ===
+                            model  accuracy  spam_precision  spam_recall  spam_f1  false_alarms
+ 1) Mean CBOW + RandomForest(200)     0.974           0.898        0.891    0.894            13
+2) Mean CBOW + LogisticRegression     0.941           0.698        0.922    0.795            51
+   3) TF-IDF + LogisticRegression     0.977           0.900        0.914    0.907            13
+
+Confusion matrix - 2) Mean CBOW + LogisticRegression
+              Pred: spam  Pred: ham
+Actual: spam         118         10
+Actual: ham           51        849
+TP = 118 | FP = 51 | FN = 10 | TN = 849
+
+Confusion matrix - 3) TF-IDF + LogisticRegression
+              Pred: spam  Pred: ham
+Actual: spam         117         11
+Actual: ham           13        887
+TP = 117 | FP = 13 | FN = 11 | TN = 887
+
+=== 8) MODEL 1 MISTAKES ===
+Missed spam: 14 | False alarms: 13
+
+Up to five missed spam messages:
+  1. I don't know u and u don't know me. Send CHAT to 86688 now and let's find each other! Only 150p/Msg rcvd. HG/Suite342/2Lands/Row/W1J6HL LDN. 18 years or over.
+  2. You won't believe it but it's true. It's Incredible Txts! Reply G now to learn truly amazing things that will blow your mind. From O2FWD only 18p/txt
+  3. thesmszone.com lets you send free anonymous and masked messages..im sending this message from there..do you see the potential for abuse???
+  4. Hi babe its Chloe, how r u? I was smashed on saturday night, it was great! How was your weekend? U been missing me? SP visionsms.com Text stop to stop 150p/text
+  5. http//tms. widelive.com/index. wml?id=820554ad0a1705572711&first=trueåÁC C RingtoneåÁ
+
+Up to five false alarms:
+  1. Have you heard from this week?
+  2. This is ur face test ( 1 2 3 4 5 6 7 8 9 <#> ) select any number i will tell ur face astrology.... am waiting. quick reply...
+  3. :)
+  4. hanks lotsly!
+  5. 1) Go to write msg 2) Put on Dictionary mode 3)Cover the screen with hand, 4)Press <#> . 5)Gently remove Ur hand.. Its interesting..:)
+
+=== 9) EFFECT OF AVERAGING (WORD ORDER) ===
+Message A: free prize claim now | tokens: ['free', 'prize', 'claim', 'now']
+Message B: now claim prize free | tokens: ['now', 'claim', 'prize', 'free']
+Mean vector A: [ 1.727e+00  5.384e-01  1.639e+00  1.234e+00 -6.317e-01  4.329e-01
+ -4.495e-01  7.329e-01  4.965e-01 -4.823e-01  3.118e-01 -7.366e-01
+ -4.081e-01  1.631e-01  5.606e-01  2.392e-01  8.615e-01  9.844e-01
+  1.343e-01 -6.983e-01  2.212e-01  1.379e-01 -2.142e-03 -2.420e-02
+  2.664e-01 -1.013e+00 -1.169e+00 -5.347e-01 -5.168e-01  5.661e-01
+ -5.079e-01 -1.674e+00  1.107e-01  3.993e-01 -1.583e+00  9.661e-01
+  1.239e+00  1.050e+00 -7.945e-01  3.049e-02 -2.089e-01 -3.974e-02
+ -2.190e+00  5.412e-01  3.805e-01  2.552e-01  5.644e-02  1.150e+00
+ -2.878e-01 -2.096e-01]
+Mean vector B: [ 1.727e+00  5.384e-01  1.639e+00  1.234e+00 -6.317e-01  4.329e-01
+ -4.495e-01  7.329e-01  4.965e-01 -4.823e-01  3.118e-01 -7.366e-01
+ -4.081e-01  1.631e-01  5.606e-01  2.392e-01  8.615e-01  9.844e-01
+  1.343e-01 -6.983e-01  2.212e-01  1.379e-01 -2.142e-03 -2.420e-02
+  2.664e-01 -1.013e+00 -1.169e+00 -5.347e-01 -5.168e-01  5.661e-01
+ -5.079e-01 -1.674e+00  1.107e-01  3.993e-01 -1.583e+00  9.661e-01
+  1.239e+00  1.050e+00 -7.945e-01  3.049e-02 -2.089e-01 -3.974e-02
+ -2.190e+00  5.412e-01  3.805e-01  2.552e-01  5.644e-02  1.150e+00
+ -2.878e-01 -2.096e-01]
+np.allclose(A, B): True
+
+=== 10) PREDICT FIVE NEW MESSAGES WITH MODEL 1 ===
+  My label: spam   | Predicted: spam | spam probability: 1.000 | WIN a free £500 Tesco voucher! Text CLAIM to 80086 now.
+  My label: spam   | Predicted: spam | spam probability: 0.865 | Urgent: your mobile number won a prize. Call 09061701461 to claim.
+  My label: ham    | Predicted: ham  | spam probability: 0.030 | Hi Mum, I'll be home by 7. Do you need anything from the shop?
+  My label: ham    | Predicted: ham  | spam probability: 0.105 | Can we move our meeting to Thursday at 10? I have an appointment.
+  My label: unsure | Predicted: spam | spam probability: 0.980 | Free football tickets for students tonight, bring your student ID.
+
+Done.

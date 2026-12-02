@@ -1,0 +1,222 @@
+
+============================================================
+1. EXPLORE DATA AND SPLIT
+============================================================
+Total cleaned messages: 5140
+
+Label counts:
+label
+ham     4498
+spam     642
+Name: count, dtype: int64
+
+Training messages: 4112
+Training spam share: 12.5 %
+
+Testing messages: 1028
+Testing spam share: 12.45 %
+
+Explanation:
+Stratification keeps the spam and ham proportions
+approximately the same in training and testing data.
+
+============================================================
+2. TOKENIZE MESSAGES
+============================================================
+Original message:
+K:)all the best:)congrats...
+
+After preprocessing:
+['k', 'all', 'the', 'best', 'congrats']
+
+Explanation:
+Lowercase makes words such as FREE and free identical.
+NLTK separates words and punctuation.
+The filter removes punctuation-only tokens.
+Numbers and words containing numbers are retained.
+
+============================================================
+3. TRAIN CBOW AND SKIP-GRAM
+============================================================
+CBOW vocabulary size: 3331
+Skip-gram vocabulary size: 3331
+
+Selected word: free
+CBOW first five coordinates:
+[ 1.1816  0.6633 -0.3199 -1.5363 -1.8494]
+
+Skip-gram first five coordinates:
+[ 1.0084  0.0732  0.1131 -0.7001 -0.8832]
+
+Explanation:
+CBOW predicts a word from its surrounding context.
+Skip-gram predicts surrounding words from the target word.
+
+============================================================
+4. INSPECT THE EMBEDDINGS
+============================================================
+CBOW nearest neighbors:
+[('mins', 0.939807116985321), ('tone', 0.9271019697189331), ('mobileupd8', 0.926925539970398), ('nokia', 0.9234066009521484), ('rental', 0.9204975366592407)]
+
+Skip-gram nearest neighbors:
+[('unlimited', 0.7524489164352417), ('camcorder', 0.7450671792030334), ('wap', 0.7346100807189941), ('bluetooth', 0.7186453342437744), ('100', 0.7181618809700012)]
+
+Cosine similarities:
+
+Words: free and win
+CBOW similarity: 0.8078
+Skip-gram similarity: 0.4899
+
+Words: good and great
+CBOW similarity: 0.9174
+Skip-gram similarity: 0.7435
+
+Manual cosine calculation using CBOW:
+Word A: free
+Word B: win
+Dot product: 22.67421
+Length A: 6.653963
+Length B: 4.218279
+Manual cosine: 0.807823
+Model cosine: 0.807823
+Values match: True
+
+Explanation:
+Words with similar contexts may have high cosine similarity.
+This does not always mean they are synonyms.
+
+============================================================
+5. BUILD MESSAGE VECTORS
+============================================================
+Training matrix shape: (4112, 50)
+Testing matrix shape: (1028, 50)
+Test messages with zero vectors: 5
+
+Explanation:
+Each SMS is represented by the average of its known word vectors.
+If all words are unknown, the message receives a zero vector.
+
+============================================================
+6. TRAIN THREE CLASSIFICATION MODELS
+============================================================
+Model 1 trained: CBOW + Random Forest
+Number of trees: 200
+
+Model 2 trained: CBOW + Logistic Regression
+Model 3 trained: TF-IDF + Logistic Regression
+
+Explanation:
+All three models use the same training and testing messages.
+The TF-IDF vocabulary and weights are fitted on training text only.
+
+============================================================
+7. EVALUATE AND COMPARE MODELS
+============================================================
+
+MODEL COMPARISON TABLE
+                              Accuracy  Spam Precision  Spam Recall  Spam F1  False Alarms
+CBOW + Random Forest            0.9737          0.9244       0.8594   0.8907           9.0
+CBOW + Logistic Regression      0.9436          0.7108       0.9219   0.8027          48.0
+TF-IDF + Logistic Regression    0.9767          0.9000       0.9141   0.9070          13.0
+
+MODEL 2 CONFUSION MATRIX
+Rows = actual labels | Columns = predicted labels
+             Predicted spam  Predicted ham
+Actual spam             118             10
+Actual ham               48            852
+
+MODEL 3 CONFUSION MATRIX
+Rows = actual labels | Columns = predicted labels
+             Predicted spam  Predicted ham
+Actual spam             117             11
+Actual ham               13            887
+
+Explanation:
+Models 2 and 3 use the same Logistic Regression classifier.
+Their main difference is the text representation:
+CBOW uses averaged dense word vectors.
+TF-IDF uses sparse word and two-word phrase features.
+
+============================================================
+8. ANALYZE MODEL 1 MISTAKES
+============================================================
+
+MISSED SPAM MESSAGES
+1. cmon babe, make me horny, *turn* me on! Txt me your fantasy now babe -) Im hot, sticky and need you now. All replies cost Â£1.50. 2 cancel send STOP
+2. I don't know u and u don't know me. Send CHAT to 86688 now and let's find each other! Only 150p/Msg rcvd. HG/Suite342/2Lands/Row/W1J6HL LDN. 18 years or over.
+3. INTERFLORA - Â“It's not too late to order Interflora flowers for christmas call 0800 505060 to place your order before Midnight tomorrow.
+4. You won't believe it but it's true. It's Incredible Txts! Reply G now to learn truly amazing things that will blow your mind. From O2FWD only 18p/txt
+5. thesmszone.com lets you send free anonymous and masked messages..im sending this message from there..do you see the potential for abuse???
+
+FALSE ALARMS
+1. This is ur face test ( 1 2 3 4 5 6 7 8 9 <#> ) select any number i will tell ur face astrology.... am waiting. quick reply...
+2. :)
+3. hanks lotsly!
+4. 1) Go to write msg 2) Put on Dictionary mode 3)Cover the screen with hand, 4)Press <#> . 5)Gently remove Ur hand.. Its interesting..:)
+5. \ER
+
+Total missed spam: 18
+Total false alarms: 9
+
+Explanation:
+A missed spam message is spam predicted as ham.
+A false alarm is a legitimate ham message predicted as spam.
+Read the examples to identify patterns in the mistakes.
+
+============================================================
+9. INSPECT THE EFFECT OF AVERAGING
+============================================================
+Message A: i you to
+Message B: to you i
+
+Mean vector A:
+[ 0.9591 -0.1285  0.8837  0.2567  0.0445  0.5824  0.6324  0.2395  0.5952
+ -0.0458  0.2217  0.379  -0.1638 -0.7006  0.7471 -0.1849 -1.5582  0.5377
+ -0.6823 -0.0706  0.7427 -1.3912  0.6549  0.4463  0.2193 -0.066   0.9472
+ -0.7435  0.1355 -0.4694  0.6722 -1.4229 -0.0448  0.7511  1.1349  0.5308
+  1.5875  1.4791  0.84    0.2025 -0.622   0.0052 -0.0051 -1.0217  0.1533
+  1.0954 -0.5908  0.3159  0.5828 -0.3843]
+
+Mean vector B:
+[ 0.9591 -0.1285  0.8837  0.2567  0.0445  0.5824  0.6324  0.2395  0.5952
+ -0.0458  0.2217  0.379  -0.1638 -0.7006  0.7471 -0.1849 -1.5582  0.5377
+ -0.6823 -0.0706  0.7427 -1.3912  0.6549  0.4463  0.2193 -0.066   0.9472
+ -0.7435  0.1355 -0.4694  0.6722 -1.4229 -0.0448  0.7511  1.1349  0.5308
+  1.5875  1.4791  0.84    0.2025 -0.622   0.0052 -0.0051 -1.0217  0.1533
+  1.0954 -0.5908  0.3159  0.5828 -0.3843]
+
+Are the vectors equal? True
+
+Explanation:
+Averaging gives the same result when the words are the same
+but their order changes. Therefore, the classifier does not
+receive word-order information from these mean vectors.
+
+============================================================
+10. PREDICT NEW MESSAGES
+============================================================
+Predictions using Model 1: CBOW + Random Forest
+
+Message: Congratulations! You have won a free prize. Call now!
+Prediction: SPAM
+--------------------------------------------------
+Message: URGENT! Claim your cash reward today. Reply WIN.
+Prediction: SPAM
+--------------------------------------------------
+Message: You have been selected for a free mobile phone.
+Prediction: SPAM
+--------------------------------------------------
+Message: Hi, are we still meeting for lunch tomorrow?
+Prediction: HAM
+--------------------------------------------------
+Message: Please send me the lecture notes when you have time.
+Prediction: HAM
+--------------------------------------------------
+
+Explanation:
+These are predictions for new messages not used in training.
+The model uses the same tokenizer and fitted CBOW vectors.
+
+============================================================
+PRACTICAL COMPLETED
+============================================================

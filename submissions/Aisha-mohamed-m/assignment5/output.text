@@ -1,0 +1,450 @@
+
+
+=== 1) EXPLORE AND SPLIT ===
+Cleaned messages: 5140
+Columns: ['Unnamed: 0', 'label', 'text']
+Missing text: 0
+Duplicate text: 0
+Label counts:
+label
+ham     4498
+spam     642
+Spam share: 12.49 %
+
+=== 1B) STRATIFIED TRAIN/TEST SPLIT ===
+Training messages: 4112
+Training spam: 514
+Training ham: 3598
+Training spam share: 12.5 %
+Test messages: 1028
+Test spam: 128
+Test ham: 900
+Test spam share: 12.45 %
+
+=== 2) TOKENIZE ===
+Original message:
+K:)all the best:)congrats...
+
+After preprocessing:
+['k', 'all', 'the', 'best', 'congrats']
+
+Token count: 5
+Rules: lowercase text and remove punctuation/non-word tokens.
+
+=== 3) TRAIN CBOW AND SKIP-GRAM ===
+CBOW vocabulary size: 3311
+Skip-gram vocabulary size: 3311
+
+Chosen word: i
+CBOW first five coordinates:
+[0.3538 0.0526 0.2655 0.4563 0.0687]
+Skip-gram first five coordinates:
+[ 0.3887 -0.0087 -0.1591  0.6741  0.0659]
+
+=== 4) INSPECT THE EMBEDDINGS ===
+
+CBOW nearest neighbors for: i
+ya -> 0.8285
+anything -> 0.7954
+really -> 0.7831
+sure -> 0.7818
+gary -> 0.7763
+
+Skip-gram nearest neighbors for: i
+g -> 0.7431
+oops -> 0.7295
+forgot -> 0.7239
+shower -> 0.7222
+fall -> 0.7152
+
+Cosine similarities:
+good vs great | CBOW: 0.9257 | Skip-gram: 0.6724
+good vs free | CBOW: 0.0130 | Skip-gram: 0.1817
+
+=== MANUAL COSINE CALCULATION ===
+First word: good
+Second word: great
+Dot product: 21.535322
+Length of good: 5.22598
+Length of great: 4.451605
+Manual cosine: 0.925693
+Word2Vec cosine: 0.925693
+Values match: True
+
+Interpretation:
+Words can become nearest neighbors when they appear in similar contexts. This does not necessarily mean that the words have exactly the same meaning.
+
+=== 5) AVERAGE CBOW WORD VECTORS ===
+Training embedding shape: (4112, 50)
+Test embedding shape: (1028, 50)
+Test messages with all-zero vector: 5
+
+=== 6) TRAIN THREE CLASSIFIERS ===
+
+Model 1 - Random Forest
+Prediction count: 1028
+
+Model 2 - Logistic Regression with CBOW
+Prediction count: 1028
+
+Model 3 - Logistic Regression with TF-IDF
+TF-IDF shape: (4112, 30789)
+Prediction count: 1028
+
+=== 7) MODEL EVALUATION ===
+
+Model 1 - Random Forest + CBOW
+Accuracy: 0.9737
+Spam precision: 0.8976
+Spam recall: 0.8906
+Spam F1: 0.8941
+False alarms: 13
+
+Model 2 - Logistic Regression + CBOW
+Accuracy: 0.9407
+Spam precision: 0.6982
+Spam recall: 0.9219
+Spam F1: 0.7946
+False alarms: 51
+
+Model 3 - Logistic Regression + TF-IDF
+Accuracy: 0.9767
+Spam precision: 0.9
+Spam recall: 0.9141
+Spam F1: 0.907
+False alarms: 13
+
+=== MODEL COMPARISON ===
+                                 Model Accuracy Spam Precision Spam Recall Spam F1  False Alarms
+        Model 1 - Random Forest + CBOW   0.9737         0.8976      0.8906  0.8941            13
+  Model 2 - Logistic Regression + CBOW   0.9407         0.6982      0.9219  0.7946            51
+Model 3 - Logistic Regression + TF-IDF   0.9767         0.9000      0.9141  0.9070            13
+
+=== CONFUSION MATRIX - MODEL 2 ===
+Rows = Actual | Columns = Predicted
+              Predicted
+              ham    spam
+Actual ham     849     51
+Actual spam     10    118
+
+=== CONFUSION MATRIX - MODEL 3 ===
+Rows = Actual | Columns = Predicted
+              Predicted
+              ham    spam
+Actual ham     887     13
+Actual spam     11    117
+
+Interpretation:
+Model 2 and Model 3 use the same Logistic Regression classifier but different text representations. Model 2 uses averaged CBOW word embeddings, while Model 3 uses TF-IDF unigram and bigram features. Therefore, differences in performance show how the choice of text representation affects classification.
+
+=== 8) MISSED SPAM AND FALSE ALARMS ===
+
+--- MISSED SPAM (up to 5) ---
+
+1. I don't know u and u don't know me. Send CHAT to 86688 now and let's find each other! Only 150p/Msg rcvd. HG/Suite342/2Lands/Row/W1J6HL LDN. 18 years or over.
+
+2. You won't believe it but it's true. It's Incredible Txts! Reply G now to learn truly amazing things that will blow your mind. From O2FWD only 18p/txt
+
+3. thesmszone.com lets you send free anonymous and masked messages..im sending this message from there..do you see the potential for abuse???
+
+4. Hi babe its Chloe, how r u? I was smashed on saturday night, it was great! How was your weekend? U been missing me? SP visionsms.com Text stop to stop 150p/text
+
+5. http//tms. widelive.com/index. wml?id=820554ad0a1705572711&first=trueåÁC C RingtoneåÁ
+
+--- FALSE ALARMS (up to 5) ---
+
+1. Have you heard from this week?
+
+2. This is ur face test ( 1 2 3 4 5 6 7 8 9 <#> ) select any number i will tell ur face astrology.... am waiting. quick reply...
+
+3. :)
+
+4. hanks lotsly!
+
+5. 1) Go to write msg 2) Put on Dictionary mode 3)Cover the screen with hand, 4)Press <#> . 5)Gently remove Ur hand.. Its interesting..:)
+
+--- PATTERN ANALYSIS ---
+Missed spam messages may be difficult to detect when they use ordinary language, contain few obvious spam keywords, or resemble normal conversations.
+False alarms may occur when legitimate messages contain words or phrases that are common in spam, such as promotional language, offers, money-related terms, or urgent wording.
+
+=== 9) WORD ORDER TEST ===
+
+Message 1:
+free prize claim now
+
+Message 2:
+now claim prize free
+
+Vector for Message 1:
+[ 0.4386 -0.109  -0.1945  0.1749 -0.2959  0.2592  0.0133  0.4758  0.4099
+ -0.7644  0.292  -0.1502 -0.2713 -0.0362  0.5341 -0.1712 -0.4353  0.2928
+ -0.1626  0.1281  0.1465 -0.2938  0.4793 -0.082  -0.0955 -0.6687  0.2067
+ -0.0537  0.1897  0.0963  0.1888 -0.3857  0.6904  0.5171  0.2703  0.5114
+  0.3913  0.7546 -0.076  -0.2782 -0.5796 -0.1958 -0.1612 -0.4949  0.1188
+  0.5598  0.0441  0.5036  0.3792  0.5403]
+
+Vector for Message 2:
+[ 0.4386 -0.109  -0.1945  0.1749 -0.2959  0.2592  0.0133  0.4758  0.4099
+ -0.7644  0.292  -0.1502 -0.2713 -0.0362  0.5341 -0.1712 -0.4353  0.2928
+ -0.1626  0.1281  0.1465 -0.2938  0.4793 -0.082  -0.0955 -0.6687  0.2067
+ -0.0537  0.1897  0.0963  0.1888 -0.3857  0.6904  0.5171  0.2703  0.5114
+  0.3913  0.7546 -0.076  -0.2782 -0.5796 -0.1958 -0.1612 -0.4949  0.1188
+  0.5598  0.0441  0.5036  0.3792  0.5403]
+
+Are the two vectors equal?
+True
+
+--- EXPLANATION ---
+The two messages have the same words but different word order. Their averaged Word2Vec vectors are equal because averaging does not preserve word order.
+This shows a limitation of averaged word embeddings: they capture word information but lose the sequence/order of words.
+
+=== 10) USER-WRITTEN MESSAGES ===
+
+--- PREDICTIONS ---
+
+1. Message: Congratulations! You won a free prize. Claim now.
+   Prediction: ham
+
+2. Message: URGENT! You have won 1000 pounds. Call now.
+   Prediction: ham
+
+3. Message: Can you send me the notes from today's class?
+   Prediction: ham
+
+4. Message: I will call you when I reach home.
+   Prediction: ham
+
+5. Message: Free entry in our competition. Text WIN now.
+   Prediction: ham
+
+--- SUMMARY ---
+Predicted spam messages: 0
+Predicted ham messages: 5
+
+--- SURPRISING / BORDERLINE CASES ---
+Review the predictions above and identify any message whose prediction is unexpected based on its content.
+(.venv) PS C:\Users\hp\Music\assignment-4> & 'c:\Users\hp\Music\assignment-4\.venv\Scripts\python.exe' 'c:/Users/hp/Music/assignment-4/sms-embedding-classification.py'
+
+=== 1) EXPLORE AND SPLIT ===
+Cleaned messages: 5140
+Columns: ['Unnamed: 0', 'label', 'text']
+Missing text: 0
+Duplicate text: 0
+Label counts:
+label
+ham     4498
+spam     642
+Spam share: 12.49 %
+
+=== 1B) STRATIFIED TRAIN/TEST SPLIT ===
+Training messages: 4112
+Training spam: 514
+Training ham: 3598
+Training spam share: 12.5 %
+Test messages: 1028
+Test spam: 128
+Test ham: 900
+Test spam share: 12.45 %
+
+=== 2) TOKENIZE ===
+Original message:
+K:)all the best:)congrats...
+
+After preprocessing:
+['k', 'all', 'the', 'best', 'congrats']
+
+Token count: 5
+Rules: lowercase text and remove punctuation/non-word tokens.
+
+=== 3) TRAIN CBOW AND SKIP-GRAM ===
+CBOW vocabulary size: 3311
+Skip-gram vocabulary size: 3311
+
+Chosen word: i
+CBOW first five coordinates:
+[0.3538 0.0526 0.2655 0.4563 0.0687]
+Skip-gram first five coordinates:
+[ 0.3887 -0.0087 -0.1591  0.6741  0.0659]
+
+=== 4) INSPECT THE EMBEDDINGS ===
+
+CBOW nearest neighbors for: i
+ya -> 0.8285
+anything -> 0.7954
+really -> 0.7831
+sure -> 0.7818
+gary -> 0.7763
+
+Skip-gram nearest neighbors for: i
+g -> 0.7431
+oops -> 0.7295
+forgot -> 0.7239
+shower -> 0.7222
+fall -> 0.7152
+
+Cosine similarities:
+good vs great | CBOW: 0.9257 | Skip-gram: 0.6724
+good vs free | CBOW: 0.0130 | Skip-gram: 0.1817
+
+=== MANUAL COSINE CALCULATION ===
+First word: good
+Second word: great
+Dot product: 21.535322
+Length of good: 5.22598
+Length of great: 4.451605
+Manual cosine: 0.925693
+Word2Vec cosine: 0.925693
+Values match: True
+
+Interpretation:
+Words can become nearest neighbors when they appear in similar contexts. This does not necessarily mean that the words have exactly the same meaning.
+
+=== 5) AVERAGE CBOW WORD VECTORS ===
+Training embedding shape: (4112, 50)
+Test embedding shape: (1028, 50)
+Test messages with all-zero vector: 5
+
+=== 6) TRAIN THREE CLASSIFIERS ===
+
+Model 1 - Random Forest
+Prediction count: 1028
+
+Model 2 - Logistic Regression with CBOW
+Prediction count: 1028
+
+Model 3 - Logistic Regression with TF-IDF
+TF-IDF shape: (4112, 30789)
+Prediction count: 1028
+
+=== 7) MODEL EVALUATION ===
+
+Model 1 - Random Forest + CBOW
+Accuracy: 0.9737
+Spam precision: 0.8976
+Spam recall: 0.8906
+Spam F1: 0.8941
+False alarms: 13
+
+Model 2 - Logistic Regression + CBOW
+Accuracy: 0.9407
+Spam precision: 0.6982
+Spam recall: 0.9219
+Spam F1: 0.7946
+False alarms: 51
+
+Model 3 - Logistic Regression + TF-IDF
+Accuracy: 0.9767
+Spam precision: 0.9
+Spam recall: 0.9141
+Spam F1: 0.907
+False alarms: 13
+
+=== MODEL COMPARISON ===
+                                 Model Accuracy Spam Precision Spam Recall Spam F1  False Alarms
+        Model 1 - Random Forest + CBOW   0.9737         0.8976      0.8906  0.8941            13
+  Model 2 - Logistic Regression + CBOW   0.9407         0.6982      0.9219  0.7946            51
+Model 3 - Logistic Regression + TF-IDF   0.9767         0.9000      0.9141  0.9070            13
+
+=== CONFUSION MATRIX - MODEL 2 ===
+Rows = Actual | Columns = Predicted
+              Predicted
+              ham    spam
+Actual ham     849     51
+Actual spam     10    118
+
+=== CONFUSION MATRIX - MODEL 3 ===
+Rows = Actual | Columns = Predicted
+              Predicted
+              ham    spam
+Actual ham     887     13
+Actual spam     11    117
+
+Interpretation:
+Model 2 and Model 3 use the same Logistic Regression classifier but different text representations. Model 2 uses averaged CBOW word embeddings, while Model 3 uses TF-IDF unigram and bigram features. Therefore, differences in performance show how the choice of text representation affects classification.
+
+=== 8) MISSED SPAM AND FALSE ALARMS ===
+
+--- MISSED SPAM (up to 5) ---
+
+1. I don't know u and u don't know me. Send CHAT to 86688 now and let's find each other! Only 150p/Msg rcvd. HG/Suite342/2Lands/Row/W1J6HL LDN. 18 years or over.
+
+2. You won't believe it but it's true. It's Incredible Txts! Reply G now to learn truly amazing things that will blow your mind. From O2FWD only 18p/txt
+
+3. thesmszone.com lets you send free anonymous and masked messages..im sending this message from there..do you see the potential for abuse???
+
+4. Hi babe its Chloe, how r u? I was smashed on saturday night, it was great! How was your weekend? U been missing me? SP visionsms.com Text stop to stop 150p/text
+
+5. http//tms. widelive.com/index. wml?id=820554ad0a1705572711&first=trueåÁC C RingtoneåÁ
+
+--- FALSE ALARMS (up to 5) ---
+
+1. Have you heard from this week?
+
+2. This is ur face test ( 1 2 3 4 5 6 7 8 9 <#> ) select any number i will tell ur face astrology.... am waiting. quick reply...
+
+3. :)
+
+4. hanks lotsly!
+
+5. 1) Go to write msg 2) Put on Dictionary mode 3)Cover the screen with hand, 4)Press <#> . 5)Gently remove Ur hand.. Its interesting..:)
+
+--- PATTERN ANALYSIS ---
+Missed spam messages may be difficult to detect when they use ordinary language, contain few obvious spam keywords, or resemble normal conversations.
+False alarms may occur when legitimate messages contain words or phrases that are common in spam, such as promotional language, offers, money-related terms, or urgent wording.
+
+=== 9) WORD ORDER TEST ===
+
+Message 1:
+free prize claim now
+
+Message 2:
+now claim prize free
+
+Vector for Message 1:
+[ 0.4386 -0.109  -0.1945  0.1749 -0.2959  0.2592  0.0133  0.4758  0.4099
+ -0.7644  0.292  -0.1502 -0.2713 -0.0362  0.5341 -0.1712 -0.4353  0.2928
+ -0.1626  0.1281  0.1465 -0.2938  0.4793 -0.082  -0.0955 -0.6687  0.2067
+ -0.0537  0.1897  0.0963  0.1888 -0.3857  0.6904  0.5171  0.2703  0.5114
+  0.3913  0.7546 -0.076  -0.2782 -0.5796 -0.1958 -0.1612 -0.4949  0.1188
+  0.5598  0.0441  0.5036  0.3792  0.5403]
+
+Vector for Message 2:
+[ 0.4386 -0.109  -0.1945  0.1749 -0.2959  0.2592  0.0133  0.4758  0.4099
+ -0.7644  0.292  -0.1502 -0.2713 -0.0362  0.5341 -0.1712 -0.4353  0.2928
+ -0.1626  0.1281  0.1465 -0.2938  0.4793 -0.082  -0.0955 -0.6687  0.2067
+ -0.0537  0.1897  0.0963  0.1888 -0.3857  0.6904  0.5171  0.2703  0.5114
+  0.3913  0.7546 -0.076  -0.2782 -0.5796 -0.1958 -0.1612 -0.4949  0.1188
+  0.5598  0.0441  0.5036  0.3792  0.5403]
+
+Are the two vectors equal?
+True
+
+--- EXPLANATION ---
+The two messages have the same words but different word order. Their averaged Word2Vec vectors are equal because averaging does not preserve word order.
+This shows a limitation of averaged word embeddings: they capture word information but lose the sequence/order of words.
+
+=== 10) USER-WRITTEN MESSAGES ===
+
+--- PREDICTIONS ---
+
+1. Message: Congratulations! You won a free prize. Claim now.
+   Prediction: ham
+
+2. Message: URGENT! You have won 1000 pounds. Call now.
+   Prediction: ham
+
+3. Message: Can you send me the notes from today's class?
+   Prediction: ham
+
+4. Message: I will call you when I reach home.
+   Prediction: ham
+
+5. Message: Free entry in our competition. Text WIN now.
+   Prediction: ham
+
+--- SUMMARY ---
+Predicted spam messages: 0
+Predicted ham messages: 5
+
+--- SURPRISING / BORDERLINE CASES ---
+Review the predictions above and identify any message whose prediction is unexpected based on its content.
