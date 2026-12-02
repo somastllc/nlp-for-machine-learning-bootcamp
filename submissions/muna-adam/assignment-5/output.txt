@@ -1,0 +1,159 @@
+
+Training size: 4120
+Testing size: 1031
+
+Training label distribution:
+label
+ham     87.330097
+spam    12.669903
+Name: proportion, dtype: float64
+
+Testing label distribution:
+label
+ham     87.293889
+spam    12.706111
+Name: proportion, dtype: float64
+
+=== 2 TOKENIZATION ===
+
+Before preprocessing:
+I surely dont forgot to come:i will always be in touch in with you:-
+
+After preprocessing:
+['i', 'surely', 'dont', 'forgot', 'to', 'come', 'i', 'will', 'always', 'be', 'in', 'touch', 'in', 'with', 'you']
+
+Training messages tokenized: 4120
+Testing messages tokenized: 1031
+
+=== 3 TRAIN CBOW AND SKIP-GRAM ===
+CBOW vocabulary size: 3360
+Skip-gram vocabulary size: 3360
+
+Selected word: you
+
+CBOW first five coordinates:
+[ 0.7530735  -0.29448056  1.239394    0.7284779   1.2278309 ]
+
+Skip-gram first five coordinates:
+[0.30973837 0.33369893 0.3483411  0.17097054 0.0188514 ]
+
+=== 4 INSPECT THE EMBEDDINGS ===
+
+CBOW nearest neighbors of you
+[('some', 0.8115092515945435), ('princess', 0.8061329126358032), ('trying', 0.8041731119155884), ('correction', 0.8022753596305847), ('we', 0.7877150774002075)]
+
+Skip-gram nearest neighbors of you
+[('grins', 0.7853336930274963), ('feet', 0.7708144187927246), ('stomps', 0.760485053062439), ('advice', 0.7572021484375), ('pouts', 0.7461103200912476)]
+
+Similarity between 'you' and 'your':
+CBOW similarity: 0.56287575
+Skip-gram similarity: 0.48430377
+
+Similarity between 'call' and 'now':
+CBOW similarity: 0.6351403
+Skip-gram similarity: 0.41113287
+
+=== MANUAL COSINE SIMILARITY ===
+Dot product: 19.557617
+Vector 1 length: 6.685292
+Vector 2 length: 5.197363
+Manual similarity: 0.56287575
+Model similarity: 0.56287575
+Results match: True
+
+=== 5 BUILD MESSAGE VECTORS ===
+
+Training vectors shape: (4120, 50)
+Testing vectors shape: (1031, 50)
+
+Test messages with zero vectors: 7
+
+=== 6 TRAIN THREE MODELS ===
+
+=== 7 EVALUATE AND COMPARE ===
+
+MODEL COMPARISON:
+                       Model  Accuracy  Spam Precision  Spam Recall  Spam F1  False Alarms
+        CBOW + Random Forest  0.974782        0.926829     0.870229 0.897638             9
+  CBOW + Logistic Regression  0.945684        0.732919     0.900763 0.808219            43
+TF-IDF + Logistic Regression  0.978661        0.922481     0.908397 0.915385            10
+
+Confusion Matrix - Model 2
+                 Predicted
+                 Ham    Spam
+Actual Ham       [857  43]
+Actual Spam      [ 13 118]
+
+Confusion Matrix - Model 3
+                 Predicted
+                 Ham    Spam
+Actual Ham       [890  10]
+Actual Spam      [ 12 119]
+
+=== 8 ANALYZE MISTAKES ===
+
+Missed spam messages:
+This message is brought to you by GMW Ltd. and ...
+Hi babe its Chloe, how r u? I was smashed on sa...
+Check Out Choose Your Babe Videos @ sms.shsex.n...
+1000's of girls many local 2 u who r virgins 2 ...
+                                ringtoneking 84484
+
+False alarm messages:
+    Now get step 2 outta the way. Congrats again.
+                   Have you heard from this week?
+Bbq this sat at mine from 6ish. Ur welcome 2 come
+                        Please attend the phone:)
+                4 tacos + 1 rajas burrito, right?
+
+=== 9 INSPECT THE EFFECT OF AVERAGING ===
+
+Message 1: ['you', 'call', 'me', 'now']
+Message 2: ['now', 'me', 'call', 'you']
+
+Message 1 mean vector:
+[ 0.7770639  -0.06257731  0.8732897   0.1350778  -0.39504862  0.91091985
+  0.24403381  0.26864833 -0.23501135 -0.5505829  -0.00730181  0.04230789
+ -0.6689044  -0.23776594  1.0523511  -0.5153633  -0.54528123  0.84334457
+ -0.00469711  0.31364354  0.24517082 -0.6641258  -0.4468928   0.44539848
+  0.10300332 -0.49292168  0.527388   -0.53109646  0.3578923   0.01420841
+  1.121192   -1.0056579   0.6159388   0.7960936   0.18157503  0.75204325
+  1.4240001   0.73029894  0.87327874 -0.40936834 -0.5880002   0.13648029
+ -0.30041018 -1.0374285  -0.37535053  0.41791186 -0.70411384  0.59774
+  0.20888385  0.40194976]
+
+Message 2 mean vector:
+[ 0.7770639  -0.06257731  0.87328976  0.1350778  -0.39504862  0.9109199
+  0.24403381  0.26864833 -0.23501135 -0.5505829  -0.00730181  0.0423079
+ -0.66890436 -0.23776594  1.0523511  -0.51536334 -0.54528123  0.84334457
+ -0.00469711  0.31364352  0.24517082 -0.6641258  -0.44689277  0.44539845
+  0.10300331 -0.49292168  0.527388   -0.5310964   0.35789227  0.01420841
+  1.1211919  -1.0056579   0.6159387   0.7960936   0.18157503  0.7520432
+  1.424       0.73029894  0.87327874 -0.40936834 -0.5880002   0.13648027
+ -0.30041015 -1.0374286  -0.37535053  0.4179119  -0.70411384  0.59774
+  0.20888384  0.4019498 ]
+
+Do vectors match?
+True
+
+=== 10 PREDICT NEW MESSAGES ===
+
+Message: Congratulations! You have won a free prize. Call now
+Tokens: ['congratulations', 'you', 'have', 'won', 'a', 'free', 'prize', 'call', 'now']
+Prediction: spam
+
+Message: Claim your cash reward today. Click this link
+Tokens: ['claim', 'your', 'cash', 'reward', 'today', 'click', 'this', 'link']
+Prediction: spam
+
+Message: Hey, how are you doing today?
+Tokens: ['hey', 'how', 'are', 'you', 'doing', 'today']
+Prediction: ham
+
+Message: I will meet you tomorrow at the office
+Tokens: ['i', 'will', 'meet', 'you', 'tomorrow', 'at', 'the', 'office']
+Prediction: ham
+
+Message: Are you coming home for dinner tonight?
+Tokens: ['are', 'you', 'coming', 'home', 'for', 'dinner', 'tonight']
+Prediction: ham
