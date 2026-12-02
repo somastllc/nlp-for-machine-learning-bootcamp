@@ -1,4 +1,4 @@
-"""
+
 Assignment 5 – Word Embeddings
 Run from the repository root:
     python word_embeddings_practice.py > output.txt
