@@ -86,7 +86,7 @@ A real case study is **“Development of Content-Based SMS Classification Applic
 **Source:** https://doi.org/10.1049/iet-sen.2018.5046
 
 
-## Part B: Practical Report 
+## Practical Report 
 
 ### Task 1: Data Splitting
 
