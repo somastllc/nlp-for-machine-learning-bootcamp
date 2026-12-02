@@ -2,7 +2,7 @@
 
 **Submitted by:** Abdrihman Hussein  
 **GitHub Username:** [Abdrihman-Hussein](https://github.com/Abdrihman-Hussein)  
-**Program:** NLP for Machine Learning Bootcamp — Dugsiiye
+**Program:** NLP for Machine Learning Bootcamp — Somast
 
 ---
 
@@ -13,6 +13,7 @@
 | Assignment 1 | NLP Foundations | [answers.md](assignment-01/answers.md) |
 | Assignment 2 | Preprocessing | [answers.md](assignment-02/answers.md) |
 | Assignment 3 | Vectorization | [answers.md](assignment-03/answers.md) |
+| Assignment 4 | Classical Classification | [answers.md](assignment-04/answers.md) · [data_processing_practice.py](assignment-04/data_processing_practice.py) · [classification_practice.py](assignment-04/classification_practice.py) · [output.txt](assignment-04/output.txt) |
 
 ---
 

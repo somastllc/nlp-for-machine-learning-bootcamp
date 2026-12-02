@@ -1,0 +1,146 @@
+
+======================================================================
+1. Explore and split
+======================================================================
+Number of cleaned messages: 5140
+Label counts:
+label
+ham     4498
+spam     642
+
+Train size: 4112 | spam share: 0.1250
+Test size:  1028 | spam share: 0.1245
+Whole dataset spam share: 0.1249
+
+======================================================================
+2. Tokenize
+======================================================================
+Before preprocessing: K:)all the best:)congrats...
+After NLTK + lowercase + filtering: ['k', 'all', 'the', 'best', 'congrats']
+Train messages tokenized: 4112
+Test messages tokenized: 1028
+
+======================================================================
+3. Train CBOW and skip-gram
+======================================================================
+CBOW vocabulary size: 3309
+Skip-gram vocabulary size: 3309
+First five coordinates of 'free' (CBOW): [ 1.2613684  1.2821327  1.2805008  1.2342486 -1.1674601]
+First five coordinates of 'free' (skip-gram): [ 0.9878954   0.0788354   0.3575984   0.14154477 -0.41131634]
+
+======================================================================
+4. Inspect the embeddings
+======================================================================
+Five nearest neighbors of 'free':
+CBOW:
+  mins            0.9448
+  reply           0.9431
+  87021           0.9337
+  nokia           0.9302
+  tone            0.9293
+Skip-gram:
+  unlimited       0.7294
+  100             0.7188
+  camcorder       0.7184
+  bluetooth       0.7062
+  200             0.7058
+
+Cosine similarities:
+  (free, prize): CBOW = 0.8373 | skip-gram = 0.3397
+  (home, work): CBOW = 0.7225 | skip-gram = 0.5845
+
+Manual cosine check for (free, prize) using CBOW:
+  dot product        = 39.1318
+  length of 'free'    = 6.6868
+  length of 'prize'    = 6.9890
+  dot / (len * len)  = 0.8373
+  model similarity   = 0.8373
+  match (np.isclose) = True
+
+======================================================================
+5. Build message vectors
+======================================================================
+Train matrix shape: (4112, 50)
+Test matrix shape:  (1028, 50)
+Test messages needing a zero vector (all tokens unknown): 5
+(Train messages needing a zero vector: 8)
+
+======================================================================
+6. Train three models
+======================================================================
+Model 1 trained: Mean CBOW vectors + Random Forest (200 trees)
+Model 2 trained: Mean CBOW vectors + Logistic Regression
+Model 3 trained: TF-IDF + Logistic Regression
+TF-IDF feature count: 30390
+
+======================================================================
+7. Evaluate and compare
+======================================================================
+                             Model  Accuracy  Precision  Recall  F1-Score
+      1. CBOW mean + Random Forest    0.9737     0.9244  0.8594    0.8907
+2. CBOW mean + Logistic Regression    0.9397     0.6941  0.9219    0.7919
+   3. TF-IDF + Logistic Regression    0.9747     0.8864  0.9141    0.9000
+
+Confusion matrix - Model 2 (CBOW mean + Logistic Regression):
+             Predicted ham  Predicted spam
+Actual ham             848              52
+Actual spam             10             118
+
+Confusion matrix - Model 3 (TF-IDF + Logistic Regression):
+             Predicted ham  Predicted spam
+Actual ham             885              15
+Actual spam             11             117
+
+======================================================================
+8. Analyze mistakes (Model 1)
+======================================================================
+Total missed spam: 18 | Total false alarms: 9
+
+Missed spam messages (up to 5):
+  - cmon babe, make me horny, *turn* me on! Txt me your fantasy now babe -) Im hot, sticky and need you now. All replies cost å£1.50. 2 cancel send STOP
+  - I don't know u and u don't know me. Send CHAT to 86688 now and let's find each other! Only 150p/Msg rcvd. HG/Suite342/2Lands/Row/W1J6HL LDN. 18 years or over.
+  - You won't believe it but it's true. It's Incredible Txts! Reply G now to learn truly amazing things that will blow your mind. From O2FWD only 18p/txt
+  - thesmszone.com lets you send free anonymous and masked messages..im sending this message from there..do you see the potential for abuse???
+  - Hi babe its Chloe, how r u? I was smashed on saturday night, it was great! How was your weekend? U been missing me? SP visionsms.com Text stop to stop 150p/text
+
+False alarms (ham predicted as spam, up to 5):
+  - :)
+  - hanks lotsly!
+  - 1) Go to write msg 2) Put on Dictionary mode 3)Cover the screen with hand, 4)Press <#> . 5)Gently remove Ur hand.. Its interesting..:)
+  - The new deus ex game comin early next yr
+  - \ER
+
+======================================================================
+9. Inspect the effect of averaging
+======================================================================
+Message A: call now claim free prize
+Message B: prize free claim now call
+Mean vector A (first 10 values): [ 0.9003  1.5652  1.1241  1.3288 -1.301   0.8471 -0.343   0.5365  1.2544
+ -0.9964]
+Mean vector B (first 10 values): [ 0.9003  1.5652  1.1241  1.3288 -1.301   0.8471 -0.343   0.5365  1.2544
+ -0.9964]
+np.allclose(A, B): True
+
+======================================================================
+10. Predict new messages (Model 1)
+======================================================================
+Message:        WINNER! You have won a free prize. Call now to claim your cash reward.
+Tokens used:    ['winner', 'you', 'have', 'won', 'a', 'free', 'prize', 'call', 'now', 'to', 'claim', 'your', 'cash', 'reward']
+Intended label: spam | Prediction: spam | P(spam) = 0.995
+----------------------------------------------------------------------
+Message:        Urgent! Text WIN to 80082 to get a free holiday. Reply now.
+Tokens used:    ['urgent', 'text', 'win', 'to', '80082', 'to', 'get', 'a', 'free', 'holiday', 'reply', 'now']
+Intended label: spam | Prediction: spam | P(spam) = 0.995
+----------------------------------------------------------------------
+Message:        Hey, are you coming home for dinner tonight?
+Tokens used:    ['hey', 'are', 'you', 'coming', 'home', 'for', 'dinner', 'tonight']
+Intended label: ham | Prediction: ham | P(spam) = 0.030
+----------------------------------------------------------------------
+Message:        I will call you after the lecture, please send me the notes.
+Tokens used:    ['i', 'will', 'call', 'you', 'after', 'the', 'lecture', 'please', 'send', 'me', 'the', 'notes']
+Intended label: ham | Prediction: ham | P(spam) = 0.070
+----------------------------------------------------------------------
+Message:        Congratulations on your new job! Let's celebrate this weekend.
+Tokens used:    ['congratulations', 'on', 'your', 'new', 'job', 'let', 'celebrate', 'this', 'weekend']
+Intended label: ham | Prediction: ham | P(spam) = 0.300
+----------------------------------------------------------------------

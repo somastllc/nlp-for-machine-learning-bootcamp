@@ -1,0 +1,204 @@
+
+=== 1 INITIAL SNAPSHOT ===
+Rows: 5582 | Columns: ['label', 'text']
+  label                                               text
+0   ham         Watching tv lor. Nice one then i like lor.
+1   ham                        I want to go to perumbavoor
+2   ham  Its not the same here. Still looking for a job...
+3   ham  Hi frnd, which is best way to avoid missunders...
+4   ham  Ok i will tell her to stay out. Yeah its been ...
+
+=== MISSING VALUES ===
+label     0
+text     20
+dtype: int64
+
+=== DUPLICATE TEXT ===
+Duplicate messages: 430
+
+=== LABEL VALUES ===
+label
+ham      4822
+spam      745
+HAM         5
+Ham         4
+ham.        3
+Spam        1
+ ham        1
+Spam        1
+Name: count, dtype: int64
+
+=== 2 SPAM SHARE ===
+Spam share: 13.4 %
+
+=== 3 DROP MISSING TEXT ===
+Rows: 5582 -> 5562
+
+=== 4 NORMALIZE LABELS ===
+label
+ham     4815
+spam     747
+Name: count, dtype: int64
+
+=== 5 DECODE HTML ENTITIES ===
+Messages with HTML entities: 307
+Before: Get down in gandhipuram and walk to cross cut road. Right side &lt;#&gt; street road and turn at first right.
+After:  Get down in gandhipuram and walk to cross cut road. Right side <#> street road and turn at first right.
+
+=== 6 NORMALIZE WHITESPACE ===
+Messages with extra spaces fixed: 428
+
+=== 7 REMOVE DUPLICATES ===
+Rows: 5562 -> 5140
+
+=== 8 FINAL SNAPSHOT ===
+Rows: 5140
+Missing text: 0
+Labels: {'ham': 4498, 'spam': 642}
+Spam share: 12.5 %
+
+Saved dataset/clean_sms_spam_practice.csv
+
+
+classification_practice.py outputs
+
+=== 1 LOAD THE CLEAN DATASET ===
+Rows: 5140 | Columns: ['label', 'text']
+Missing text: 0
+Duplicate text: 0
+Labels: {'ham': 4498, 'spam': 642}
+Spam share: 12.5 %
+
+=== 2 STRATIFIED TRAIN/TEST SPLIT ===
+Training messages: 4112 | spam share: 12.5 %
+Test messages: 1028 | spam share: 12.5 %
+
+=== Model 1 - Count + Naive Bayes ===
+              precision    recall  f1-score   support
+
+         ham       0.99      1.00      0.99       900
+        spam       0.97      0.91      0.94       128
+
+    accuracy                           0.99      1028
+   macro avg       0.98      0.95      0.97      1028
+weighted avg       0.99      0.99      0.99      1028
+
+
+=== Model 2 - TF-IDF + Naive Bayes ===
+              precision    recall  f1-score   support
+
+         ham       0.95      1.00      0.98       900
+        spam       1.00      0.65      0.79       128
+
+    accuracy                           0.96      1028
+   macro avg       0.98      0.82      0.88      1028
+weighted avg       0.96      0.96      0.95      1028
+
+
+=== Model 3 - TF-IDF + Logistic Regression ===
+              precision    recall  f1-score   support
+
+         ham       0.96      1.00      0.98       900
+        spam       0.99      0.73      0.84       128
+
+    accuracy                           0.96      1028
+   macro avg       0.98      0.86      0.91      1028
+weighted avg       0.97      0.96      0.96      1028
+
+
+=== Model 4 - Balanced Logistic Regression ===
+              precision    recall  f1-score   support
+
+         ham       0.99      0.99      0.99       900
+        spam       0.92      0.93      0.92       128
+
+    accuracy                           0.98      1028
+   macro avg       0.95      0.96      0.96      1028
+weighted avg       0.98      0.98      0.98      1028
+
+
+=== Model 5 - TF-IDF + Stop Words + Balanced LR ===
+              precision    recall  f1-score   support
+
+         ham       0.99      0.99      0.99       900
+        spam       0.91      0.91      0.91       128
+
+    accuracy                           0.98      1028
+   macro avg       0.95      0.95      0.95      1028
+weighted avg       0.98      0.98      0.98      1028
+
+
+=== 5 MODEL COMPARISON ===
+                                             Accuracy  ...  Spam F1
+Model 1 - Count + Naive Bayes                   0.985  ...    0.939
+Model 2 - TF-IDF + Naive Bayes                  0.956  ...    0.787
+Model 3 - TF-IDF + Logistic Regression          0.965  ...    0.838
+Model 4 - Balanced Logistic Regression          0.981  ...    0.922
+Model 5 - TF-IDF + Stop Words + Balanced LR     0.979  ...    0.914
+
+[5 rows x 4 columns]
+
+Best spam recall:
+Model 4 - Balanced Logistic Regression
+
+Naive Bayes comparison:
+                                Accuracy  Spam Precision  Spam Recall  Spam F1
+Model 1 - Count + Naive Bayes      0.985           0.975        0.906    0.939
+Model 2 - TF-IDF + Naive Bayes     0.956           1.000        0.648    0.787
+
+=== 6 MODEL 3 CONFUSION MATRIX ===
+              Pred: spam  Pred: ham
+Actual: spam          93         35
+Actual: ham            1        899
+
+=== 7 MODEL 4 CONFUSION MATRIX ===
+              Pred: spam  Pred: ham
+Actual: spam         119          9
+Actual: ham           11        889
+
+=== 8 MODEL 4 CONFUSION MATRIX VALUES ===
+TP: 119
+FP: 11
+FN: 9
+TN: 889
+
+=== 9 METRICS BY HAND ===
+Precision: 119 / 130 = 0.915
+Recall: 119 / 128 = 0.93
+F1: 0.922
+
+=== 10 CLASS IMBALANCE COMPARISON ===
+Additional spam messages caught: 26
+Additional false alarms: 10
+
+=== 11 WHAT THE MODEL LEARNED ===
+Top 10 spam words:
+['call', 'txt', 'text', 'uk', 'reply', 'www', 'free', 'stop', '150p', 'claim']
+
+Top 10 ham words:
+['me', 'my', 'ok', 'that', 'it', 'am', 'come', 'can', 'but', 'da']
+
+=== 12 ERROR ANALYSIS ===
+Missed spam: 9
+False alarms: 11
+
+Five missed spam messages:
+- Goal! Arsenal 4 (Henry, 7 v Liverpool 2 Henry scores with a simple shot from 6 yards from a pass by Bergkamp to give Arsenal a 2 goal margin after 78 mins.
+- http//tms. widelive.com/index. wml?id=820554ad0a1705572711&first=true��C C Ringtone��
+- In The Simpsons Movie released in July 2007 name the band that died at the start of the film? A-Green Day, B-Blue Day, C-Red Day. (Send A, B or C)
+- ASKED 3MOBILE IF 0870 CHATLINES INCLU IN FREE MINS. INDIA CUST SERVs SED YES. L8ER GOT MEGA BILL. 3 DONT GIV A SHIT. BAILIFF DUE IN DAYS. I O �250 3 WANT �800
+- You will be receiving this week's Triple Echo ringtone shortly. Enjoy it!
+
+Five false alarms:
+- Have you heard from this week?
+- Your account has been refilled successfully by INR <DECIMAL> . Your KeralaCircle prepaid account balance is Rs <DECIMAL> . Your Transaction ID is KR <#> .
+- \Hi missed your Call and my mumHas beendropping red wine all over theplace! what is your adress?\""
+- Host-based IDPS for linux systems.
+- Why didn't u call on your lunch?
+
+=== 13) NEW MESSAGE PREDICTIONS ===
+spam | Spam probability: 0.986 | URGENT! You have won a free prize. Claim now!
+spam | Spam probability: 0.806 | Congratulations! You have been selected to receive cash.
+spam | Spam probability: 0.985 | Win a free mobile phone today. Call now!
+ham | Spam probability: 0.117 | Hi, are you coming to class tomorrow?
+ham | Spam probability: 0.059 | I will meet you at the library after lunch.

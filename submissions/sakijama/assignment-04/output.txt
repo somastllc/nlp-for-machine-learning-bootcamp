@@ -1,0 +1,183 @@
+
+=== 1) EXPLORE THE RAW DATASET ===
+Rows: 5582 | Columns: ['label', 'text']
+Missing text: 20
+Duplicate text: 430
+Original label counts: {'ham': 4822, 'spam': 745, 'HAM ': 5, 'Ham': 4, 'ham.': 3, 'Spam': 1, ' ham': 1, 'Spam ': 1}
+Original 'spam' label share: 13.35 %
+First 3 messages:
+label                                                                         text
+  ham                                   Watching tv lor. Nice one then i like lor.
+  ham                                                  I want to go to perumbavoor
+  ham Its not the same here. Still looking for a job. How much do Ta's earn there.
+
+=== 2) DROP MISSING TEXT ===
+Rows: 5582 -> 5562
+
+=== 3) NORMALIZE LABELS ===
+Clean label counts: {'ham': 4815, 'spam': 747}
+Spam share after label normalization: 13.43 %
+
+=== 4) DECODE HTML ENTITIES ===
+Messages containing common HTML entities: 307
+
+=== 5) NORMALIZE WHITESPACE ===
+Messages with whitespace differences: 428
+
+=== 6) REMOVE DUPLICATES ===
+Duplicate texts removed: 422
+Rows: 5562 -> 5140
+
+=== 7) FINAL CLEAN DATASET ===
+Rows: 5140
+Missing text: 0
+Duplicate text: 0
+Labels: {'ham': 4498, 'spam': 642}
+Spam share: 12.49 %
+Saved: dataset/clean_sms_spam_practice.csv
+
+=== 1) LOAD THE CLEAN DATASET ===
+Rows: 5140 | Columns: ['label', 'text']
+Missing text: 0
+Duplicate text: 0
+Labels: {'ham': 4498, 'spam': 642}
+Spam share: 12.49 %
+
+=== 2) STRATIFIED TRAIN/TEST SPLIT ===
+Training messages: 4112 | spam share: 12.5 %
+Test messages:     1028 | spam share: 12.45 %
+
+=== 3) FIVE PIPELINES AND CLASSIFICATION REPORTS ===
+
+ 1. Count + Naive Bayes
+Steps: ['vectorizer', 'model']
+Vocabulary size: 7630
+              precision    recall  f1-score   support
+
+         ham      0.987     0.997     0.992       900
+        spam      0.975     0.906     0.939       128
+
+    accuracy                          0.985      1028
+   macro avg      0.981     0.951     0.965      1028
+weighted avg      0.985     0.985     0.985      1028
+
+
+ 2. TF-IDF + Naive Bayes
+Steps: ['vectorizer', 'model']
+Vocabulary size: 7630
+              precision    recall  f1-score   support
+
+         ham      0.952     1.000     0.976       900
+        spam      1.000     0.648     0.787       128
+
+    accuracy                          0.956      1028
+   macro avg      0.976     0.824     0.881      1028
+weighted avg      0.958     0.956     0.952      1028
+
+
+ 3. TF-IDF + Logistic Regression
+Steps: ['vectorizer', 'model']
+Vocabulary size: 7630
+              precision    recall  f1-score   support
+
+         ham      0.963     0.999     0.980       900
+        spam      0.989     0.727     0.838       128
+
+    accuracy                          0.965      1028
+   macro avg      0.976     0.863     0.909      1028
+weighted avg      0.966     0.965     0.963      1028
+
+
+ 4. TF-IDF + Balanced Logistic Regression
+Steps: ['vectorizer', 'model']
+Vocabulary size: 7630
+              precision    recall  f1-score   support
+
+         ham      0.990     0.988     0.989       900
+        spam      0.915     0.930     0.922       128
+
+    accuracy                          0.981      1028
+   macro avg      0.953     0.959     0.956      1028
+weighted avg      0.981     0.981     0.981      1028
+
+
+ 5. TF-IDF + Stopwords + Balanced LR
+Steps: ['vectorizer', 'model']
+Vocabulary size: 7366
+              precision    recall  f1-score   support
+
+         ham      0.988     0.988     0.988       900
+        spam      0.914     0.914     0.914       128
+
+    accuracy                          0.979      1028
+   macro avg      0.951     0.951     0.951      1028
+weighted avg      0.979     0.979     0.979      1028
+
+
+=== 4) MODEL COMPARISON ===
+                                   Model  Accuracy  Spam precision  Spam recall  Spam F1
+                  1. Count + Naive Bayes     0.985           0.975        0.906    0.939
+                 2. TF-IDF + Naive Bayes     0.956           1.000        0.648    0.787
+         3. TF-IDF + Logistic Regression     0.965           0.989        0.727    0.838
+4. TF-IDF + Balanced Logistic Regression     0.981           0.915        0.930    0.922
+     5. TF-IDF + Stopwords + Balanced LR     0.979           0.914        0.914    0.914
+Best spam recall: 4. TF-IDF + Balanced Logistic Regression
+Naive Bayes F1 — Count: 0.939 | TF-IDF: 0.787
+Model 1 caught spam: 116 | false alarms: 3
+
+=== 5) CONFUSION MATRICES ===
+
+ 3. TF-IDF + Logistic Regression
+             Pred spam  Pred ham
+Actual spam         93        35
+Actual ham           1       899
+TP = 93 | FP = 1 | FN = 35 | TN = 899
+
+ 4. TF-IDF + Balanced Logistic Regression
+             Pred spam  Pred ham
+Actual spam        119         9
+Actual ham          11       889
+TP = 119 | FP = 11 | FN = 9 | TN = 889
+
+=== 6) METRICS BY HAND (MODEL 4) ===
+Precision = 119 / ( 119 + 11 ) = 0.915385
+Recall    = 119 / ( 119 + 9 ) = 0.929688
+F1        = 2 * 0.915385 * 0.929688 / (P + R) = 0.922481
+Matches sklearn: 0.915385 0.929688 0.922481
+
+=== 7) CLASS IMBALANCE COMPARISON ===
+Model 3 caught spam: 93 | false alarms: 1
+Model 4 caught spam: 119 | false alarms: 11
+Extra spam caught (model 4 - model 3): 26
+Extra false alarms (model 4 - model 3): 10
+
+=== 8) WHAT THE MODEL LEARNED ===
+Top 10 spam words (positive weights): ['call', 'txt', 'text', 'uk', 'reply', 'www', 'free', 'stop', '150p', 'claim']
+Top 10 ham words (negative weights):  ['me', 'my', 'ok', 'that', 'it', 'am', 'come', 'can', 'but', 'da']
+
+=== 9) ERROR ANALYSIS ===
+Missed spam: 9 | False alarms: 11
+Up to 5 missed spam messages:
+  - Goal! Arsenal 4 (Henry, 7 v Liverpool 2 Henry scores with a simple shot from 6 yards from a pass by Bergkamp to give Arsenal a 2 goal margin after 78 mins.
+  - http//tms. widelive.com/index. wml?id=820554ad0a1705572711&first=trueåÁC C RingtoneåÁ
+  - In The Simpsons Movie released in July 2007 name the band that died at the start of the film? A-Green Day, B-Blue Day, C-Red Day. (Send A, B or C)
+  - ASKED 3MOBILE IF 0870 CHATLINES INCLU IN FREE MINS. INDIA CUST SERVs SED YES. L8ER GOT MEGA BILL. 3 DONT GIV A SHIT. BAILIFF DUE IN DAYS. I O å£250 3 WANT å£800
+  - You will be receiving this week's Triple Echo ringtone shortly. Enjoy it!
+Up to 5 false alarms:
+  - Have you heard from this week?
+  - Your account has been refilled successfully by INR <DECIMAL> . Your KeralaCircle prepaid account balance is Rs <DECIMAL> . Your Transaction ID is KR <#> .
+  - \Hi missed your Call and my mumHas beendropping red wine all over theplace! what is your adress?\""
+  - Host-based IDPS for linux systems.
+  - Why didn't u call on your lunch?
+
+=== 10) PREDICT FIVE NEW MESSAGES ===
+Expected: spam | Predicted: spam | Spam probability: 0.973 | Congratulations! Claim your free shopping voucher now, call 07712345678.
+  Uncertain (probability from 0.4 to 0.6): False
+Expected: spam | Predicted: spam | Spam probability: 0.989 | URGENT: You won a cash reward. Reply WIN to receive your prize!
+  Uncertain (probability from 0.4 to 0.6): False
+Expected: ham | Predicted: ham | Spam probability: 0.063 | Can you send me the homework notes before tomorrow's lesson?
+  Uncertain (probability from 0.4 to 0.6): False
+Expected: ham | Predicted: ham | Spam probability: 0.084 | I will meet you near the library after class at four.
+  Uncertain (probability from 0.4 to 0.6): False
+Expected: uncertain | Predicted: spam | Spam probability: 0.713 | Your parcel is ready to collect; please confirm your address.
+  Uncertain (probability from 0.4 to 0.6): False
