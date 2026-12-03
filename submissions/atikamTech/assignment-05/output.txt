@@ -1,0 +1,116 @@
+ASSIGNMENT 5 — WORD EMBEDDINGS
+Student: atikamTech
+
+DATASET
+Shape: (5140, 2)
+Label counts:
+ham     4498
+spam     642
+
+STRATIFIED TRAIN/TEST SPLIT
+Total messages: 5140
+Training messages: 4112
+Testing messages: 1028
+Training ham: 3598
+Training spam: 514
+Testing ham: 900
+Testing spam: 128
+Training spam share: 12.50%
+Testing spam share: 12.45%
+
+TOKENIZATION
+Original example: K:)all the best:)congrats...
+Tokens: ['k', ':', ')', 'all', 'the', 'best', ':', ')', 'congrats', '...']
+
+WORD2VEC MODELS
+CBOW vocabulary size: 3366
+Skip-gram vocabulary size: 3366
+CBOW 'good' first five coordinates:
+[0.17271492, 0.47878587, -0.03038371, 0.3831686, 0.02711648]
+Skip-gram 'good' first five coordinates:
+[0.01450067, 0.2181575, -0.7766495, 0.23101003, 0.34320873]
+
+NEAREST NEIGHBORS FOR 'good'
+CBOW:
+returns 0.8380
+nice 0.8324
+evenings 0.8116
+well 0.8087
+morning 0.8026
+Skip-gram:
+warm 0.6953
+great 0.6912
+blessings 0.6888
+pie 0.6729
+journey 0.6698
+
+COSINE SIMILARITY
+CBOW good/nice: 0.8324
+CBOW good/free: -0.0273
+Manual good/nice dot product: 15.1706
+Length of good vector: 5.9533
+Length of nice vector: 3.0615
+Manual cosine: 0.8324
+
+MEAN CBOW MESSAGE VECTORS
+Training vector shape: (4112, 50)
+Testing vector shape: (1028, 50)
+Test messages with zero vectors: 2
+
+CLASSIFIER COMPARISON
+Model: Mean CBOW + Random Forest
+Accuracy: 0.9796
+Spam precision: 0.9573
+Spam recall: 0.8750
+Spam F1: 0.9143
+Confusion matrix:
+[[895, 5],
+ [16, 112]]
+False alarms: 5
+
+Model: Mean CBOW + Logistic Regression
+Accuracy: 0.9514
+Spam precision: 0.7468
+Spam recall: 0.9219
+Spam F1: 0.8252
+Confusion matrix:
+[[860, 40],
+ [10, 118]]
+False alarms: 40
+
+Model: TF-IDF + Logistic Regression
+Accuracy: 0.9767
+Spam precision: 0.9000
+Spam recall: 0.9141
+Spam F1: 0.9070
+Confusion matrix:
+[[887, 13],
+ [11, 117]]
+False alarms: 13
+
+RANDOM FOREST ERROR EXAMPLES — MISSED SPAM
+1. cmon babe, make me horny, *turn* me on! Txt me your fantasy now babe -) Im hot, sticky and need you now. All replies cost £1.50. 2 cancel send STOP
+2. I don't know u and u don't know me. Send CHAT to 86688 now and let's find each other! Only 150p/Msg rcvd. HG/Suite342/2Lands/Row/W1J6HL LDN. 18 years or over.
+3. You won't believe it but it's true. It's Incredible Txts! Reply G now to learn truly amazing things that will blow your mind. From O2FWD only 18p/txt
+4. thesmszone.com lets you send free anonymous and masked messages..im sending this message from there..do you see the potential for abuse???
+5. Hi babe its Chloe, how r u? I was smashed on saturday night, it was great! How was your weekend? U been missing me? SP visionsms.com Text stop to stop 150p/text
+
+RANDOM FOREST ERROR EXAMPLES — FALSE ALARMS
+1. \ER
+2. staff.science.nus.edu.sg/~phyhcmk/teaching/pc1323
+3. Dear Sir,Salam Alaikkum.Pride and Pleasure meeting you today at the Tea Shop.We are pleased to send you our contact number at Qatar.Rakhesh an Indian.Pls save our Number.Respectful Regards.
+4. Please protect yourself from e-threats. SIB never asks for sensitive information like Passwords,ATM/SMS PIN thru email. Never share your password with anybody.
+5. A cute thought for friendship: \Its not necessary to share every secret with ur close Frnd
+
+WORD ORDER EXPERIMENT
+Sentence A: good morning friend
+Sentence B: friend morning good
+Vectors equal: True
+Both mean vectors are equal within floating-point tolerance.
+
+MY OWN MESSAGE PREDICTIONS
+Hello friend how are you today -> HAM
+I will meet you tomorrow morning -> HAM
+Thank you for helping me with my work -> HAM
+Congratulations you have won a free prize call now -> SPAM
+URGENT claim your cash reward by texting STOP -> SPAM

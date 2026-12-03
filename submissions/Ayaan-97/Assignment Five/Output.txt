@@ -1,0 +1,117 @@
+=== 1) EXPLORE AND SPLIT ===
+Number of cleaned messages: 5562
+
+Label counts:
+label
+ham     4815
+spam     747
+Name: count, dtype: int64
+
+Training messages: 4449
+Training spam share: 13.44 %
+Test messages: 1113
+Test spam share: 13.39 %
+
+=== 2) TOKENIZE ===
+Before: meet you in corporation st outside gap Û_ you can see how my mind is working!
+After:  ['meet', 'you', 'in', 'corporation', 'st', 'outside', 'gap', 'you', 'can', 'see', 'how', 'my', 'mind', 'is', 'working']
+
+=== 3) TRAIN CBOW AND SKIP-GRAM ===
+CBOW vocabulary size: 3365
+Skip-gram vocabulary size: 3365
+Chosen word: free
+CBOW first five coordinates: [ 0.3422699   1.0534713  -0.34162253  0.04802636  1.2186906 ]
+Skip-gram first five coordinates: [-0.37192783  0.48341304  0.3535757   0.2211787   0.64634264]
+
+=== 4) INSPECT THE EMBEDDINGS ===
+CBOW nearest neighbors:
+[('ringtone', 0.9107639789581299), ('nokia', 0.8980774879455566), ('camera', 0.8970834016799927), ('toll', 0.8964056968688965), ('update', 0.8951416611671448)]
+
+Skip-gram nearest neighbors:
+[('unlimited', 0.750655472278595), ('hardcore', 0.7125625610351562), ('bluetooth', 0.7067248225212097), ('increments', 0.7065779566764832), ('camcorder', 0.6972601413726807)]
+CBOW cosine similarity: free and win = 0.7252
+Skip-gram cosine similarity: free and win = 0.3699
+CBOW cosine similarity: good and great = 0.86
+Skip-gram cosine similarity: good and great = 0.6034
+
+Manual cosine calculation (CBOW):
+Words: free and win
+Dot product: 27.683643
+Length of first vector: 6.9776454
+Length of second vector: 5.4709105
+Manual cosine similarity: 0.72519493
+Model cosine similarity: 0.7251948
+Results match: True
+
+=== 5) BUILD MESSAGE VECTORS ===
+Training matrix shape: (4449, 50)
+Test matrix shape: (1113, 50)
+Test messages with zero vectors: 1
+
+=== 6) TRAIN THREE MODELS ===
+Model 1: Mean CBOW + Random Forest
+Model 2: Mean CBOW + Logistic Regression
+Model 3: TF-IDF + Logistic Regression
+
+=== 7) EVALUATE AND COMPARE ===
+                              Accuracy  Spam precision  Spam recall  Spam F1  False alarms
+CBOW + Random Forest            0.9829          0.9333       0.9396   0.9365          10.0
+CBOW + Logistic Regression      0.9605          0.7933       0.9530   0.8659          37.0
+TF-IDF + Logistic Regression    0.9775          0.9079       0.9262   0.9169          14.0
+
+Model 2 confusion matrix (rows = actual, columns = predicted):
+             Predicted ham  Predicted spam
+Actual ham             927              37
+Actual spam              7             142
+
+Model 3 confusion matrix (rows = actual, columns = predicted):
+             Predicted ham  Predicted spam
+Actual ham             950              14
+Actual spam             11             138
+
+=== 8) ANALYZE MISTAKES ===
+Missed spam messages:
+- Money i have won wining number 946 wot do i do next
+- Missed call alert. These numbers called but left no message. 07008009200
+- Check Out Choose Your Babe Videos @ sms.shsex.netUN fgkslpoPW fgkslpo
+- Call FREEPHONE 0800 542 0578 now!
+- Filthy stories and GIRLS waiting for your
+
+False alarm messages:
+- Gettin rdy to ship comp
+- Total video converter free download type this in google search:)
+- Cheers for the message Zogtorius. IåÕve been staring at my phone for an age deciding whether to text or not.
+- Glad to see your reply.
+- Your daily text from me ÛÒ a favour this time
+
+=== 9) INSPECT THE EFFECT OF AVERAGING ===
+Message 1: free cash collect now
+Message 2: collect cash now free
+Message 1 vector: [ 0.927899    0.73077893 -0.2202342   0.25649914  0.7080882   0.35601258
+ -0.14910084  0.3335291   0.39684302  0.25433037  0.8618994  -0.8619599
+ -0.4913352   0.4233811   0.57410157  0.50438714 -0.5458712   0.45023912
+ -0.41050327  0.88195145 -0.45093113 -1.5366836   1.3053044   0.10383447
+ -0.1901499  -1.1454849  -0.2988069  -0.2862242   0.43803152 -0.58684087
+ -0.35008368 -1.0715103  -0.15854543 -0.08633815  1.0860331   0.7833825
+  0.70324385  0.8409809   0.02756514 -0.8757764  -1.6790724  -0.4220819
+  0.08220724 -0.03004389 -0.79932153  0.23541379  0.16657497 -0.15769723
+  0.04151472  0.05041136]
+Message 2 vector: [ 0.927899    0.73077893 -0.22023422  0.25649914  0.7080883   0.35601258
+ -0.14910085  0.33352908  0.39684302  0.25433037  0.8618993  -0.86195993
+ -0.49133527  0.4233811   0.57410157  0.50438714 -0.5458712   0.45023912
+ -0.41050327  0.8819516  -0.45093113 -1.5366836   1.3053045   0.10383447
+ -0.19014989 -1.1454849  -0.2988069  -0.2862242   0.43803155 -0.58684087
+ -0.3500837  -1.0715103  -0.15854543 -0.08633815  1.0860331   0.7833825
+  0.70324385  0.8409809   0.02756514 -0.87577635 -1.6790724  -0.4220819
+  0.08220725 -0.0300439  -0.79932153  0.23541379  0.16657497 -0.15769723
+  0.04151472  0.05041135]
+Vectors are equal: True
+
+=== 10) PREDICT NEW MESSAGES ===
+Congratulations you have won a free prize call now -> spam
+URGENT claim your cash reward today -> spam
+Hello are we still meeting tomorrow -> ham
+Please send me the class notes -> ham
+Your account has been selected for a special offer -> ham
+You win 100 free cash for our brand -> spam
+Get rich quick with this amazing opportunity -> ham

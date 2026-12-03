@@ -1,0 +1,114 @@
+Cleaned messages: 5151
+Columns: ['label', 'text']
+Missing text: 0
+Duplicate text: 0
+Label counts:
+label
+ham     4498
+spam     653
+Spam share: 12.68 %
+Training messages: 4120
+Training spam: 522
+Training ham: 3598
+Training spam share: 12.67 %
+Test messages: 1031
+Test spam: 131
+Test ham: 900
+Test spam share: 12.71 %
+I surely dont forgot to come:)i will always be in touch in with you:-)
+['i', 'surely', 'dont', 'forgot', 'to', 'come', 'i', 'will', 'always', 'be', 'in', 'touch', 'in', 'with', 'you']
+CBOW vocabulary size: 2960
+Skip-gram vocabulary size: 2960
+CBOW first 5 coordinates for 'free': [ 1.6065055   0.5455901   0.24394834  0.7234533  -0.17883104]
+Skip-gram first 5 coordinates for 'free': [ 1.1066574  -0.5084526  -0.08797979  0.57016605 -0.19655766]
+Top 5 nearest neighbors for 'free' (CBOW):
+ latest: 0.9362
+ nokia: 0.9356
+ entry: 0.9331
+ orange: 0.9312
+ phones: 0.9300
+Top 5 nearest neighbors for 'free' (Skip-gram):
+ calls: 0.7757
+ unlimited: 0.7679
+ bluetooth: 0.7563
+ camera: 0.7553
+ phones: 0.7446
+Pair 1 ('free', 'win') -> CBOW sim: 0.8590 | Skip-gram sim: 0.4369
+ Manual calculation Pair 1 (CBOW) -> dot: 22.3189, ||v1||: 6.4349, ||v2||: 4.0376, manual cos: 0.8590 vs model: 0.8590
+ Manual calculation Pair 1 (Skip-gram) -> dot: 5.7509, ||v1||: 3.6911, ||v2||: 3.5660, manual cos: 0.4369 vs model: 0.4369
+Pair 2 ('call', 'text') -> CBOW sim: 0.7621 | Skip-gram sim: 0.4973
+X_train CBOW shape: (4120, 50)
+X_test CBOW shape: (1031, 50)
+Test messages using zero vector: 7
+Train messages using zero vector: 6
+Trained Model 1: TF-IDF + Logistic Regression
+Trained Model 2: CBOW mean vectors + Logistic Regression
+Trained Model 3: CBOW mean vectors + Random Forest
+
+Model: TF-IDF + Logistic Regression
+ Accuracy : 0.9699
+ Precision (spam): 0.9902
+ Recall (spam): 0.7710
+ F1-score (spam): 0.8670
+ Confusion Matrix [rows=true (ham, spam), cols=pred (ham, spam)]:
+[[899   1]
+ [ 30 101]]
+
+Model: CBOW mean vectors + Logistic Regression
+ Accuracy : 0.9661
+ Precision (spam): 0.9286
+ Recall (spam): 0.7939
+ F1-score (spam): 0.8560
+ Confusion Matrix [rows=true (ham, spam), cols=pred (ham, spam)]:
+[[892   8]
+ [ 27 104]]
+
+Model: CBOW mean vectors + Random Forest
+ Accuracy : 0.9767
+ Precision (spam): 0.9652
+ Recall (spam): 0.8473
+ F1-score (spam): 0.9024
+ Confusion Matrix [rows=true (ham, spam), cols=pred (ham, spam)]:
+[[896   4]
+ [ 20 111]]
+Total missed spam (Model 1): 30
+Up to 5 missed spam messages:
+ 1. This message is brought to you by GMW Ltd. and is not connected to the
+ 2. Send a logo 2 ur lover - 2 names joined by a heart. Txt LOVE NAME1 NAME2 MOBNO eg LOVE ADAM EVE 07123456789 to 87077 Yahoo! POBox36504W45WQ TxtNO 4 no ads 150p.
+ 3. 3. You have received your mobile content. Enjoy
+ 4. How about getting in touch with folks waiting for company? Just txt back your NAME and AGE to opt in! Enjoy the community (150p/SMS)
+ 5. Hi babe its Chloe, how r u? I was smashed on saturday night, it was great! How was your weekend? U been missing me? SP visionsms.com Text stop to stop 150p/text
+
+Total false alarms (Model 1): 1
+Up to 5 false alarms:
+ 1. Waiting for your call.
+Message A tokens: ['free', 'win', 'call', 'now']
+Message B tokens: ['now', 'call', 'win', 'free']
+Mean vector A (first 5 values): [ 1.0708231   0.608103    0.46743     0.40525225 -0.24706657]
+Mean vector B (first 5 values): [ 1.0708231   0.608103    0.46742997  0.40525225 -0.24706657]
+Do the mean vectors match (np.allclose)?: True
+
+New message 1 (intended: spam):
+ Text : URGENT! You won a FREE £1000 prize claim now at http://claim-win.example
+ Tokens : ['urgent', 'you', 'won', 'a', 'free', 'prize', 'claim', 'now', 'at', 'http']
+ Prediction: spam
+
+New message 2 (intended: spam):
+ Text : Congratulations! Your mobile number has been selected for a cash reward. Reply WIN now.
+ Tokens : ['congratulations', 'your', 'mobile', 'number', 'has', 'been', 'selected', 'for', 'a', 'cash', 'reward', 'reply', 'win', 'now']
+ Prediction: spam
+
+New message 3 (intended: ham):
+ Text : Hey, are we still meeting at 4 pm for study and review?
+ Tokens : ['hey', 'are', 'we', 'still', 'meeting', 'at', 'pm', 'for', 'study', 'and', 'review']
+ Prediction: ham
+
+New message 4 (intended: ham):
+ Text : Thanks for sending the notes earlier, I will check them tonight.
+ Tokens : ['thanks', 'for', 'sending', 'the', 'notes', 'earlier', 'i', 'will', 'check', 'them', 'tonight']
+ Prediction: ham
+
+New message 5 (intended: ham):
+ Text : Can you confirm when you arrive home safely?
+ Tokens : ['can', 'you', 'confirm', 'when', 'you', 'arrive', 'home', 'safely']
+ Prediction: ham
