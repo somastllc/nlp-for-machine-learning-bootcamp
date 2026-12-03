@@ -1,0 +1,103 @@
+
+==================================================================================
+1. EXPLORE CLEAN DATA AND MAKE STRATIFIED SPLIT
+==================================================================================
+Clean messages: 5160
+Label counts: {'ham': 4518, 'spam': 642}
+Train messages: 4128
+Train spam share: 12.4516%
+Test messages: 1032
+Test spam share: 12.4031%
+
+==================================================================================
+2. TOKENIZE AND PREPROCESS AN EXAMPLE
+==================================================================================
+Before: Claim your FREE prize now!
+After: ['claim', 'your', 'free', 'prize', 'now']
+Rules: lowercase text, use NLTK word_tokenize, and keep tokens beginning with a word character.
+
+==================================================================================
+3. TRAIN CBOW AND SKIP-GRAM WORD2VEC MODELS
+==================================================================================
+Parameters: vector_size=50, window=3, min_count=2, epochs=20, workers=1, seed=7, negative_samples=5
+CBOW vocabulary size: 3552
+CBOW 'free' first five coordinates: [0.677299976348877, 0.45587000250816345, -0.5470399856567383, -0.39010998606681824, -0.30744001269340515]
+Skip-gram vocabulary size: 3552
+Skip-gram 'free' first five coordinates: [-0.10913000255823135, 0.401309996843338, 0.27807000279426575, -0.3355099856853485, 0.047839999198913574]
+
+==================================================================================
+4. INSPECT NEIGHBORS AND WORD COSINE SIMILARITIES
+==================================================================================
+CBOW five nearest to free: [('reply', 0.969129204750061), ('claim', 0.9446671605110168), ('stop', 0.9381925463676453), ('txt', 0.936221718788147), ('or', 0.9353334903717041)]
+CBOW cosine(free, win) = 0.865787
+CBOW cosine(good, great) = 0.955963
+Skip-gram five nearest to free: [('bluetooth', 0.6289213299751282), ('1st', 0.6271651387214661), ('reply', 0.6226025223731995), ('100', 0.6011170744895935), ('200', 0.5995101928710938)]
+Skip-gram cosine(free, win) = 0.447548
+Skip-gram cosine(good, great) = 0.643958
+Hand cosine for ('free', 'win'): dot=8.61638069; |a|=4.50464773; |b|=2.20929170; cosine=0.86578685
+CBOW similarity() check: 0.86578685; matches=True
+
+==================================================================================
+5. AVERAGE CBOW WORD VECTORS INTO MESSAGE VECTORS
+==================================================================================
+Training vector matrix shape: (4128, 50)
+Test vector matrix shape: (1032, 50)
+Test messages represented by zero vectors (no known tokens): 4
+
+==================================================================================
+6. TRAIN THREE CLASSIFIERS
+==================================================================================
+Mean CBOW + Random Forest trained.
+Mean CBOW + Logistic Regression trained.
+TF-IDF feature matrix shapes: (4128, 31100) (1032, 31100)
+
+==================================================================================
+7. EVALUATE AND COMPARE REPRESENTATIONS
+==================================================================================
+Model                                    Accuracy    Spam P    Spam R   Spam F1  False alarms
+Mean CBOW + Random Forest                  0.9622    0.8618    0.8281    0.8446            17
+Mean CBOW + Logistic Regression            0.9147    0.6020    0.9219    0.7284            78
+TF-IDF + Logistic Regression               0.9767    0.9000    0.9141    0.9070            13
+
+Mean CBOW + Logistic Regression confusion matrix (rows=true [ham, spam], columns=predicted [ham, spam]):
+[[826  78]
+ [ 10 118]]
+
+TF-IDF + Logistic Regression confusion matrix (rows=true [ham, spam], columns=predicted [ham, spam]):
+[[891  13]
+ [ 11 117]]
+
+==================================================================================
+8. ERROR ANALYSIS FOR MEAN CBOW + RANDOM FOREST
+==================================================================================
+Missed spam messages (up to five):
+ - Free msg. Sorry, a service you ordered from 81303 could not be delivered as you do not have sufficient credit. Please top up to receive the service.
+ - Dorothy@kiefer.com (Bank of Granite issues Strong-Buy) EXPLOSIVE PICK FOR OUR MEMBERS *****UP OVER 300% *********** Nasdaq Symbol CDGT That is a $5.00 per..
+ - You won't believe it but it's true. It's Incredible Txts! Reply G now to learn truly amazing things that will blow your mind. From O2FWD only 18p/txt
+ - Dear U've been invited to XCHAT. This is our final attempt to contact u! Txt CHAT to 86688
+ - "URGENT! This is the 2nd attempt to contact U!U have WON £1000CALL 09071512432 b4 300603t&csBCM4235WC1N3XX.callcost150ppmmobilesvary. max£7. 50"
+False alarms (up to five):
+ - Total video converter free download type this in google search:)
+ - Dear friends, sorry for the late information. Today is the birthday of our loving Ar.Praveesh. for more details log on to face book and see. Its his number + <#> . Dont miss a delicious treat.
+ - Our Prashanthettan's mother passed away last night. pray for her and family.
+ - Erutupalam thandiyachu
+ - Beerage?
+Total missed spam: 22; total false alarms: 17
+
+==================================================================================
+9. TEST WHAT AVERAGING DOES TO WORD ORDER
+==================================================================================
+Message A: free cash win
+Mean vector A (first five coordinates): [0.47026100754737854, 0.37712201476097107, -0.3278369903564453, -0.3049519956111908, -0.2676439881324768]
+Message B: win free cash
+Mean vector B (first five coordinates): [0.47026100754737854, 0.37712201476097107, -0.3278369903564453, -0.3049519956111908, -0.2676439881324768]
+Full vectors match with np.allclose: True
+
+==================================================================================
+10. PREDICT FIVE NEW MESSAGES WITH MEAN CBOW + RANDOM FOREST
+==================================================================================
+Expected=spam; predicted=spam; message=Congratulations! You won a free cash prize. Reply CLAIM now.
+Expected=spam; predicted=spam; message=URGENT: verify your account details using this link to avoid closure.
+Expected=ham; predicted=ham; message=Hi, are we still meeting for lunch at noon?
+Expected=ham; predicted=ham; message=Your appointment is confirmed for tomorrow morning.
+Expected=ham; predicted=ham; message=Can you call me when you get home? Thanks.
