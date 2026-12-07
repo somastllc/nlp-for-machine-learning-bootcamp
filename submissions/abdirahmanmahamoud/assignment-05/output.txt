@@ -1,0 +1,55 @@
+python .\word_embeddings_practice.py
+
+CLEAN DATA AND STRATIFIED SPLIT
+Training messages: 3598 | spam: 449
+Test messages:     1542 | spam: 193
+
+TOKENIZE AND TRAIN WORD2VEC
+Example message: Claim your FREE prize now!
+Lowercase and split: ['claim', 'your', 'free', 'prize', 'now!']
+NLTK with filtering: ['claim', 'your', 'free', 'prize', 'now']
+Vocabulary size: 3030 | dimensions per word: 50
+
+INSPECT WORD VECTORS
+free | first five coordinates: [-1.6   -1.2   -1.797  0.559  0.079] | nonzero values: 50
+Nearest to free : ['tone', '08000407165', 'rental', 'nokia', 'mins']
+good | first five coordinates: [ 0.652 -0.012  0.508  0.815  0.479] | nonzero values: 50
+Nearest to good : ['morning', 'as', 'great', 'day', 'night']
+Cosine similarity: good vs great = 0.94
+Cosine similarity: good vs free = 0.04
+Cosine similarity: free vs win = 0.91
+Cosine similarity: home vs house = 0.68
+Tokens without a vector in 'the delivery was superb' : ['superb']
+
+AVERAGE INTO MESSAGE VECTORS
+Training matrix: (3598, 50) | test matrix: (1542, 50)
+First five values of the first training message: [ 0.188 -0.437 -0.187  0.218  0.012]
+Test messages with no known tokens: 6
+
+TRAIN THE RANDOM FOREST
+Trees trained: 200
+
+EVALUATE THE RANDOM FOREST
+Accuracy : 0.97
+Spam precision : 0.93
+Spam recall : 0.824
+Spam F1 : 0.874
+              Pred: spam  Pred: ham
+Actual: spam         159         34
+Actual: ham           12       1337
+Missed spam: 34 | false alarms: 12
+
+PREDICT NEW MESSAGES
+Are we still meeting tonight? -> ham
+WIN a free prize, claim now! -> spam
+
+COMPARE WITH TF-IDF
+TF-IDF row for 'free prize': 27438 columns | 2 nonzero values
+TF-IDF cosine similarity for 'good' vs 'great': 0.0
+
+Results on the same test messages
+                                       Accuracy  Spam precision  Spam recall  Spam F1  False alarms
+Word2Vec + Random Forest                  0.970           0.930        0.824    0.874            12
+TF-IDF + Logistic Regression              0.938           1.000        0.503    0.669             0
+TF-IDF + Naive Bayes                      0.946           1.000        0.565    0.722             0
+TF-IDF + balanced Logistic Regression     0.975           0.923        0.870    0.896            14
