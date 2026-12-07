@@ -1,0 +1,200 @@
+
+
+
+Rows: 30000
+Columns: ['Positive_Review', 'Negative_Review', 'Reviewer_Score']
+
+Missing values:
+Positive_Review    0
+Negative_Review    0
+Reviewer_Score     0
+dtype: int64
+
+No Positive placeholders: 2262
+No Negative placeholders: 7914
+
+Reviewer_Score summary:
+count    30000.000
+mean         8.382
+std          1.650
+min          2.500
+25%          7.500
+50%          8.800
+75%          9.600
+max         10.000
+Name: Reviewer_Score, dtype: float64
+
+Different score values: 36
+Mean score: 8.382
+Median score: 8.8
+
+2) CLEAN THE REVIEWS
+Rows after replacing placeholders: 30000
+
+Rows after joining review text: 30000
+
+Rows after whitespace normalization: 30000
+
+Rows after removing empty reviews: 29983 (removed: 17 )
+
+Rows after removing duplicate reviews: 29379 (removed: 604 )
+
+final
+
+Rows: 29379
+Missing text: 0
+Duplicate text: 0
+Median words per review: 21.0
+Mean score: 8.371
+
+
+
+Regression.
+
+Rows: 29379 | Columns: ['Unnamed: 0', 'text', 'score']
+Missing text: 0
+Duplicate text: 0
+Different score values: 36
+Mean score: 8.371
+
+2) TRAIN / TEST SPLIT
+Training reviews: 23503 | mean score: 8.368
+Test reviews:     5876 | mean score: 8.382
+stratify is omitted because this is a regression target (continuous/numeric), not class labels.
+
+MEAN BASELINE
+MAE: 1.3149
+RMSE: 1.6445
+R2: -0.0001
+
+MEDIAN BASELINE
+MAE: 1.2569
+RMSE: 1.6968
+R2: -0.0646
+
+
+
+
+
+
+TF-IDF + Linear Regression
+
+TF-IDF + LINEAR REGRESSION
+Vocabulary size: 61286
+Training MAE: 0.0298
+Test MAE: 2.0025
+Test RMSE: 2.5999
+Test R2: -1.4996
+Lowest prediction: -7.294805028509682
+Highest prediction: 24.999922359918088
+
+
+
+
+
+
+TF-IDF + Ridge Regression
+
+TF-IDF + RIDGE REGRESSION
+Training MAE: 0.6004
+Test MAE: 0.8971
+Test RMSE: 1.1765
+Test R2: 0.4881
+
+
+
+
+
+
+Keep predictions within score range
+
+
+PREDICTIONS AFTER CLIPPING
+Lowest raw prediction: 1.7472110417066622
+Highest raw prediction: 11.59996668247192
+Clipped MAE: 0.8835
+Clipped RMSE: 1.1703
+Clipped R2: 0.4936
+Predictions within 1 point: 65.11 %
+
+
+
+
+
+
+Negation and stopwords
+STOPWORDS COMPARISON
+Stopwords kept MAE: 0.8835
+Stopwords removed MAE: 0.9153
+
+Example reviews:
+
+Review: The room was not clean
+Stopwords kept: 4.85
+Stopwords removed: 8.58
+
+Review: The staff were not helpful
+Stopwords kept: 5.27
+Stopwords removed: 9.09
+
+
+
+
+
+
+What the model learned
+
+TOP 10 NEGATIVE WORDS
+['rude', 'dirty', 'not', 'terrible', 'worst', 'poor', 'bad', 'nothing everything', 'broken', 'horrible']
+
+TOP 10 POSITIVE WORDS
+['excellent', 'amazing', 'perfect', 'beautiful', 'not to', 'great', 'fantastic', 'best', 'not far', 'fault']
+
+
+
+
+
+
+Error analysis
+AVERAGE PREDICTION BY SCORE BAND
+score band
+2.0     6.53
+3.0     5.99
+4.0     6.40
+5.0     6.69
+6.0     7.06
+7.0     7.50
+8.0     8.17
+9.0     8.65
+10.0    9.09
+Name: predicted, dtype: float64
+
+THREE BIGGEST OVERESTIMATES
+True: 3.8 | Predicted: 9.76 | Review: Wifi very good All staff in the slow everything
+True: 3.3 | Predicted: 9.13 | Review: Nothing Every thing
+True: 2.5 | Predicted: 8.13 | Review: Cruel uncompromising booking staff
+
+THREE BIGGEST UNDERESTIMATES
+True: 9.6 | Predicted: 4.96 | Review: No regrigerator
+True: 9.2 | Predicted: 4.68 | Review: bed sheaths were not clean
+True: 10.0 | Predicted: 6.11 | Review: Room dising
+
+
+Predict new reviews
+
+NEW REVIEW PREDICTIONS
+
+Review: Great location and very friendly staff, the room was spotless
+Predicted score: 9.99
+
+Review: Breakfast was good but the room was small
+Predicted score: 7.51
+
+Review: The bed was comfortable but the wifi did not work
+Predicted score: 7.56
+
+Review: The room was dirty and the staff were rude
+Predicted score: 3.27
+
+Review: Excellent hotel, amazing service and beautiful rooms
+Predicted score: 10.0
