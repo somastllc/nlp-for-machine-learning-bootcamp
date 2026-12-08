@@ -1,0 +1,310 @@
+======================================================================
+ASSIGNMENT 6: HOTEL REVIEW DATA PROCESSING
+======================================================================
+
+1. INITIAL DATASET
+----------------------------------------
+Rows: 30000
+Columns: ['Positive_Review', 'Negative_Review', 'Reviewer_Score']
+
+Missing values:
+Positive_Review    0
+Negative_Review    0
+Reviewer_Score     0
+dtype: int64
+
+Score summary:
+count    30000.00
+mean         8.38
+std          1.65
+min          2.50
+25%          7.50
+50%          8.80
+75%          9.60
+max         10.00
+Name: Reviewer_Score, dtype: float64
+
+Different score values: 36
+Mean score: 8.38
+
+Placeholder counts:
+'No Positive': 2262
+'No Negative': 7914
+
+2. REMOVE PLACEHOLDERS
+----------------------------------------
+Positive placeholders removed: 2262
+Negative placeholders removed: 7914
+Rows after removing placeholders: 30000
+
+3. JOIN REVIEW TEXT
+----------------------------------------
+Columns: ['text', 'score']
+Example review:
+Everything was good the rooms were slightly lacking in sound proofing so when the cleaners were cleaning next door rooms I can hear it fairly clearly
+
+4. NORMALIZE WHITESPACE
+----------------------------------------
+Reviews with whitespace normalized: 10220
+Rows: 30000
+
+5. REMOVE EMPTY REVIEWS
+----------------------------------------
+Rows: 30000 -> 29983
+Empty reviews remaining: 0
+
+6. REMOVE DUPLICATES
+----------------------------------------
+Duplicate reviews removed: 604
+Rows: 29983 -> 29379
+
+7. FINAL CLEAN DATASET
+----------------------------------------
+Rows: 29379
+Columns: ['text', 'score']
+Missing text: 0
+Duplicate text: 0
+Median words per review: 21.0
+Mean score: 8.37
+Different score values: 36
+
+Score range:
+Minimum: 2.5
+Maximum: 10.0
+
+Saved: dataset/clean_hotel_reviews_practice.csv
+
+======================================================================
+END OF DATA PROCESSING
+======================================================================
+======================================================================
+ASSIGNMENT 6: HOTEL REVIEW SCORE PREDICTION
+======================================================================
+
+1. LOAD CLEAN DATASET
+----------------------------------------
+Rows: 29379
+Columns: ['text', 'score']
+Missing text: 0
+Duplicate text: 0
+Median words per review: 21.0
+Different score values: 36
+Mean score: 8.37
+
+Example high-score review:
+Everything was good the rooms were slightly lacking in sound proofing so when the cleaners were cleaning next door rooms I can hear it fairly clearly
+
+Example low-score review:
+Absolutely nothing They charged us 600 euros for minor damages that should have cost much less after asking for a 100 euro deposit upon entry
+
+2. TARGET: CLASSIFICATION OR REGRESSION
+----------------------------------------
+Minimum score: 2.5
+Maximum score: 10.0
+Number of different scores: 36
+
+The target is a numerical review score, so this project treats sentiment prediction as a regression problem.
+
+3. TRAIN/TEST SPLIT
+----------------------------------------
+Training reviews: 23503
+Training mean score: 8.368
+Training median score: 8.8
+Test reviews: 5876
+Test mean score: 8.382
+Test median score: 8.8
+
+Stratification is not used because the target is continuous numerical data rather than a class label.
+
+4. BASELINES
+----------------------------------------
+Mean baseline
+Prediction: 8.368
+MAE: 1.3149
+RMSE: 1.6445
+
+Median baseline
+Prediction: 8.8
+MAE: 1.2569
+RMSE: 1.6968
+
+Lower MAE baseline: median
+
+5. FIVE REGRESSION PIPELINES
+----------------------------------------
+
+Model 1: TF-IDF + Linear Regression
+-----------------------------------
+Training MAE: 0.0298
+Test MAE: 2.0025
+Test RMSE: 2.5999
+Test R2: -1.4996
+
+Model 2: TF-IDF + Ridge alpha=0.1
+---------------------------------
+Training MAE: 0.2643
+Test MAE: 1.0075
+Test RMSE: 1.3048
+Test R2: 0.3704
+
+Model 3: TF-IDF + Ridge alpha=1
+-------------------------------
+Training MAE: 0.6004
+Test MAE: 0.8971
+Test RMSE: 1.1765
+Test R2: 0.4881
+
+Model 4: TF-IDF + Ridge alpha=10
+--------------------------------
+Training MAE: 0.8902
+Test MAE: 0.943
+Test RMSE: 1.2319
+Test R2: 0.4388
+
+Model 5: TF-IDF + Ridge alpha=1 + English stopwords
+---------------------------------------------------
+Training MAE: 0.6334
+Test MAE: 0.9304
+Test RMSE: 1.2195
+Test R2: 0.4501
+
+6. MODEL COMPARISON
+----------------------------------------
+                                              Model Train MAE Test MAE Test RMSE Test R2
+                Model 1: TF-IDF + Linear Regression    0.0298   2.0025    2.5999 -1.4996
+                  Model 2: TF-IDF + Ridge alpha=0.1    0.2643   1.0075    1.3048  0.3704
+                    Model 3: TF-IDF + Ridge alpha=1    0.6004   0.8971    1.1765  0.4881
+                   Model 4: TF-IDF + Ridge alpha=10    0.8902   0.9430    1.2319  0.4388
+Model 5: TF-IDF + Ridge alpha=1 + English stopwords    0.6334   0.9304    1.2195  0.4501
+
+The largest training-to-test MAE gap indicates stronger overfitting.
+Model 1: TF-IDF + Linear Regression | train-test MAE gap: 1.9728
+Model 2: TF-IDF + Ridge alpha=0.1 | train-test MAE gap: 0.7431
+Model 3: TF-IDF + Ridge alpha=1 | train-test MAE gap: 0.2966
+Model 4: TF-IDF + Ridge alpha=10 | train-test MAE gap: 0.0528
+
+Choosing alpha from the test set is a form of test-set overfitting. A better approach is to use a validation set or cross-validation on the training data, then evaluate the selected model once on the untouched test set.
+
+7. METRICS BY HAND
+----------------------------------------
+First five test reviews:
+1. True=8.80, Predicted=8.4593, Error=-0.3407, Absolute error=0.3407, Squared error=0.1161
+2. True=9.60, Predicted=8.8064, Error=-0.7936, Absolute error=0.7936, Squared error=0.6298
+3. True=2.90, Predicted=5.7191, Error=2.8191, Absolute error=2.8191, Squared error=7.9473
+4. True=9.60, Predicted=9.2434, Error=-0.3566, Absolute error=0.3566, Squared error=0.1272
+5. True=7.10, Predicted=9.5496, Error=2.4496, Absolute error=2.4496, Squared error=6.0006
+
+Hand calculation:
+MAE: 1.351922
+RMSE: 1.721681
+
+Scikit-learn:
+MAE: 1.351922
+RMSE: 1.721681
+
+MAE matches: True
+RMSE matches: True
+
+8. KEEP PREDICTIONS ON THE 2.5-10 SCALE
+----------------------------------------
+Lowest raw prediction: 1.7472
+Highest raw prediction: 11.6
+
+Before clipping:
+MAE: 0.8971
+RMSE: 1.1765
+R2: 0.4881
+
+After clipping:
+MAE: 0.8835
+RMSE: 1.1703
+R2: 0.4936
+Predictions within 1 point: 65.11 %
+
+Clipping improved MAE.
+
+9. NEGATION
+----------------------------------------
+
+Review: The breakfast was not good.
+Model 3, stopwords kept: 7.043
+Model 5, stopwords removed: 8.703
+
+Review: The room was not clean and the bed was not comfortable.
+Model 3, stopwords kept: 5.335
+Model 5, stopwords removed: 8.908
+
+Review: The staff were not helpful and the location was not convenient.
+Model 3, stopwords kept: 5.579
+Model 5, stopwords removed: 9.087
+
+English stopword removal can remove words such as 'not', 'no' and 'nothing'. This can weaken the model's ability to distinguish 'good' from 'not good'.
+
+10. WHAT MODEL 3 LEARNED
+----------------------------------------
+Top 10 features that lower the score:
+['rude', 'dirty', 'not', 'terrible', 'worst', 'poor', 'bad', 'nothing everything', 'broken', 'horrible']
+
+Top 10 features that raise the score:
+['excellent', 'amazing', 'perfect', 'beautiful', 'not to', 'great', 'fantastic', 'best', 'not far', 'fault']
+
+Selected word for investigation: fault
+Weight: 2.425013
+
+Three training reviews containing the word:
+- The best nights sleep I have ever had in a hotel Room facilities were fantastic Reception staff kindly upgraded us from a superier room to a studio which made our anniversary trip extra special Could not fault our stay at all Nothing we did not like about this hotel
+- Can t fault the hotel everything was clean bed very comfy great size room and bathroom Staff lovely and helpful and breakfast was good too Would stay again Wifi bit annoying kept having to resign in which was annoying but find most European countries have bad wifi
+- For the money that I paid in London the quality of the accommodation was exceptional Really great location and lovely room Couldn t fault it for the price Paid for a single room expecting a shoebox but it was a great size
+
+The weight should be interpreted together with the contexts in which the word appears, rather than treating the word as always positive or always negative.
+
+11. ERROR ANALYSIS
+----------------------------------------
+Average prediction for each true score band:
+score_band
+2.0     6.53
+3.0     5.99
+4.0     6.40
+5.0     6.69
+6.0     7.06
+7.0     7.50
+8.0     8.17
+9.0     8.65
+10.0    9.09
+Name: predicted, dtype: float64
+
+Five biggest overestimates:
+True: 3.8 | Predicted: 9.76 | Error: 5.96 | Wifi very good All staff in the slow everything
+True: 3.3 | Predicted: 9.13 | Error: 5.83 | Nothing Every thing
+True: 2.5 | Predicted: 8.13 | Error: 5.63 | Cruel uncompromising booking staff
+True: 2.5 | Predicted: 7.99 | Error: 5.49 | Hello 01 01 2017 we stayed in your hotel My name NYCYPORENKO OLEKSANDR for all of your services I paid cash because on this day you have not worked for the terminal and gave an error on the next day But Yesterday 03 01 2017 years I have with your car
+True: 2.5 | Predicted: 7.92 | Error: 5.42 | Stayed at London s Hilton four weeks ago free wifi Stayed two weeks ago at Budapest s Hilton free wifi But in Vienna s Hilton you have to pay for internet access Even Starbucks around the corner provide free wifi Unacceptable for a 5star hotel
+
+Five biggest underestimates:
+True: 9.6 | Predicted: 4.96 | Error: -4.64 | No regrigerator
+True: 9.2 | Predicted: 4.68 | Error: -4.52 | bed sheaths were not clean
+True: 10.0 | Predicted: 6.11 | Error: -3.89 | Room dising
+True: 9.2 | Predicted: 5.42 | Error: -3.78 | There were dirty food trays outside a lot of rooms
+True: 10.0 | Predicted: 6.3 | Error: -3.7 | Great style and service Couldn t get a table for dinner in jugged Hare until 9pm Friday which was no good as we travelled a long time and the phone wasn t answered in the chiswell rooms Not great if these are the hotel eateries Looking slightly worn 
+
+12. NEW HOTEL REVIEWS
+----------------------------------------
+
+Predicted score: 9.92
+Review: The hotel was excellent, the room was spotless and the staff were extremely friendly.
+
+Predicted score: 10.0
+Review: Beautiful location, comfortable room and very helpful staff. I would definitely stay here again.
+
+Predicted score: 3.77
+Review: The room was dirty, the bed was uncomfortable and the staff were rude.
+
+Predicted score: 4.11
+Review: Terrible experience. The hotel was noisy, the room was not clean and the service was poor.
+
+Predicted score: 7.62
+Review: The location was excellent and the staff were friendly, but the room was small and the breakfast was disappointing.
+
+======================================================================
+END OF ASSIGNMENT 6 PRACTICAL OUTPUT
+======================================================================
