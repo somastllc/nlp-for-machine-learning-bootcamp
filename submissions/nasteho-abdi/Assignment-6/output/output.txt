@@ -1,0 +1,259 @@
+
+===========================================================================
+STEP 1: LOAD CLEANED HOTEL REVIEWS DATASET
+===========================================================================
+Dataset shape: (29631, 2)
+Columns: ['Review', 'Reviewer_Score']
+
+First 5 rows:
+                                              Review  Reviewer_Score
+0  Everything was good the rooms were slightly la...            10.0
+1  Staff very helpful and attentive Key card did ...            10.0
+2  Staff were always cheerful and seemed happy wi...             9.6
+3  The staff of hotel are very helpful and cooper...             7.5
+4  Location near shopping and activities The room...             7.5
+
+Score statistics:
+count    29631.000000
+mean         8.371142
+std          1.650141
+min          2.500000
+25%          7.500000
+50%          8.800000
+75%          9.600000
+max         10.000000
+Name: Reviewer_Score, dtype: float64
+
+===========================================================================
+STEP 2: TRAIN TEST SPLIT
+===========================================================================
+Training samples: 23704
+Testing samples: 5927
+Training mean score: 8.36374873439082
+Testing mean score: 8.400708621562341
+
+===========================================================================
+STEP 3: MEAN AND MEDIAN BASELINES
+===========================================================================
+
+Mean Baseline
+MAE: 1.3229
+RMSE: 1.651
+
+Median Baseline
+MAE: 1.26
+RMSE: 1.6982
+
+===========================================================================
+STEP 4: TRAIN FIVE REGRESSION MODELS
+===========================================================================
+
+Training Model 1 - Linear Regression...
+Train MAE: 0.0387
+Test MAE: 1.7724
+Test RMSE: 2.2599
+Test R2: -0.8745
+
+Training Model 2 - Ridge alpha 0.1...
+Train MAE: 0.2681
+Test MAE: 1.008
+Test RMSE: 1.3113
+Test R2: 0.3689
+
+Training Model 3 - Ridge alpha 1...
+Train MAE: 0.6037
+Test MAE: 0.9097
+Test RMSE: 1.1908
+Test R2: 0.4795
+
+Training Model 4 - Ridge alpha 10...
+Train MAE: 0.8912
+Test MAE: 0.9616
+Test RMSE: 1.2519
+Test R2: 0.4248
+
+Training Model 5 - Ridge alpha 1 English Stopwords...
+Train MAE: 0.6365
+Test MAE: 0.9392
+Test RMSE: 1.2365
+Test R2: 0.4388
+
+===========================================================================
+STEP 5: MODEL COMPARISON TABLE
+===========================================================================
+                                    Model  Train MAE  Test MAE  Test RMSE  Test R2
+              Model 1 - Linear Regression     0.0387    1.7724     2.2599  -0.8745
+                Model 2 - Ridge alpha 0.1     0.2681    1.0080     1.3113   0.3689
+                  Model 3 - Ridge alpha 1     0.6037    0.9097     1.1908   0.4795
+                 Model 4 - Ridge alpha 10     0.8912    0.9616     1.2519   0.4248
+Model 5 - Ridge alpha 1 English Stopwords     0.6365    0.9392     1.2365   0.4388
+
+===========================================================================
+STEP 6: FIRST FIVE TEST PREDICTIONS
+===========================================================================
+                                                                                                                                                                                                                                                                                                                     Review  Actual Score  Predicted Score     Error  Absolute Error  Squared Error
+                                                                                                                                                                   Great location to Hyde Park and shopping Comfortable bed Quiet location Seating in room could be improved Lighting was poor in both bedroom and bathroom           7.9         8.733342 -0.833342        0.833342       0.694460
+That we got a discounted rate for booking on the same day and that you can hire bikes from the hotel Very comfy beds The food in the restaurant was surprisingly good No parking Had to wait 30 min for the valet But the fact they have valet service is really good I would certainly choose this hotel again over others           9.2         8.163313  1.036687        1.036687       1.074719
+                                                                                                                                                                                                                                       Very clean Good location Small room Restroom divided into 2 tiny rooms No facilities           7.1         6.206406  0.893594        0.893594       0.798511
+                                                                                                                                                                Hotel is in an excellent location close to Greenwich Park and the DLR station The hotel room was great and the bed was extremely comfortable Not Applicable          10.0         9.672537  0.327463        0.327463       0.107232
+                                                                                                       Room clean and bed very comfortable Staff really friendly Hotel in a great setting Breakfast at 13 50 per person was very expensive as there limited options Probably need to improve this side to justify the price          10.0         8.251074  1.748926        1.748926       3.058742
+
+Manual MAE: 0.968
+Manual RMSE: 1.0709
+
+===========================================================================
+STEP 7: PREDICTION RANGE
+===========================================================================
+Minimum prediction: 1.6742
+Maximum prediction: 11.3862
+
+===========================================================================
+STEP 8: CLIP PREDICTIONS BETWEEN 2.5 AND 10
+===========================================================================
+Clipped minimum: 2.5
+Clipped maximum: 10.0
+Clipped MAE: 0.8959
+Clipped RMSE: 1.1852
+Predictions within 1 point: 0.6388
+Percentage within 1 point: 63.88 %
+
+===========================================================================
+STEP 9: NEGATION COMPARISON - MODELS 3 AND 5
+===========================================================================
+Reviews containing negation: 2070
+
+First 10 negation examples:
+                                                                                                                                                                                                                                                                                                                     Review  Actual Score   Model 3   Model 5
+That we got a discounted rate for booking on the same day and that you can hire bikes from the hotel Very comfy beds The food in the restaurant was surprisingly good No parking Had to wait 30 min for the valet But the fact they have valet service is really good I would certainly choose this hotel again over others           9.2  8.163313  8.214528
+                                                                                                                                                                                                                                       Very clean Good location Small room Restroom divided into 2 tiny rooms No facilities           7.1  6.206406  6.435479
+                                                                                                                                                                Hotel is in an excellent location close to Greenwich Park and the DLR station The hotel room was great and the bed was extremely comfortable Not Applicable          10.0  9.672537 10.013314
+                                                                                                                                                                                                                                                            Fab bed and very friendly helpful staff Link to the 02 not open          10.0  9.232716 10.036578
+                                                                                                                                                                                                                           everything beds and pillows are fantastic very good breakfast and helpful friendly staff nothing          10.0 10.460273  9.903218
+                                                                                                                                                                                                                                                  Great location Rooms are small hotel is old and not mantained as expected           6.7  6.870177  6.619691
+                                                                                                                            Would be nice if they have a repeat guest stay preference program Stayed around 6 times now and feel like a first time guest each time Room allocation on the last two occasions where not good           6.7  8.175562  8.799505
+                                                                                                                                                                                                                                                                               The location Staff not particularly friendly           7.1  6.940911  8.203397
+                                                                                                                                                                                                                           Very helpful staff Large room Restaurant not open but excellent recommendation of an alternative           9.2  8.860009  9.480765
+                                                                                                                                                                                          Never been to such great hotel location staff quietness and much more with reasonable price offered by booking com Nothing AT ALL          10.0  8.847344  8.833594
+
+Model 3 negation MAE: 0.9872
+Model 5 negation MAE: 1.0396
+
+===========================================================================
+STEP 10: MODEL 3 LEARNED WORD WEIGHTS
+===========================================================================
+
+Top 20 positive words/phrases:
+     Word/Phrase   Weight
+          not to 3.265924
+       beautiful 2.849535
+         amazing 2.812778
+            best 2.599457
+         perfect 2.579805
+           fault 2.517894
+           great 2.503626
+       fantastic 2.406931
+       wonderful 2.387205
+          lovely 2.287591
+         not far 2.104519
+           loved 2.079862
+       excellent 2.077102
+     outstanding 1.957710
+everything about 1.949247
+         awesome 1.920600
+            home 1.845108
+            love 1.839127
+        fabulous 1.807193
+       brilliant 1.799919
+
+Top 20 negative words/phrases:
+       Word/Phrase    Weight
+              rude -5.858245
+             dirty -5.553953
+          terrible -4.934985
+             worst -4.873110
+               not -4.841203
+              poor -4.159516
+               bad -3.995344
+     nothing every -3.990892
+          horrible -3.923662
+       not helpful -3.367223
+         unhelpful -3.306356
+            filthy -3.225641
+             stars -3.190035
+                no -3.168843
+            broken -3.145879
+        overpriced -3.125470
+            refund -3.069761
+         nightmare -3.034698
+nothing everything -3.026510
+             never -2.980146
+
+===========================================================================
+STEP 11: EXAMPLE REVIEWS
+===========================================================================
+
+Reviews with highest predicted scores:
+                                                                                                                                                                                                                                                                                                                           Review  Actual Score  Predicted Score
+                                                                                                                                                                 amazing amazing amazing one of the best hotel i have ever been best staff zyeina leo and khouda exterme polite and help view is the best more than perfect hotel          10.0        11.386248
+                                                                                                                                                                                                                                                         Beautiful hotel excellent service very good breakfast Everything perfect          10.0        11.334826
+What an absolutely lovely time we had at the Grand Royale From the upgraded room to the fabulous breakfast and very attentive staff Nothing was too much trouble I would highly recommend this hotel to everyone Faded Victorian maybe but absolutely beautiful Thanks to all who made us so welcome There was nothing to dislike          10.0        11.107162
+
+Reviews with lowest predicted scores:
+                                                                                                               Review  Actual Score  Predicted Score
+             Nothing Dirty room very old furniture bad smell dirty bathroom not skilled receptionist broken furniture           2.9         1.674161
+Only location is good Very bad staff Do not refund money for the days which I m not stay at the hotel Very poor hotel           3.3         3.375685
+                    Only cold water in the bathroom dirty and stinky room That was the worst hotel I ever experienced           3.8         3.538588
+
+===========================================================================
+STEP 12: CLIPPED ERROR ANALYSIS
+===========================================================================
+
+MAE by rounded actual score:
+Rounded Actual Score
+2.0     3.8111
+3.0     3.1399
+4.0     2.3214
+5.0     1.7366
+6.0     1.1115
+7.0     0.8969
+8.0     0.7088
+9.0     0.7129
+10.0    0.8021
+
+Five largest overestimates:
+                                      Review  Actual Score  Predicted Score  Rounded Actual Score     Error  Absolute Error
+Nice location friendly staff and clean rooms           2.5         9.057900                   2.0 -6.557900        6.557900
+                 service location good price           2.9         9.151125                   3.0 -6.251125        6.251125
+                           Nothing Avrything           2.5         8.431649                   2.0 -5.931649        5.931649
+                   Nothing Almost everything           2.9         8.782730                   3.0 -5.882730        5.882730
+         Ilike nothing in this hotel Nothing           2.5         8.344667                   2.0 -5.844667        5.844667
+
+Five largest underestimates:
+                                                                                                                                                                                                                              Review  Actual Score  Predicted Score  Rounded Actual Score    Error  Absolute Error
+                                                                                                                                                                                               There was a bad smell in the bathroom          10.0         5.822209                  10.0 4.177791        4.177791
+                                                                                                                                                                                                                           No aircon          10.0         6.194585                  10.0 3.805415        3.805415
+                                                      The bed was comfortable and everything was to perfection The maid tried to just walk into the room in the morning without knocking which I found to be rude and unprofessional          10.0         6.357301                  10.0 3.642699        3.642699
+Great staff Concierge very helpful telling us about nice places to eat and how to get to places Was in a rear room where the window was not double glazed very drafty and noisy 7am building work outside woke us up extremely noisy          10.0         6.371741                  10.0 3.628259        3.628259
+                                                                                                                                                                          Lication Very small rooms but they did what they needed to          10.0         6.482455                  10.0 3.517545        3.517545
+
+===========================================================================
+STEP 13: PREDICT FIVE NEW HOTEL REVIEWS
+===========================================================================
+                                              New Review  Predicted Score  Clipped Score
+The hotel was excellent and the staff were very friendly           10.146         10.000
+         The room was dirty and the service was terrible            3.622          3.622
+      The location was perfect and breakfast was amazing            9.863          9.863
+         The staff were rude and the room was very noisy            4.504          4.504
+    The hotel was comfortable but the food was expensive            8.700          8.700
+
+===========================================================================
+FINAL SUMMARY
+===========================================================================
+Original cleaned dataset: (29631, 2)
+Training samples: 23704
+Testing samples: 5927
+Best model by test MAE: Model 3 - Ridge alpha 1
+Model 3 clipped MAE: 0.8959
+Model 3 clipped RMSE: 1.1852
+
+REGRESSION PRACTICE COMPLETED SUCCESSFULLY!
