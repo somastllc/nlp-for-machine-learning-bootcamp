@@ -1,0 +1,135 @@
+﻿
+ASSIGNMENT 6 - HOTEL REVIEW SENTIMENT ANALYSIS
+
+
+1. LOADING DATASET
+Original dataset shape: (515738, 17)
+
+2. DATA CLEANING
+Cleaned dataset shape: (515493, 18)
+Missing target values: 0
+
+3. SELECTING DATA SAMPLE
+Selected reviews: 30000
+Score range: 2.5 to 10.0
+
+Training reviews: 24000
+Testing reviews: 6000
+
+4. BASELINE MODEL
+
+Baseline (Training Mean)
+---------------------------------------------
+MAE:  1.3186
+RMSE: 1.6436
+R2:   -0.0001
+
+5. TF-IDF VECTORIZATION
+Vocabulary size: 20000
+Training matrix shape: (24000, 20000)
+Testing matrix shape: (6000, 20000)
+
+6. LINEAR REGRESSION
+
+Linear Regression - Training
+---------------------------------------------
+MAE:  0.2943
+RMSE: 0.4810
+R2:   0.9143
+
+Linear Regression - Testing
+---------------------------------------------
+MAE:  2.9884
+RMSE: 4.2375
+R2:   -5.6479
+
+7. RIDGE REGRESSION
+
+Ridge Regression - Training
+---------------------------------------------
+MAE:  0.8978
+RMSE: 1.1714
+R2:   0.4918
+
+Ridge Regression - Testing
+---------------------------------------------
+MAE:  0.9501
+RMSE: 1.2431
+R2:   0.4279
+
+8. NEGATION ANALYSIS
+Negation words in normal vocabulary:
+not: True
+no: True
+never: True
+
+Negation words with English stopword removal:
+not: False
+no: False
+never: False
+
+9. MODEL INTERPRETATION
+
+Words associated with higher scores:
+excellent: 2.7131
+amazing: 2.5034
+great: 2.4122
+lovely: 2.1283
+fantastic: 2.0183
+loved: 1.9659
+perfect: 1.8930
+comfortable: 1.8707
+beautiful: 1.8648
+superb: 1.5632
+
+Words associated with lower scores:
+dirty: -3.8081
+rude: -3.3531
+poor: -3.0943
+bad: -3.0743
+terrible: -2.7725
+worst: -2.7221
+old: -2.6388
+tired: -2.0657
+tiny: -2.0458
+working: -2.0361
+
+10. BIGGEST PREDICTION ERRORS
+
+Review: great staff good value continental breakfast
+Actual score: 3.00
+Predicted score: 9.72
+Absolute error: 6.72
+
+Review: perfect taste excellent food great place to stay creative inspiring a bit out of the center but very accessible by tram
+Actual score: 3.30
+Predicted score: 9.89
+Absolute error: 6.59
+
+Review: nothing every thing
+Actual score: 2.50
+Predicted score: 9.02
+Absolute error: 6.52
+
+Review: nothing everything
+Actual score: 2.50
+Predicted score: 8.40
+Absolute error: 5.90
+
+Review: yes undercooked stake
+Actual score: 2.50
+Predicted score: 8.35
+Absolute error: 5.85
+
+11. EXAMPLE PREDICTIONS
+
+Review: The hotel was excellent and the staff were friendly
+Predicted score: 9.73
+
+Review: The room was dirty and the service was terrible
+Predicted score: 4.53
+
+Review: The location was good but the room was not clean
+Predicted score: 7.81
+
+
