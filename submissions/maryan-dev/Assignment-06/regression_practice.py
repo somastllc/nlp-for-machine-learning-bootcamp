@@ -1,10 +1,3 @@
-# Hotel Sentiment Analysis
-# Project 3: predict a hotel review score (2.5-10) from its text.
-# Run the processing script first:
-#   python code/hotel-data-processing.py
-# Then run:
-#   python code/hotel-sentiment-analysis.py
-
 import re
 import numpy as np
 import pandas as pd
