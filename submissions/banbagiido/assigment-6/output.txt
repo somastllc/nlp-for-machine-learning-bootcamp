@@ -1,6 +1,6 @@
-﻿============================================================
+﻿
 ASSIGNMENT 6 - HOTEL REVIEW SENTIMENT ANALYSIS
-============================================================
+
 
 1. LOADING DATASET
 Original dataset shape: (515738, 17)
