@@ -1,0 +1,210 @@
+
+======================================================================
+TASK 1 - EXPLORE THE RAW DATA
+======================================================================
+Number of rows: 30000
+
+Missing values per column:
+Positive_Review    0
+Negative_Review    0
+Reviewer_Score     0
+dtype: int64
+
+'No Positive' placeholders: 2262
+'No Negative' placeholders: 7914
+
+Summary of Reviewer_Score:
+count    30000.000000
+mean         8.381693
+std          1.649552
+min          2.500000
+25%          7.500000
+50%          8.800000
+75%          9.600000
+max         10.000000
+Name: Reviewer_Score, dtype: float64
+
+Number of different score values: 36
+Mean score: 8.3817
+
+======================================================================
+TASK 2 - CLEAN THE DATA
+======================================================================
+Rows at start: 30000
+Rows after removing placeholders (text blanked, rows kept): 30000
+Rows after joining positive + negative text: 30000
+Rows after normalizing whitespace: 30000
+Rows after removing empty reviews: 29983
+Rows after removing duplicates: 29631
+
+Saved 29631 cleaned reviews to dataset/clean_hotel_reviews_practice.csv
+                                                                                                                                                                                                                                       Review  Reviewer_Score
+0                                                                                       Everything was good the rooms were slightly lacking in sound proofing so when the cleaners were cleaning next door rooms I can hear it fairly clearly            10.0
+1                                                                                                                                                                                 Staff very helpful and attentive Key card did not work well            10.0
+2  Staff were always cheerful and seemed happy with their work Room was excellent very modern bed very comfortable rain shower brilliant External noise waste deliveries early in morning The Windows didn t seem to block noise out too well             9.6
+
+======================================================================
+TASK 2 (continued) - LOAD CLEANED DATA AND SPLIT
+======================================================================
+Cleaned rows loaded: 29631
+Train size: 23704  mean score: 8.3637
+Test size:  5927  mean score: 8.4007
+
+======================================================================
+TASK 3 - BASELINES
+======================================================================
+Training mean:   8.3637
+Training median: 8.8000
+Mean baseline    MAE=1.3229  RMSE=1.6510
+Median baseline  MAE=1.2600  RMSE=1.6982
+
+======================================================================
+TASK 4 - FIVE PIPELINES
+======================================================================
+1 LinearRegression       train MAE=0.0387  test MAE=1.7724  test RMSE=2.2599  test R2=-0.8744  n_features=61300
+2 Ridge a=0.1            train MAE=0.2681  test MAE=1.0080  test RMSE=1.3113  test R2=0.3689  n_features=61300
+3 Ridge a=1              train MAE=0.6037  test MAE=0.9097  test RMSE=1.1908  test R2=0.4795  n_features=61300
+4 Ridge a=10             train MAE=0.8912  test MAE=0.9616  test RMSE=1.2519  test R2=0.4248  n_features=61300
+5 Ridge a=1 stopwords    train MAE=0.6365  test MAE=0.9392  test RMSE=1.2365  test R2=0.4388  n_features=41317
+
+======================================================================
+TASK 5 - COMPARISON TABLE
+======================================================================
+                       Train_MAE  Test_MAE  Test_RMSE  Test_R2  Gap (test-train MAE)
+Model                                                                               
+1 LinearRegression        0.0387    1.7724     2.2599  -0.8744                1.7337
+2 Ridge a=0.1             0.2681    1.0080     1.3113   0.3689                0.7399
+3 Ridge a=1               0.6037    0.9097     1.1908   0.4795                0.3060
+4 Ridge a=10              0.8912    0.9616     1.2519   0.4248                0.0704
+5 Ridge a=1 stopwords     0.6365    0.9392     1.2365   0.4388                0.3027
+
+======================================================================
+TASK 6 - METRICS BY HAND (first 5 test reviews, model 3)
+======================================================================
+ #   true     pred    error  |error|   error^2
+ 1   7.90   8.7334   0.8334   0.8334    0.6945
+ 2   9.20   8.1634  -1.0366   1.0366    1.0746
+ 3   7.10   6.2061  -0.8939   0.8939    0.7990
+ 4  10.00   9.6723  -0.3277   0.3277    0.1074
+ 5  10.00   8.2512  -1.7488   1.7488    3.0585
+
+Sum |error| = 4.8404  -> MAE  = 4.8404 / 5 = 0.9681
+Sum error^2 = 5.7340  -> MSE  = 5.7340 / 5 = 1.1468
+RMSE = sqrt(1.1468) = 1.0709
+sklearn MAE  = 0.9681
+sklearn RMSE = 1.0709
+Matches: True
+
+======================================================================
+TASK 7 - CLIPPING PREDICTIONS (model 3)
+======================================================================
+Lowest raw prediction:  1.6743
+Highest raw prediction: 11.3862
+Predictions above 10: 281   below 2.5: 1
+Raw      MAE=0.9097  RMSE=1.1908  R2=0.4795  within 1 point=0.6344
+Clipped  MAE=0.8959  RMSE=1.1852  R2=0.4845  within 1 point=0.6386
+
+======================================================================
+TASK 8 - NEGATION (model 3 vs model 5)
+======================================================================
+What stop_words='english' removes from these sentences:
+  'the breakfast was not good'
+    model 3 unigrams: ['the', 'breakfast', 'was', 'not', 'good']
+    model 5 unigrams: ['breakfast', 'good']
+  'the staff were not friendly and the room was not clean'
+    model 3 unigrams: ['the', 'staff', 'were', 'not', 'friendly', 'and', 'the', 'room', 'was', 'not', 'clean']
+    model 5 unigrams: ['staff', 'friendly', 'room', 'clean']
+  'the location was not bad and the bed was not uncomfortable'
+    model 3 unigrams: ['the', 'location', 'was', 'not', 'bad', 'and', 'the', 'bed', 'was', 'not', 'uncomfortable']
+    model 5 unigrams: ['location', 'bad', 'bed', 'uncomfortable']
+
+review                                                          model 3  model 5
+the breakfast was not good                                        6.934    8.662
+the staff were not friendly and the room was not clean            4.800    8.755
+the location was not bad and the bed was not uncomfortable        4.858    5.766
+the breakfast was good                                            8.578    8.662
+the staff were friendly and the room was clean                    8.757    8.755
+the location was bad and the bed was uncomfortable                5.684    5.766
+('not' in stop-word list: True )
+
+======================================================================
+TASK 9 - WHAT MODEL 3 LEARNED
+======================================================================
+10 most NEGATIVE weights:
+  rude                       -5.8582
+  dirty                      -5.5539
+  terrible                   -4.9351
+  worst                      -4.8731
+  not                        -4.8412
+  poor                       -4.1595
+  bad                        -3.9952
+  nothing every              -3.9909
+  horrible                   -3.9237
+  not helpful                -3.3672
+
+10 most POSITIVE weights:
+  not to                      3.2660
+  beautiful                   2.8495
+  amazing                     2.8128
+  best                        2.5994
+  perfect                     2.5796
+  fault                       2.5179
+  great                       2.5035
+  fantastic                   2.4067
+  wonderful                   2.3873
+  lovely                      2.2874
+
+Surprising word: 'fault'
+Weight: 2.5179   training reviews containing it: 235   mean score of those: 9.209   (overall train mean 8.364)
+  [1] score=10.0: Bought as a present for our parents anniversary they loved Everything From the moment they walked through the door Staff were friendly helpful Room was fantastic they were upgraded So surprised couldn t fault the breakfast So much choice Loved the decor to Thankyou
+  [2] score=10.0: Everything absolutely nothing to fault except we thought our room was a little cold at night See above
+  [3] score=8.8: Good service in the breakfast room Very good service by the desk manager who arranged for a change of room when my wife hurt herself on the bathroom door jamb Also made sure we got a taxi for our return journey Building work in progress so awakened by scaffolding falling at 8am on a Sunday morning P
+
+======================================================================
+TASK 10 - ERROR ANALYSIS (clipped model 3)
+======================================================================
+Average prediction by true score band (rounded true score):
+         n  avg_pred  avg_true
+band                          
+2       26     6.311     2.500
+3       62     6.237     3.110
+4      103     6.347     4.031
+5      278     6.760     5.069
+6      316     7.067     6.052
+7      484     7.553     6.935
+8     1269     8.150     7.932
+9     1220     8.598     9.017
+10    2169     9.095     9.854
+
+5 biggest OVERESTIMATES (pred >> true):
+  true= 2.5 pred= 9.06 err=+6.56 | Nice location friendly staff and clean rooms
+  true= 2.9 pred= 9.15 err=+6.25 | service location good price
+  true= 2.5 pred= 8.43 err=+5.93 | Nothing Avrything
+  true= 2.9 pred= 8.78 err=+5.88 | Nothing Almost everything
+  true= 2.5 pred= 8.34 err=+5.84 | Ilike nothing in this hotel Nothing
+
+5 biggest UNDERESTIMATES (pred << true):
+  true=10.0 pred= 5.82 err=-4.18 | There was a bad smell in the bathroom
+  true=10.0 pred= 6.19 err=-3.81 | No aircon
+  true=10.0 pred= 6.36 err=-3.64 | The bed was comfortable and everything was to perfection The maid tried to just walk into the room in the morning without knocking which I found to be rude and unprofessional
+  true=10.0 pred= 6.37 err=-3.63 | Great staff Concierge very helpful telling us about nice places to eat and how to get to places Was in a rear room where the window was not double glazed very drafty and noisy 7am building work outside woke us up extremely noisy
+  true=10.0 pred= 6.48 err=-3.52 | Lication Very small rooms but they did what they needed to
+
+======================================================================
+TASK 11 - NEW REVIEWS (clipped model 3)
+======================================================================
+[positive] predicted 10.00 | Wonderful stay. The staff were incredibly friendly, the room was spotless and the breakfast was delicious. Great location, close to the metro.
+[positive] predicted 10.00 | Lovely hotel with a comfortable bed and a fantastic view. Check in was quick and everyone was helpful. We would happily come back.
+[negative] predicted  3.00 | Terrible experience. The room was dirty, the air conditioning did not work and the staff were rude when we complained. Never again.
+[negative] predicted  6.00 | Noisy, overpriced and the bathroom smelled of smoke. Waited an hour to check in and nobody apologised.
+[mixed   ] predicted  7.39 | The location was excellent and the staff were kind, but the room was tiny and the wifi kept dropping. Breakfast was average.
+
+======================================================================
+EXTRA - CAN MODEL 3 FIND UNHAPPY GUESTS? (supports the report paragraph)
+======================================================================
+Truly unhappy guests (true score <= 6): 628 of 5927 (10.6%)
+Flag if predicted <= 6   : flagged=  189  caught= 144  recall=0.229  precision=0.762
+Flag if predicted <= 7   : flagged=  764  caught= 391  recall=0.623  precision=0.512
+Flag if predicted <= 7.5 : flagged= 1266  caught= 480  recall=0.764  precision=0.379
+Mean absolute error on truly unhappy guests: 1.940 (mean signed error +1.900)
+Mean absolute error on happy guests (>6):    0.772 (mean signed error -0.274)

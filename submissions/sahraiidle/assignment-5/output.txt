@@ -1,0 +1,259 @@
+======================================================================
+ASSIGNMENT 5: WORD EMBEDDINGS
+======================================================================
+
+1. DATA EXPLORATION AND SPLIT
+----------------------------------------
+Cleaned messages: 5151
+Label counts:
+label
+ham     4498
+spam     653
+Name: count, dtype: int64
+
+Train size: 4120
+Test size: 1031
+Train spam share: 12.67%
+Test spam share: 12.71%
+Stratification keeps the spam/ham class proportions similar in train and test.
+
+2. TOKENIZATION
+----------------------------------------
+Message before preprocessing:
+I surely dont forgot to come:)i will always be in touch in with you:-)
+
+Tokens after preprocessing:
+['i', 'surely', 'dont', 'forgot', 'to', 'come', 'i', 'will', 'always', 'be', 'in', 'touch', 'in', 'with', 'you']
+
+Preprocessing converts text to lowercase, uses NLTK word_tokenize(), and keeps tokens beginning with a word character. Punctuation-only tokens are removed.
+
+3. TRAIN CBOW AND SKIP-GRAM
+----------------------------------------
+CBOW vocabulary size: 3340
+Skip-gram vocabulary size: 3340
+
+Chosen word for inspection: free
+CBOW first five coordinates:
+[ 0.1336603 -0.9269636  0.7400029  1.287527  -0.6897813]
+Skip-gram first five coordinates:
+[ 0.63732904 -0.35788214  0.50801945  0.4821097   0.01541914]
+
+4. INSPECT EMBEDDINGS
+----------------------------------------
+
+Five nearest neighbors of 'free' using CBOW:
+mobileupd8: 0.9358
+tone: 0.9256
+latest: 0.9251
+nokia: 0.9218
+camera/video: 0.9198
+
+Five nearest neighbors of 'free' using Skip-gram:
+calls: 0.7715
+phones: 0.7099
+camera: 0.7073
+messages: 0.7054
+unlimited: 0.7052
+
+Two word-pair cosine similarities:
+
+Pair: (good, great)
+CBOW cosine similarity: 0.895142
+Skip-gram cosine similarity: 0.718858
+
+Pair: (free, win)
+CBOW cosine similarity: 0.846440
+Skip-gram cosine similarity: 0.460298
+
+Manual cosine calculation using CBOW:
+Pair: (good, great)
+Dot product: 21.914499
+Length of good: 5.270154
+Length of great: 4.645325
+Manual cosine: 0.895142
+Model cosine: 0.895142
+Absolute difference: 0.0000000000
+
+5. BUILD MESSAGE VECTORS
+----------------------------------------
+Training message matrix shape: (4120, 50)
+Test message matrix shape: (1031, 50)
+Training messages with zero vectors: 6
+Test messages with zero vectors: 7
+
+6. TRAIN THREE CLASSIFIERS
+----------------------------------------
+
+7. MODEL EVALUATION
+----------------------------------------
+
+Model 1: Mean CBOW + Random Forest
+----------------------------------
+Accuracy: 0.974
+Spam precision: 0.926
+Spam recall: 0.863
+Spam F1: 0.893
+False alarms: 9
+
+Classification report:
+              precision    recall  f1-score   support
+
+        spam       0.93      0.86      0.89       131
+         ham       0.98      0.99      0.99       900
+
+    accuracy                           0.97      1031
+   macro avg       0.95      0.93      0.94      1031
+weighted avg       0.97      0.97      0.97      1031
+
+Confusion matrix [spam, ham]:
+[[113  18]
+ [  9 891]]
+
+Model 2: Mean CBOW + Logistic Regression
+----------------------------------------
+Accuracy: 0.952
+Spam precision: 0.761
+Spam recall: 0.901
+Spam F1: 0.825
+False alarms: 37
+
+Classification report:
+              precision    recall  f1-score   support
+
+        spam       0.76      0.90      0.83       131
+         ham       0.99      0.96      0.97       900
+
+    accuracy                           0.95      1031
+   macro avg       0.87      0.93      0.90      1031
+weighted avg       0.96      0.95      0.95      1031
+
+Confusion matrix [spam, ham]:
+[[118  13]
+ [ 37 863]]
+
+Model 3: TF-IDF + Logistic Regression
+-------------------------------------
+Accuracy: 0.979
+Spam precision: 0.922
+Spam recall: 0.908
+Spam F1: 0.915
+False alarms: 10
+
+Classification report:
+              precision    recall  f1-score   support
+
+        spam       0.92      0.91      0.92       131
+         ham       0.99      0.99      0.99       900
+
+    accuracy                           0.98      1031
+   macro avg       0.95      0.95      0.95      1031
+weighted avg       0.98      0.98      0.98      1031
+
+Confusion matrix [spam, ham]:
+[[119  12]
+ [ 10 890]]
+
+Comparison table
+------------------------------------------------------------------------------------------
+Model                                          Accuracy  Precision    Recall        F1  False alarms
+Mean CBOW + Random Forest                         0.974      0.926     0.863     0.893             9
+Mean CBOW + Logistic Regression                   0.952      0.761     0.901     0.825            37
+TF-IDF + Logistic Regression                      0.979      0.922     0.908     0.915            10
+
+Confusion matrix for Model 2: Mean CBOW + Logistic Regression
+Rows = actual, columns = predicted, order = [spam, ham]
+[[118  13]
+ [ 37 863]]
+
+Confusion matrix for Model 3: TF-IDF + Logistic Regression
+Rows = actual, columns = predicted, order = [spam, ham]
+[[119  12]
+ [ 10 890]]
+
+8. ERROR ANALYSIS: MODEL 1
+----------------------------------------
+Missed spam count: 18
+
+Missed spam 76:
+This message is brought to you by GMW Ltd. and is not connected to the
+
+Missed spam 155:
+How about getting in touch with folks waiting for company? Just txt back your NAME and AGE to opt in! Enjoy the community (150p/SMS)
+
+Missed spam 166:
+Hi babe its Chloe, how r u? I was smashed on saturday night, it was great! How was your weekend? U been missing me? SP visionsms.com Text stop to stop 150p/text
+
+Missed spam 197:
+Check Out Choose Your Babe Videos @ sms.shsex.netUN fgkslpoPW fgkslpo
+
+Missed spam 284:
+1000's of girls many local 2 u who r virgins 2 this & r ready 2 4fil ur every sexual need. Can u 4fil theirs? text CUTE to 69911(å£1.50p. m)
+
+False alarm count: 9
+
+False alarm 135:
+Now get step 2 outta the way. Congrats again.
+
+False alarm 273:
+Have you heard from this week?
+
+False alarm 406:
+The new deus ex game comin early next yr
+
+False alarm 703:
+Yes:)from last week itself i'm taking live call.
+
+False alarm 746:
+Please attend the phone:)
+
+9. INSPECT AVERAGING AND WORD ORDER
+----------------------------------------
+Message 1: free prize claim
+Message 2: claim prize free
+
+Mean vector for message 1:
+[-0.05710321 -0.8523918   1.0248722   1.0941905  -0.95121557  1.5191369
+  0.109276    1.4938914   2.2338865  -1.3860964  -0.21455117 -1.61662
+ -0.46903703  1.0117037   0.9278154   0.75886226  0.28083006  0.64911324
+  0.01860666  0.53775376  0.23029494  0.32710502 -1.1977675  -0.64884996
+  0.11712918 -0.3225441  -0.28262994  1.0142678  -0.39270076 -0.25648007
+ -0.10334805 -1.7083182   0.36780563  0.10253727  0.36382017  2.8184357
+ -0.79044753 -0.47118044  0.12257107 -0.00968264 -0.16397418 -0.16390769
+ -1.1357194   1.4353977  -0.5318547   1.4640112   0.4325856   1.4453568
+  0.685546    0.6397241 ]
+
+Mean vector for message 2:
+[-0.05710321 -0.8523918   1.0248722   1.0941905  -0.95121557  1.5191369
+  0.109276    1.4938914   2.2338865  -1.3860965  -0.21455121 -1.61662
+ -0.46903703  1.0117036   0.9278154   0.7588622   0.28083006  0.64911324
+  0.01860666  0.53775376  0.23029496  0.32710502 -1.1977676  -0.64884996
+  0.11712918 -0.3225441  -0.28262994  1.0142678  -0.39270076 -0.25648007
+ -0.10334807 -1.7083182   0.36780563  0.10253727  0.36382017  2.8184357
+ -0.79044765 -0.47118044  0.12257107 -0.00968264 -0.16397418 -0.16390769
+ -1.1357195   1.4353977  -0.5318547   1.4640113   0.43258557  1.4453568
+  0.685546    0.6397241 ]
+
+np.allclose(message_1, message_2): True
+
+10. NEW MESSAGE PREDICTIONS
+----------------------------------------
+
+Message: Congratulations! You won a free cash prize. Claim it now.
+Prediction: spam
+
+Message: URGENT! Your mobile number has won a reward. Call now to claim.
+Prediction: spam
+
+Message: Hi, I will call you after class.
+Prediction: ham
+
+Message: Can you send me the assignment notes tonight?
+Prediction: ham
+
+Message: I am on my way home, see you soon.
+Prediction: ham
+
+Most surprising prediction should be discussed after reviewing these outputs.
+======================================================================
+END OF ASSIGNMENT 5 PRACTICAL OUTPUT
+======================================================================

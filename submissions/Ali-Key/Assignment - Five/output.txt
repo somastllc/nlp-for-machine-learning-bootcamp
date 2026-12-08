@@ -1,0 +1,342 @@
+ASSIGNMENT 5: — WORD EMBEDDINGS - PRACTICAL OUTPUT
+============================================================
+
+1. DATASET INFORMATION
+============================================================
+
+Dataset preview
+----------------
+The dataset contains two columns:
+
+- label: the message category (ham or spam)
+- message: the SMS text
+
+Total messages: 5,158
+Total columns: 2
+Missing values: 0
+
+Label distribution
+------------------
+Ham messages:  4,516
+Spam messages:   642
+
+Training and testing sets
+-------------------------
+Training messages: 4,126
+Testing messages:  1,032
+
+Spam share in training set: 12.46%
+Spam share in testing set:  12.40%
+
+Explanation:
+The data was divided into training and testing sets.
+Stratification kept the spam proportion almost the same in both sets.
+
+
+2. TOKENIZATION
+============================================================
+
+Original message:
+No need for the drug anymore.
+
+Tokens after preprocessing:
+['no', 'need', 'for', 'the', 'drug', 'anymore']
+
+Training messages tokenized: 4,126
+Testing messages tokenized:  1,032
+
+Explanation:
+Tokenization splits a message into smaller pieces called tokens.
+Here, the sentence is changed into a list of words.
+
+
+3. TRAIN WORD2VEC MODELS
+============================================================
+
+Two Word2Vec models were trained:
+
+- CBOW
+- Skip-gram
+
+Vocabulary size
+---------------
+CBOW:      3,328 words
+Skip-gram: 3,328 words
+
+Chosen word: free
+
+First five CBOW coordinates:
+[-0.34607303, 1.6136885, -0.7620706, -0.1529582, 0.9537525]
+
+First five Skip-gram coordinates:
+[-0.069899797, 0.99859744, -0.49867445, 0.0000908094, -0.29818445]
+
+Explanation:
+Each word is represented by a vector containing 50 numbers.
+The values above show the first five numbers for the word "free".
+
+
+4. INSPECT THE WORD EMBEDDINGS
+============================================================
+
+4.1 Nearest words to "free"
+---------------------------
+
+CBOW:
+1. tone       0.9476
+2. 8007       0.9377
+3. nokia      0.9377
+4. 150        0.9311
+5. 87575      0.9261
+
+Skip-gram:
+1. auction    0.7398
+2. etc        0.7377
+3. phones     0.7363
+4. ringtone   0.7246
+5. unlimited  0.7142
+
+Explanation:
+Nearest words are words with vectors that point in similar directions.
+These results reflect how words appear in this SMS dataset.
+
+
+4.2 Cosine similarity
+---------------------
+
+Cosine similarity compares two word vectors.
+A value closer to 1 means the vectors point in a more similar direction.
+
+Word pair: free and win
+CBOW:      0.8757
+Skip-gram: 0.5705
+
+Word pair: call and now
+CBOW:      0.6092
+Skip-gram: 0.3592
+
+
+4.3 Manual cosine calculation
+------------------------------
+
+Word pair: free and win
+
+Dot product:       21.77527
+Length of vector 1: 6.618768
+Length of vector 2: 3.756773
+
+Manual cosine similarity: 0.8757324
+Model cosine similarity:  0.8757323
+
+Do the values match? Yes.
+
+Explanation:
+The manual calculation and the model result are almost identical.
+The very small difference comes from numerical precision.
+
+
+5. BUILD MESSAGE VECTORS
+============================================================
+
+Each SMS was represented by averaging the vectors of its known words.
+
+Training vector shape: (4,126, 50)
+Testing vector shape:  (1,032, 50)
+
+Test messages with zero vectors: 4
+
+Explanation:
+Each message is represented by 50 numbers.
+Four test messages had no words known to the trained Word2Vec model.
+Those messages received zero vectors.
+
+
+6. TRAIN THE THREE CLASSIFICATION MODELS
+============================================================
+
+Three models were trained:
+
+Model 1: CBOW + Random Forest
+Status: Training completed.
+
+Model 2: CBOW + Logistic Regression
+Status: Training completed.
+
+Model 3: TF-IDF + Logistic Regression
+Status: Training completed.
+
+Explanation:
+The models use different text representations and classifiers.
+They were trained using the training data and evaluated on the test data.
+
+
+7. MODEL EVALUATION AND COMPARISON
+============================================================
+
+7.1 Model comparison
+--------------------
+
+| Model | Accuracy | Spam Precision | Spam Recall | Spam F1 | False Alarms |
+|---|---:|---:|---:|---:|---:|
+| CBOW + Random Forest | 0.9797 | 0.9421 | 0.8906 | 0.9157 | 7 |
+| CBOW + Logistic Regression | 0.9438 | 0.7108 | 0.9219 | 0.8027 | 48 |
+| TF-IDF + Logistic Regression | 0.9806 | 0.9286 | 0.9141 | 0.9213 | 9 |
+
+What the measures mean
+----------------------
+- Accuracy: the proportion of all messages classified correctly.
+- Spam precision: how many messages predicted as spam were actually spam.
+- Spam recall: how many actual spam messages the model found.
+- Spam F1: a score that balances spam precision and spam recall.
+- False alarms: ham messages incorrectly classified as spam.
+
+Short comparison
+----------------
+- TF-IDF + Logistic Regression had the highest accuracy (0.9806).
+- TF-IDF + Logistic Regression also had the highest spam F1 (0.9213).
+- CBOW + Logistic Regression had the highest spam recall (0.9219).
+- CBOW + Random Forest had the fewest false alarms (7).
+- CBOW + Logistic Regression produced 48 false alarms.
+
+7.2 Confusion matrix: CBOW + Logistic Regression
+-------------------------------------------------
+
+Rows show the actual labels.
+Columns show the predicted labels.
+
+                 Predicted ham    Predicted spam
+Actual ham             856               48
+Actual spam             10              118
+
+Interpretation:
+- 856 ham messages were correctly classified as ham.
+- 48 ham messages were incorrectly flagged as spam.
+- 10 spam messages were missed and classified as ham.
+- 118 spam messages were correctly classified as spam.
+
+7.3 Confusion matrix: TF-IDF + Logistic Regression
+--------------------------------------------------
+
+Rows show the actual labels.
+Columns show the predicted labels.
+
+                 Predicted ham    Predicted spam
+Actual ham             895                9
+Actual spam             11              117
+
+Interpretation:
+- 895 ham messages were correctly classified as ham.
+- 9 ham messages were incorrectly flagged as spam.
+- 11 spam messages were missed and classified as ham.
+- 117 spam messages were correctly classified as spam.
+
+Explanation:
+When Logistic Regression was used with TF-IDF instead of CBOW,
+accuracy increased from 0.9438 to 0.9806.
+False alarms decreased from 48 to 9.
+Spam recall changed slightly, from 0.9219 to 0.9141.
+
+
+8. ANALYZE CLASSIFICATION ERRORS
+============================================================
+
+8.1 Missed spam messages
+------------------------
+
+These are spam messages predicted as ham.
+
+1. You won't believe it but it's true. It's Incredible Txts! Reply G now to learn truly amazing things that will blow your mind. From O2FWD only 18p/txt
+
+2. Hi I'm sue. I am 20 years old and work as a lapdancer. I love sex. Text me live - I'm i my bedroom now. text SUE to 89555. By TextOperator G2 1DA 150ppmsg 18+
+
+3. SMS. ac JSco: Energy is high, but u may not know where 2channel it. 2day ur leadership skills r strong. Psychic? Reply ANS w/question. End? Reply END JSCO
+
+4. Guess who am I?This is the first time I created a web page WWW.ASJESUS.COM read all I wrote. I'm waiting for your opinions. I want you to be my friend 1/1
+
+5. Did you hear about the new "Divorce Barbie"? It comes with all of Ken's stuff!
+
+8.2 False alarm messages
+------------------------
+
+These are normal messages predicted as spam.
+
+1. Total video converter free download type this in google search:)
+
+2. Armand says get your ass over to epsilon
+
+3. We are pleased to inform that your application for Airtel Broadband is processed successfully. Your installation will happen within 3 days.
+
+4. Hi.:)technical support.providing assistance to us customer through call and email:)
+
+5. Great comedy..cant stop laughing da:)
+
+Explanation:
+Some normal messages contain words that can also appear in spam,
+such as "free" or promotional terms. This may lead to false alarms.
+Some spam messages may use unusual wording or spelling, making them
+harder for the model to recognize.
+
+
+9. EFFECT OF AVERAGING WORD VECTORS
+============================================================
+
+Message one:
+free win call
+
+Message two:
+call win free
+
+The two messages contain the same words in a different order.
+
+First mean vector:
+[0.2999182, 1.02874, -0.23578803, -0.32464996, 0.56305444,
+ 0.99620605, 0.15830955, 2.2473304, 1.6847973, -0.47064587,
+ -0.12017048, -0.12551935, -0.3545499, 0.1712793, 0.4708655,
+ 0.15285333, -1.107956, -0.06029895, -1.0040871, 0.09590089,
+ 0.5610872, -0.23592703, -0.12519015, 0.5541179, 0.02588975,
+ -2.0315087, -0.83295554, 0.23072459, -0.3189241, 0.7865135,
+ 0.81872576, -0.57598716, -0.9157031, -0.47851065, -0.2948821,
+ 0.86831075, 0.44306588, 0.36372963, -0.04792535, -0.5493589,
+ -0.93850607, -0.40553614, -1.0068456, -0.54078686, 0.8792453,
+ 1.0002381, 0.30415282, 0.14914186, -0.03188026, -0.27392253]
+
+Second mean vector:
+[0.2999182, 1.02874, -0.23578803, -0.32465, 0.56305444,
+ 0.996206, 0.15830953, 2.2473304, 1.6847973, -0.47064587,
+ -0.12017048, -0.12551934, -0.3545499, 0.17127927, 0.4708655,
+ 0.15285335, -1.107956, -0.06029896, -1.0040871, 0.09590087,
+ 0.5610872, -0.23592703, -0.12519015, 0.5541179, 0.02588975,
+ -2.0315087, -0.83295554, 0.23072459, -0.31892407, 0.7865135,
+ 0.81872576, -0.57598716, -0.9157031, -0.47851065, -0.2948821,
+ 0.86831075, 0.44306588, 0.3637296, -0.04792535, -0.54935884,
+ -0.93850607, -0.4055361, -1.0068456, -0.54078686, 0.8792452,
+ 1.0002381, 0.30415282, 0.14914186, -0.03188026, -0.27392253]
+
+Do the mean vectors match? Yes.
+Result from np.allclose(): True
+
+Explanation:
+The vectors match because averaging uses the same word vectors
+regardless of word order. This means averaging does not preserve
+the order of words in a message.
+
+
+10. PREDICT NEW MESSAGES
+============================================================
+
+| Message | Predicted label |
+|---|---|
+| Hey are we still meeting for lunch today | ham |
+| Please call me when you reach home | ham |
+| Congratulations you have won a free prize claim now | spam |
+| URGENT claim your cash reward by texting WIN | spam |
+| Can you send me the meeting notes | ham |
+
+Explanation:
+The model classified three messages as ham and two as spam.
+The predictions are based on the word-vector features learned from
+the training messages.
+
+
+PRACTICAL COMPLETED
+============================================================
