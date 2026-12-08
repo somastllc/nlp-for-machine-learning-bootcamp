@@ -1,0 +1,189 @@
+﻿======================================================================
+TASK 1: EXPLORE RAW DATASET
+======================================================================
+Loaded raw dataset from: c:\Users\Sowda\Downloads\nlp-for-machine-learning-bootcamp\submissions\Hayatmohamud\Assignment-6\hotel_reviews.csv
+Initial number of rows: 30000
+Columns: ['Positive_Review', 'Negative_Review', 'Reviewer_Score']
+
+Missing values per column:
+Positive_Review    0
+Negative_Review    0
+Reviewer_Score     0
+dtype: int64
+
+Count of 'No Negative' placeholders: 7914
+Count of 'No Positive' placeholders: 2262
+
+Summary statistics for Reviewer_Score:
+count    30000.000000
+mean         8.381693
+std          1.649552
+min          2.500000
+25%          7.500000
+50%          8.800000
+75%          9.600000
+max         10.000000
+Name: Reviewer_Score, dtype: float64
+Number of unique Reviewer_Score values: 36
+Mean Reviewer_Score: 8.3817
+Median Reviewer_Score: 8.8000
+
+======================================================================
+TASK 2: CLEAN AND SAVE DATASET
+======================================================================
+Step 0 - Starting rows: 30000
+Step 1 - After dropping missing Reviewer_Score: 30000
+Step 2 - After removing 'No Negative' / 'No Positive' placeholders: 30000
+Step 3 - After joining text and normalizing whitespace: 30000
+Step 4 - After removing empty reviews: 29983
+Step 5 - After removing duplicate (review_text, Reviewer_Score) rows: 29631
+
+Saved cleaned dataset to 'c:\Users\Sowda\Downloads\nlp-for-machine-learning-bootcamp\submissions\Hayatmohamud\Assignment-6\clean data\clean_hotel_reviews_practice.csv' with 29631 rows.
+======================================================================
+TASK 2 (PART 2): TRAIN / TEST SPLIT
+======================================================================
+Loaded cleaned dataset from: c:\Users\Sowda\Downloads\nlp-for-machine-learning-bootcamp\submissions\Hayatmohamud\Assignment-6\clean data\clean_hotel_reviews_practice.csv
+Training set size: 23704 | Mean score: 8.3637
+Test set size:     5927 | Mean score: 8.4007
+
+======================================================================
+TASK 3: BASELINE MODELS
+======================================================================
+Mean Baseline   (pred = 8.3637) -> Test MAE: 1.3229 | Test RMSE: 1.6510
+Median Baseline (pred = 8.8000) -> Test MAE: 1.2600 | Test RMSE: 1.6982
+
+======================================================================
+TASK 4 & 5: FIVE REGRESSION PIPELINES
+======================================================================
+                                            Model  Train MAE  Test MAE  Gap (Test - Train)  Test RMSE  Test R2
+                     1. TF-IDF + LinearRegression     0.0387    1.7724              1.7337     2.2599  -0.8744
+                     2. TF-IDF + Ridge(alpha=0.1)     0.2681    1.0080              0.7399     1.3113   0.3689
+                       3. TF-IDF + Ridge(alpha=1)     0.6037    0.9097              0.3060     1.1908   0.4795
+                      4. TF-IDF + Ridge(alpha=10)     0.8912    0.9616              0.0704     1.2519   0.4248
+5. TF-IDF (stop_words='english') + Ridge(alpha=1)     0.6365    0.9392              0.3027     1.2365   0.4388
+
+======================================================================
+TASK 6: METRICS BY HAND (FIRST 5 TEST REVIEWS, MODEL 3)
+======================================================================
+Review 1: True = 7.90, Pred = 8.7334, Error (Pred - True) = +0.8334, |Error| = 0.8334, Error^2 = 0.6946
+Review 2: True = 9.20, Pred = 8.1633, Error (Pred - True) = -1.0367, |Error| = 1.0367, Error^2 = 1.0748
+Review 3: True = 7.10, Pred = 6.2065, Error (Pred - True) = -0.8935, |Error| = 0.8935, Error^2 = 0.7983
+Review 4: True = 10.00, Pred = 9.6726, Error (Pred - True) = -0.3274, |Error| = 0.3274, Error^2 = 0.1072
+Review 5: True = 10.00, Pred = 8.2511, Error (Pred - True) = -1.7489, |Error| = 1.7489, Error^2 = 3.0587
+
+Hand-calculated MAE:  0.967984 | sklearn MAE:  0.967984
+Hand-calculated RMSE: 1.070850 | sklearn RMSE: 1.070850
+
+======================================================================
+TASK 7: CLIPPING PREDICTIONS TO [2.5, 10.0] (MODEL 3)
+======================================================================
+Unclipped min prediction: 1.6742
+Unclipped max prediction: 11.3862
+Clipped Test MAE:  0.8959
+Clipped Test RMSE: 1.1852
+Clipped Test R2:   0.4845
+Share of clipped predictions within 1.0 point of true score: 63.88%
+
+======================================================================
+TASK 8: NEGATION COMPARISON (MODEL 3 VS. MODEL 5)
+======================================================================
+Review: 'The breakfast was not good and the coffee was not hot.'
+  Model 3 (keep stop words):   7.0263
+  Model 5 (remove stop words): 9.2270
+
+Review: 'The room was not clean at all and the staff were not helpful.'
+  Model 3 (keep stop words):   4.0729
+  Model 5 (remove stop words): 9.3617
+
+Review: 'I would not recommend this hotel, the bed was not comfortable.'
+  Model 3 (keep stop words):   5.4227
+  Model 5 (remove stop words): 8.6330
+
+======================================================================
+TASK 9: TOP POSITIVE AND NEGATIVE FEATURE WEIGHTS (MODEL 3)
+======================================================================
+10 Most Negative Features:
+  rude                      -5.8583
+  dirty                     -5.5539
+  terrible                  -4.9350
+  worst                     -4.8731
+  not                       -4.8412
+  poor                      -4.1595
+  bad                       -3.9953
+  nothing every             -3.9909
+  horrible                  -3.9237
+  not helpful               -3.3672
+
+10 Most Positive Features:
+  not to                    +3.2659
+  beautiful                 +2.8495
+  amazing                   +2.8128
+  best                      +2.5994
+  perfect                   +2.5798
+  fault                     +2.5179
+  great                     +2.5038
+  fantastic                 +2.4069
+  wonderful                 +2.3872
+  lovely                    +2.2876
+
+Sample training reviews containing 'rude':
+  [Score: 7.9] We booked the hotel for the picture of the bath tub and requested it also in website We were told that they didn t have a room with a tub but to ask again tomorrow since we were staying until Monday Called the next day t
+  [Score: 4.2] Location Very rude reception staffs no natural lights small window facing wall Very less options for breakfast House keeping staffs entered the room inspite of leaving the do not disturb sign wet carpets Very uncomfortab
+  [Score: 5.0] rude staff
+
+======================================================================
+TASK 10: ERROR ANALYSIS (CLIPPED MODEL 3)
+======================================================================
+Average clipped prediction by rounded true score band:
+           count  mean_true  mean_pred
+true_band                             
+2             26     2.5000     6.3111
+3             62     3.1097     6.2367
+4            103     4.0311     6.3474
+5            278     5.0691     6.7597
+6            316     6.0519     7.0674
+7            484     6.9345     7.5530
+8           1269     7.9323     8.1502
+9           1220     9.0169     8.5979
+10          2169     9.8540     9.0946
+
+5 Biggest Overestimates (Pred >> True):
+  True: 2.5 | Pred: 9.06 | Diff: +6.56
+  Text: Nice location friendly staff and clean rooms
+
+  True: 2.9 | Pred: 9.15 | Diff: +6.25
+  Text: service location good price
+
+  True: 2.5 | Pred: 8.43 | Diff: +5.93
+  Text: Nothing Avrything
+
+  True: 2.9 | Pred: 8.78 | Diff: +5.88
+  Text: Nothing Almost everything
+
+  True: 2.5 | Pred: 8.34 | Diff: +5.84
+  Text: Ilike nothing in this hotel Nothing
+
+5 Biggest Underestimates (Pred << True):
+  True: 10.0 | Pred: 5.82 | Diff: -4.18
+  Text: There was a bad smell in the bathroom
+
+  True: 10.0 | Pred: 6.19 | Diff: -3.81
+  Text: No aircon
+
+  True: 10.0 | Pred: 6.36 | Diff: -3.64
+  Text: The bed was comfortable and everything was to perfection The maid tried to just walk into the room in the morning without knocking which I found to be rude and unprofessional
+
+  True: 10.0 | Pred: 6.37 | Diff: -3.63
+  Text: Great staff Concierge very helpful telling us about nice places to eat and how to get to places Was in a rear room where the window was not double glazed very drafty and noisy 7am building work outside woke us up extreme
+
+  True: 10.0 | Pred: 6.48 | Diff: -3.52
+  Text: Lication Very small rooms but they did what they needed to
+
+======================================================================
+TASK 11: FIVE NEW HOTEL REVIEWS (CLIPPED MODEL 3)
+======================================================================
+[Positive 1] Clipped Pred: 9.79 | Review: Absolutely wonderful stay! The staff were warm and welcoming, the room was spotless, and the breakfast buffet was delicious.
+[Positive 2] Clipped Pred: 8.99 | Review: Perfect location right next to the train station. Quiet, modern room with a super comfortable bed and great shower pressure.
+[Negative 1] Clipped Pred: 4.89 | Review: Terrible experience. The air conditioning was broken, the bathroom smelled like mold, and the receptionist was rude when we asked for help.
+[Negative 2] Clipped Pred: 5.31 | Review: Overpriced and dirty. Stained sheets, noisy street outside all night, and slow Wi-Fi that kept disconnecting.
+[Mixed 1] Clipped Pred: 6.66 | Review: Great location and very friendly front desk staff, but the room was tiny, dated, and the Wi-Fi barely worked.
