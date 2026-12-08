@@ -1,4 +1,4 @@
-## Part A: Research Answers
+## Part A: Research 
 
 ### 1. Sentiment analysis and its three levels
 
