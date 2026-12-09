@@ -1,0 +1,135 @@
+﻿
+========== STEP 1: LOAD CLEAN DATA ==========
+Sampled dataset shape: (50000, 2)
+Dataset shape: (50000, 2)
+
+========== STEP 2: TRAIN TEST SPLIT ==========
+Training samples: 40000
+Testing samples: 10000
+
+========== STEP 3: TF-IDF ==========
+Training TF-IDF shape: (40000, 100736)
+Testing TF-IDF shape: (10000, 100736)
+
+========== STEP 4: BASELINE MODELS ==========
+
+Mean Baseline
+MAE: 1.3063749599999999
+RMSE: 1.6282885862156007
+R2: -8.31814092365768e-05
+
+Median Baseline
+MAE: 1.25353
+RMSE: 1.6771007721660616
+R2: -0.06094210238679332
+
+========== STEP 5: TRAIN REGRESSION MODELS ==========
+
+Training Linear Regression...
+
+Training Ridge alpha=0.1...
+
+Training Ridge alpha=1...
+
+Training Ridge alpha=10...
+
+Training Ridge alpha=1 with English stop words...
+
+========== STEP 6: MODEL COMPARISON ==========
+                            Train MAE  Test MAE      RMSE        R2
+Linear Regression            0.031456  1.820767  2.457081 -1.277259
+Ridge alpha=0.1              0.268115  0.929609  1.241377  0.418726
+Ridge alpha=1                0.583555  0.839575  1.124225  0.523262
+Ridge alpha=10               0.843093  0.886559  1.175592  0.478702
+Ridge alpha=1 + stop words   0.606653  0.874914  1.166729  0.486532
+
+Best model: Ridge alpha=1
+
+========== STEP 7: FIRST FIVE PREDICTIONS ==========
+
+Review 1
+Actual rating: 7.5
+Predicted rating: 9.23
+Absolute error: 1.73
+
+Review 2
+Actual rating: 9.6
+Predicted rating: 8.73
+Absolute error: 0.87
+
+Review 3
+Actual rating: 10.0
+Predicted rating: 9.63
+Absolute error: 0.37
+
+Review 4
+Actual rating: 8.8
+Predicted rating: 9.01
+Absolute error: 0.21
+
+Review 5
+Actual rating: 10.0
+Predicted rating: 9.92
+Absolute error: 0.08
+
+========== STEP 8: NEGATION EXAMPLES ==========
+The hotel was good => 8.07
+The hotel was not good => 6.95
+The room was clean => 7.85
+The room was not clean => 4.59
+
+========== STEP 9: FEATURE WEIGHTS ==========
+
+Top positive features:
+excellent 3.6236
+great 3.3694
+amazing 3.0748
+perfect 2.9386
+not far 2.8205
+lovely 2.7646
+fantastic 2.6566
+negative 2.6152
+beautiful 2.5328
+not to 2.4725
+
+Top negative features:
+dirty -6.5215
+not -5.692
+rude -5.1158
+terrible -4.8235
+bad -4.38
+nothing the -4.2831
+worst -4.2823
+poor -4.2178
+horrible -4.0736
+no -3.9058
+
+========== STEP 10: ERROR ANALYSIS ==========
+Average absolute error: 0.8396
+
+Five largest prediction errors:
+      Actual  Predicted  Absolute_Error
+2130     2.9   9.679411        6.779411
+3506     2.5   8.889203        6.389203
+9140     2.5   8.489381        5.989381
+7511     2.9   8.769479        5.869479
+243      3.8   9.553962        5.753962
+
+========== STEP 11: NEW REVIEW PREDICTIONS ==========
+
+Review: The hotel was excellent and the staff were friendly
+Predicted rating: 9.59
+
+Review: The room was dirty and the service was terrible
+Predicted rating: 3.96
+
+Review: The location was perfect and breakfast was delicious
+Predicted rating: 9.16
+
+Review: The hotel was not good and the room was uncomfortable
+Predicted rating: 5.97
+
+Review: The staff were helpful but the room was noisy
+Predicted rating: 7.92
+
+========== ASSIGNMENT 6 COMPLETE ==========
