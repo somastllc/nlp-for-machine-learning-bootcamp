@@ -1,0 +1,190 @@
+Total messages: 5140
+
+Label counts:
+label
+ham     4498
+spam     642
+Name: count, dtype: int64
+
+Training messages: 4112
+Testing messages: 1028
+
+Spam share in full dataset:
+label
+ham     87.51
+spam    12.49
+Name: proportion, dtype: float64
+
+Spam share in training data:
+label
+ham     87.5
+spam    12.5
+Name: proportion, dtype: float64
+
+Spam share in testing data:
+label
+ham     87.55
+spam    12.45
+Name: proportion, dtype: float64
+
+===== TASK 2: TOKENIZATION =====
+Before preprocessing:
+K:)all the best:)congrats...
+
+After preprocessing:
+['k', 'all', 'the', 'best', 'congrats']
+
+===== TASK 3: CBOW AND SKIP-GRAM =====
+CBOW vocabulary size: 3324
+Skip-gram vocabulary size: 3324
+
+Chosen word: i
+CBOW first five coordinates:
+[ 1.180487   -0.16606425  1.2941875   1.4291694   0.710361  ]
+Skip-gram first five coordinates:
+[ 0.3214851  -0.28636304  0.4005817   0.647372   -0.11993391]
+
+===== TASK 4: INSPECT EMBEDDINGS =====
+
+CBOW nearest neighbors:
+[('mins', 0.9434875249862671), ('tone', 0.9332807064056396), ('identifier', 0.9305915236473083), ('mobileupd8', 0.9257474541664124), ('87021', 0.9238306879997253)]
+
+Skip-gram nearest neighbors:
+[('unlimited', 0.7158836126327515), ('mins', 0.7158704996109009), ('tariffs', 0.7077138423919678), ('bluetooth', 0.7046015858650208), ('camcorder', 0.695142924785614)]
+
+===== TASK 5: MESSAGE VECTORS =====
+Training vectors shape: (4112, 50)
+Testing vectors shape: (1028, 50)
+Test messages with zero vectors: 5
+
+===== TASK 6: TRAIN THREE MODELS =====
+All three models trained successfully!
+
+===== TASK 7: EVALUATE THREE MODELS =====
+
+Model: Random Forest + CBOW
+Accuracy: 0.9659533073929961
+Precision: 0.8549618320610687
+Recall: 0.875
+F1 Score: 0.8648648648648649
+
+Confusion Matrix:
+[[881  19]
+ [ 16 112]]
+
+Classification Report:
+              precision    recall  f1-score   support
+
+         ham       0.98      0.98      0.98       900
+        spam       0.85      0.88      0.86       128
+
+    accuracy                           0.97      1028
+   macro avg       0.92      0.93      0.92      1028
+weighted avg       0.97      0.97      0.97      1028
+
+
+Model: Logistic Regression + CBOW
+Accuracy: 0.9416342412451362
+Precision: 0.7023809523809523
+Recall: 0.921875
+F1 Score: 0.7972972972972973
+
+Confusion Matrix:
+[[850  50]
+ [ 10 118]]
+
+Classification Report:
+              precision    recall  f1-score   support
+
+         ham       0.99      0.94      0.97       900
+        spam       0.70      0.92      0.80       128
+
+    accuracy                           0.94      1028
+   macro avg       0.85      0.93      0.88      1028
+weighted avg       0.95      0.94      0.94      1028
+
+
+Model: Logistic Regression + TF-IDF
+Accuracy: 0.9766536964980544
+Precision: 0.9
+Recall: 0.9140625
+F1 Score: 0.9069767441860465
+
+Confusion Matrix:
+[[887  13]
+ [ 11 117]]
+
+Classification Report:
+              precision    recall  f1-score   support
+
+         ham       0.99      0.99      0.99       900
+        spam       0.90      0.91      0.91       128
+
+    accuracy                           0.98      1028
+   macro avg       0.94      0.95      0.95      1028
+weighted avg       0.98      0.98      0.98      1028
+
+
+===== TASK 8: ANALYZE MISTAKES =====
+
+Missed Spam Messages:
+Total missed spam: 16
+I don't know u and u don't know me. Send CHAT t...
+INTERFLORA - åÒIt's not too late to order Inter...
+You won't believe it but it's true. It's Incred...
+thesmszone.com lets you send free anonymous and...
+Hi babe its Chloe, how r u? I was smashed on sa...
+
+False Alarm Messages:
+Total false alarms: 19
+                    Have you heard from this week?
+We are pleased to inform that your application ...
+Our Prasanth ettans mother passed away last nig...
+This is ur face test ( 1 2 3 4 5 6 7 8 9 <#> ) ...
+                                                :)
+
+===== TASK 9: INSPECT THE EFFECT OF AVERAGING =====
+
+Message 1: i love python
+Mean vector 1:
+[ 1.0001162   0.08937482  0.5275218   1.3870893   0.49779844  0.47390354
+  0.2933798   0.1861389   0.13139307 -1.1297128  -0.04108469 -0.00348586
+  0.47350922 -1.0286179   1.1325989  -0.46225035 -0.66844016  0.79238147
+ -0.31893125 -0.21897534  0.42968625 -0.9492588   0.83807254  0.54664195
+  0.39206177 -0.21756163  0.00155276 -0.31671274  0.4109583  -0.8527915
+  0.6357883  -1.2420034   0.48235887  1.0572549   0.4002634   0.49105155
+  0.9613125   0.75217515 -0.02527246 -0.61124676 -0.46545792 -0.34960523
+  0.377562   -0.8402667  -0.35592222  1.2108873  -1.412854   -0.06120201
+  0.4001627  -0.18290688]
+
+Message 2: python love i
+Mean vector 2:
+[ 1.0001162   0.08937482  0.5275218   1.3870893   0.49779844  0.47390354
+  0.2933798   0.1861389   0.13139307 -1.1297128  -0.04108469 -0.00348586
+  0.47350922 -1.0286179   1.1325989  -0.46225035 -0.66844016  0.79238147
+ -0.31893125 -0.21897534  0.42968625 -0.9492588   0.83807254  0.54664195
+  0.39206177 -0.21756163  0.00155276 -0.31671274  0.4109583  -0.8527915
+  0.6357883  -1.2420034   0.48235887  1.0572549   0.4002634   0.49105155
+  0.9613125   0.75217515 -0.02527246 -0.61124676 -0.46545792 -0.34960523
+  0.377562   -0.8402667  -0.35592222  1.2108873  -1.412854   -0.06120201
+  0.4001627  -0.18290688]
+
+Are the two mean vectors equal?
+True
+
+===== TASK 10: PREDICT NEW MESSAGES =====
+
+Message: Congratulations! You have won a free cash prize. Call now
+Predicted label: spam
+
+Message: URGENT! Claim your free mobile phone today
+Predicted label: spam
+
+Message: Hey, are we meeting for lunch tomorrow?
+Predicted label: ham
+
+Message: I am on my way home. See you soon
+Predicted label: ham
+
+Message: Your account has been selected for a special cash reward
+Predicted label: spam

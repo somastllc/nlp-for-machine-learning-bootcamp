@@ -1,0 +1,208 @@
+
+=== 1) EXPLORE THE RAW DATA ===
+Rows: 30000 | Columns: ['Positive_Review', 'Negative_Review', 'Reviewer_Score']
+Missing values:
+Positive_Review    0
+Negative_Review    0
+Reviewer_Score     0
+dtype: int64
+No Positive placeholders: 2262
+No Negative placeholders: 7914
+Score summary:
+count    30000.00
+mean         8.38
+std          1.65
+min          2.50
+25%          7.50
+50%          8.80
+75%          9.60
+max         10.00
+Name: Reviewer_Score, dtype: float64
+Different score values: 36
+Mean score: 8.38
+
+=== 2) REMOVE PLACEHOLDERS ===
+Rows after replacing placeholders: 30000
+
+=== 3) JOIN THE TWO REVIEW PARTS ===
+Rows after joining: 30000
+Example review: Everything was good the rooms were slightly lacking in sound proofing so when the cleaners were cleaning next door rooms I can hear it fairly clearly
+
+=== 4) NORMALIZE WHITESPACE ===
+Rows after whitespace normalization: 30000
+
+=== 5) REMOVE EMPTY REVIEWS AND MISSING SCORES ===
+Rows: 30000 -> 29983 | Removed: 17
+
+=== 6) REMOVE DUPLICATE REVIEWS ===
+Rows: 29983 -> 29379 | Removed: 604
+
+=== 7) SAVE THE CLEAN DATASET ===
+Rows: 29379 | Columns: ['text', 'score']
+Missing text: 0
+Duplicate review texts: 0
+Mean score: 8.37
+Saved: dataset/clean_hotel_reviews_practice.csv
+
+=== 1) LOAD THE CLEAN DATASET ===
+Shape: (29379, 2)
+Missing values: {'text': 0, 'score': 0}
+Different scores: 36
+Mean score: 8.371
+Example reviews:
+ - Everything was good the rooms were slightly lacking in sound proofing so when the cleaners were cleaning next door rooms I can hear it fairly clearly
+ - Staff very helpful and attentive Key card did not work well
+ - Staff were always cheerful and seemed happy with their work Room was excellent very modern bed very comfortable rain shower brilliant External noise waste deliveries early in morni
+
+=== 2) TRAIN/TEST SPLIT ===
+Training reviews: 23503 | Mean score: 8.368
+Test reviews:     5876 | Mean score: 8.382
+No stratify: score is a numerical regression target, not a set of classes.
+
+=== 3) MEAN AND MEDIAN BASELINES ===
+Mean baseline   | value: 8.368 | MAE: 1.315 | RMSE: 1.645
+Median baseline | value: 8.8 | MAE: 1.257 | RMSE: 1.697
+Lower baseline MAE: Median
+The median minimizes absolute errors on training data; test-set results may vary.
+
+=== 4) TRAIN FIVE REGRESSION PIPELINES ===
+1) TF-IDF + Linear Regression
+ Training MAE: 0.03
+ Test MAE:     2.003
+ Test RMSE:    2.6
+ Test R2:      -1.5
+2) TF-IDF + Ridge (alpha=0.1)
+ Training MAE: 0.264
+ Test MAE:     1.007
+ Test RMSE:    1.305
+ Test R2:      0.37
+3) TF-IDF + Ridge (alpha=1)
+ Training MAE: 0.6
+ Test MAE:     0.897
+ Test RMSE:    1.177
+ Test R2:      0.488
+4) TF-IDF + Ridge (alpha=10)
+ Training MAE: 0.89
+ Test MAE:     0.943
+ Test RMSE:    1.232
+ Test R2:      0.439
+5) TF-IDF + stopwords + Ridge (alpha=1)
+ Training MAE: 0.633
+ Test MAE:     0.93
+ Test RMSE:    1.22
+ Test R2:      0.45
+
+=== 5) COMPARISON TABLE ===
+                                         Train MAE  Test MAE  Test RMSE  Test R2  MAE gap
+Model                                                                                    
+1) TF-IDF + Linear Regression               0.0298    2.0025     2.5999  -1.4996   1.9728
+2) TF-IDF + Ridge (alpha=0.1)               0.2643    1.0075     1.3048   0.3704   0.7431
+3) TF-IDF + Ridge (alpha=1)                 0.6004    0.8971     1.1765   0.4881   0.2966
+4) TF-IDF + Ridge (alpha=10)                0.8902    0.9430     1.2319   0.4388   0.0528
+5) TF-IDF + stopwords + Ridge (alpha=1)     0.6334    0.9304     1.2195   0.4501   0.2970
+Largest test-minus-training MAE gap: 1) TF-IDF + Linear Regression
+Ridge gap as alpha increases:
+2) TF-IDF + Ridge (alpha=0.1) -> 0.7431
+3) TF-IDF + Ridge (alpha=1) -> 0.2966
+4) TF-IDF + Ridge (alpha=10) -> 0.0528
+Selecting alpha using final test scores leaks test information into model selection.
+Choose alpha using a validation set or cross-validation on training data instead.
+
+=== 6) MANUAL METRICS ON THE FIRST FIVE TEST REVIEWS ===
+Review 1 | Actual: 8.8 | Predicted: 8.459299 | Error: -0.340701 | Absolute: 0.340701 | Squared: 0.116077
+Review 2 | Actual: 9.6 | Predicted: 8.806412 | Error: -0.793588 | Absolute: 0.793588 | Squared: 0.629782
+Review 3 | Actual: 2.9 | Predicted: 5.719092 | Error: 2.819092 | Absolute: 2.819092 | Squared: 7.947279
+Review 4 | Actual: 9.6 | Predicted: 9.243384 | Error: -0.356616 | Absolute: 0.356616 | Squared: 0.127175
+Review 5 | Actual: 7.1 | Predicted: 9.549616 | Error: 2.449616 | Absolute: 2.449616 | Squared: 6.000618
+Sum of absolute errors: 6.75961229
+Sum of squared errors:  14.82093135
+Manual MAE = sum(abs(error))/5: 1.35192246
+sklearn MAE:                   1.35192246
+Manual RMSE = sqrt(sum(error^2)/5): 1.72168123
+sklearn RMSE:                        1.72168123
+MAE matches: True
+RMSE matches: True
+
+=== 7) KEEP SCORES BETWEEN 2.5 AND 10 ===
+Original minimum: 1.7472 | Original maximum: 11.6
+Out-of-range predictions: 303
+Before clipping | MAE: 0.8971 | RMSE: 1.1765 | R2: 0.4881
+After clipping  | MAE: 0.8835 | RMSE: 1.1703 | R2: 0.4936
+Within 1 point: 65.11 %
+
+=== 8) NEGATION: STOPWORDS KEPT VS REMOVED ===
+Review: The breakfast was not fresh and the coffee was cold.
+ Stopwords kept:    8.2448
+ Stopwords removed: 7.614
+Review: The hotel was not quiet and nobody helped us sleep.
+ Stopwords kept:    7.3898
+ Stopwords removed: 8.4248
+Review: The room was never properly cleaned and the towels were not replaced.
+ Stopwords kept:    7.0966
+ Stopwords removed: 7.3814
+English stopword removal can remove negations such as 'not' and 'no'.
+Changing these features can change predictions; compare measured errors too.
+
+=== 9) WHAT RIDGE LEARNED ===
+Most negative features (word/phrase | weight):
+  rude | -5.9005
+  dirty | -5.5821
+  not | -5.1484
+  terrible | -5.0319
+  worst | -4.7753
+  poor | -4.2323
+  bad | -3.8375
+  nothing everything | -3.7144
+  broken | -3.601
+  horrible | -3.5725
+Most positive features (word/phrase | weight):
+  excellent | 3.1668
+  amazing | 3.1338
+  perfect | 2.7232
+  beautiful | 2.6907
+  not to | 2.6771
+  great | 2.6725
+  fantastic | 2.651
+  best | 2.5199
+  not far | 2.4735
+  fault | 2.425
+Interesting feature: fault
+Its weight: 2.425
+Training examples containing the feature (up to three):
+ - The best nights sleep I have ever had in a hotel Room facilities were fantastic Reception staff kindly upgraded us from a superier room to a studio which made our anniversary trip extra special Could not fault our stay at all Nothing we did not like about this hotel
+ - Can t fault the hotel everything was clean bed very comfy great size room and bathroom Staff lovely and helpful and breakfast was good too Would stay again Wifi bit annoying kept having to resign in which was annoying but find most European countries have bad wifi
+ - For the money that I paid in London the quality of the accommodation was exceptional Really great location and lovely room Couldn t fault it for the price Paid for a single room expecting a shoebox but it was a great size
+Interpret feature weights alongside the actual context; correlation is not causation.
+
+=== 10) ERROR ANALYSIS ===
+Average prediction for each true score band:
+score band
+2.0     6.533
+3.0     5.988
+4.0     6.398
+5.0     6.694
+6.0     7.060
+7.0     7.502
+8.0     8.175
+9.0     8.645
+10.0    9.092
+Five biggest overestimates:
+ True: 3.8 | Predicted: 9.756 | Error: 5.956 | Review: Wifi very good All staff in the slow everything
+ True: 3.3 | Predicted: 9.13 | Error: 5.83 | Review: Nothing Every thing
+ True: 2.5 | Predicted: 8.127 | Error: 5.627 | Review: Cruel uncompromising booking staff
+ True: 2.5 | Predicted: 7.991 | Error: 5.491 | Review: Hello 01 01 2017 we stayed in your hotel My name NYCYPORENKO OLEKSANDR for all of your services I paid cash because on this day you have not worked for the terminal and gave an error on the next day But Yesterday 03 01 2017 years I have with your card the hotel will charge my credit card the amount of 26 60 euros I demand to explain to me the reason for this transaction and get my money back immediately Otherwise I will be forced through your bank to contact your bank and collect that amount Thank you
+ True: 2.5 | Predicted: 7.915 | Error: 5.415 | Review: Stayed at London s Hilton four weeks ago free wifi Stayed two weeks ago at Budapest s Hilton free wifi But in Vienna s Hilton you have to pay for internet access Even Starbucks around the corner provide free wifi Unacceptable for a 5star hotel
+Five biggest underestimates:
+ True: 9.6 | Predicted: 4.961 | Error: -4.639 | Review: No regrigerator
+ True: 9.2 | Predicted: 4.684 | Error: -4.516 | Review: bed sheaths were not clean
+ True: 10.0 | Predicted: 6.112 | Error: -3.888 | Review: Room dising
+ True: 9.2 | Predicted: 5.418 | Error: -3.782 | Review: There were dirty food trays outside a lot of rooms
+ True: 10.0 | Predicted: 6.303 | Error: -3.697 | Review: Great style and service Couldn t get a table for dinner in jugged Hare until 9pm Friday which was no good as we travelled a long time and the phone wasn t answered in the chiswell rooms Not great if these are the hotel eateries Looking slightly worn room 120 carpet stains and worn desk chair fabric Finally asked for a room with a bath and didn t get a reply at all in a whole week Ended up with a nice shower as it was a disabled room so large wet room but not what we wanted Check in and out queues substantial In the end I walked out and emailed the hotel about our extras The two concierge stood waiting to help should be able to check out guests and the check in process is unduly long
+Ratings and review text can disagree; mixed reviews and short text are especially difficult.
+
+=== 11) NEW HOTEL REVIEWS ===
+ Predicted: 10.0 | The room was spotless, the staff welcomed us warmly, and the ocean view was amazing.
+ Predicted: 10.0 | Excellent breakfast and comfortable beds made this a wonderful family holiday.
+ Predicted: 4.3785 | The bathroom smelled terrible, the heating was broken, and no one fixed it.
+ Predicted: 5.2563 | We could not sleep because of loud noise, and the room was dirty.
+ Predicted: 8.1811 | The location was convenient and the staff friendly, but the wifi kept disconnecting.

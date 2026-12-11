@@ -1,0 +1,125 @@
+                                     Positive_Review  ...  Reviewer_Score
+0                               Everything was good   ...            10.0
+1                   Staff very helpful and attentive  ...            10.0
+2   Staff were always cheerful and seemed happy w...  ...             9.6
+3   The staff of hotel are very helpful and coope...  ...             7.5
+4             Location near shopping and activities   ...             7.5
+
+[5 rows x 3 columns]
+Positive_Review    0
+Negative_Review    0
+Reviewer_Score     0
+dtype: int64
+rows 30000 |colums: ['Positive_Review', 'Negative_Review', 'Reviewer_Score']
+ 'No Negative' placeholders: 7914
+ 'No positive' placeholders: 0
+count    30000.000000
+mean         8.381693
+std          1.649552
+min          2.500000
+25%          7.500000
+50%          8.800000
+75%          9.600000
+max         10.000000
+Name: Reviewer_Score, dtype: float64
+number of reviewer score: 36
+mean reviewer score: 8.3817
+after removing  palaceholders: 30000
+after joining positive and negative 30000
+normalizing whitespace 30000
+revome empty review 29983
+romoving duplicates:  342
+after romoving duplicates: 29641
+cleaned dataset dataset/cleaning_hotel_review.csv
+
+
+
+
+Index(['review_text', 'Reviewer_Score'], dtype='str')
+Training reviews: 23712 | mean score: 8.373
+Test reviews:     5929 | mean score: 8.367
+Why no stratify: Reviewer_Score is a continuous/many-valued numeric target rather than a small set of discrete class labels, so stratified class-proportion splitting does not directly apply without binning.
+Train Mean (8.3727) -> MAE: 1.3202, RMSE: 1.6512
+Train Median (8.8000) -> MAE: 1.2643, RMSE: 1.7071
+                                            Model  Train MAE  Test MAE  Test RMSE  Test R2  Gap (Test-Train)
+                   1. TF-IDF + LinearRegression()     0.0386    1.7814     2.2874  -0.9190            1.7428
+                     2. TF-IDF + Ridge(alpha=0.1)     0.2726    0.9915     1.2915   0.3882            0.7190
+                       3. TF-IDF + Ridge(alpha=1)     0.6066    0.8923     1.1735   0.4949            0.2858
+                      4. TF-IDF + Ridge(alpha=10)     0.8926    0.9491     1.2395   0.4365            0.0566
+5. TF-IDF (stop_words='english') + Ridge(alpha=1)     0.6362    0.9315     1.2227   0.4517            0.2953
+Row 1: true=9.2000, pred=8.6689, |err|=0.5311, err^2=0.2820 | Facilities available Needed to book a time to use pool and s
+Row 2: true=9.2000, pred=8.4211, |err|=0.7789, err^2=0.6068 | That we got a discounted rate for booking on the same day an
+Row 3: true=8.3000, pred=8.7191, |err|=0.4191, err^2=0.1756 | We got a big room and that was nice
+Row 4: true=9.2000, pred=9.0014, |err|=0.1986, err^2=0.0394 | Great location hotel was clean tidy beds comfortable breakfa
+Row 5: true=9.6000, pred=9.2062, |err|=0.3938, err^2=0.1551 | Easy to get to from Heathrow close to Covent Garden tube sta
+Sum(|err|) = 2.3215 -> Hand MAE = 0.4643 (sklearn: 0.4643)
+Mean(err^2) = 0.2518 -> Hand RMSE = 0.5018 (sklearn: 0.5018)
+
+
+Unclipped min pred: 3.3138, max pred: 11.3418
+Clipped min pred: 3.3138, max pred: 10.0000
+Clipped MAE: 0.8768 (was 0.8923)
+Clipped RMSE: 1.1660 (was 1.1735)
+Clipped R2: 0.5013 (was 0.4949)
+Proportion within 1 point of true score: 0.6556 (65.56%)
+Review: 'the breakfast was not good' -> Model 3: 6.7508 | Model 5 (stop_words): 8.7676
+Review: 'the room was not clean at all' -> Model 3: 4.9127 | Model 5 (stop_words): 8.4520
+Review: 'staff were not helpful during check in' -> Model 3: 6.3619 | Model 5 (stop_words): 8.4478
+Top 10 Negative Weights:
+ rude: -6.1491
+ terrible: -5.4150
+ dirty: -5.3010
+ not: -5.1002
+ worst: -4.5893
+ poor: -4.3274
+ bad: -4.1569
+ horrible: -3.6486
+ unhelpful: -3.4562
+ nothing everything: -3.4156
+Top 10 Positive Weights:
+ excellent: 2.8497
+ amazing: 2.7230
+ fault: 2.6731
+ not to: 2.6679
+ perfect: 2.6523
+ not far: 2.6368
+ beautiful: 2.5940
+ great: 2.5683
+ best: 2.3517
+ fantastic: 2.3331
+
+Sample training reviews containing 'rude':
+ [Score: 5.0] Not much Staff was rude and didn t show any customer service at check in was not ask for help with my luggage and did welcome me at all also...
+ [Score: 5.8] location very rude staff not a clue how to book us in big confusion with car parking not even offered breakfast at check in which caused a p...
+ [Score: 9.6] The bathroom was cleaned every single day and well Decent linen Room a bit small perhaps but there was a storage area where our suitcases co...
+Mean clipped prediction by rounded true score:
+              count    mean
+rounded_true               
+2.0              20  6.4205
+3.0              63  6.0891
+4.0             114  6.3408
+5.0             279  6.7819
+6.0             341  7.0721
+7.0             492  7.5605
+8.0            1269  8.1912
+9.0            1262  8.6777
+10.0           2089  9.1231
+
+Top 5 Overestimates (pred >> true):
+ true=2.5, pred=10.0000, err=+7.5000 | Excellent...
+ true=2.5, pred=8.8032, err=+6.3032 | There service...
+ true=2.5, pred=8.4471, err=+5.9471 | Not happy with bookings com my reservation was excepted got to hotel and we had to stay somewhere else didn t ...
+ true=3.3, pred=9.2092, err=+5.9092 | Nuffield really Most fings...
+ true=2.5, pred=8.0433, err=+5.5433 | Location Long list...
+
+Top 5 Underestimates (pred << true):
+ true=10.0, pred=5.1761, err=-4.8239 | rooms are not pokey...
+ true=10.0, pred=6.3576, err=-3.6424 | Great style and service Couldn t get a table for dinner in jugged Hare until 9pm Friday which was no good as w...
+ true=10.0, pred=6.4861, err=-3.5139 | Great staff Concierge very helpful telling us about nice places to eat and how to get to places  Was in a rear...
+ true=10.0, pred=6.5194, err=-3.4806 | Everything is perfect I paid 100euros as a deposit using my credit card I have checked out for 4 days but I st...
+ true=10.0, pred=6.5349, err=-3.4651 | Ben is very comfortable location is good  Breakfast was not satifying enough for 18 coffe was not good at all ...
+Positive 1 -> Pred: 10.0000 | Amazing stay! Spotless room, super friendly staff, and a delicious breakfast.
+Positive 2 -> Pred: 9.2610 | Loved the location near the station, comfortable bed, and quiet atmosphere.
+Negative 1 -> Pred: 3.2702 | Terrible experience. Dirty bathroom, broken air conditioning, and rude reception.
+Negative 2 -> Pred: 3.5767 | Worst hotel ever. Noisy street all night, stained sheets, and overpriced.
+Mixed 1 -> Pred: 7.9837 | The staff were very welcoming and the location is great, but the room was tiny and outdated.

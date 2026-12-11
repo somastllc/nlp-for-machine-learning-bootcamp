@@ -1,0 +1,335 @@
+
+=== 1) INITIAL DATASET ===
+Rows: 30000
+Columns: ['Positive_Review', 'Negative_Review', 'Reviewer_Score']
+
+First 5 rows:
+                                     Positive_Review  ... Reviewer_Score
+0                               Everything was good   ...           10.0
+1                   Staff very helpful and attentive  ...           10.0
+2   Staff were always cheerful and seemed happy w...  ...            9.6
+3   The staff of hotel are very helpful and coope...  ...            7.5
+4             Location near shopping and activities   ...            7.5
+
+[5 rows x 3 columns]
+
+=== MISSING VALUES ===
+Positive_Review    0
+Negative_Review    0
+Reviewer_Score     0
+dtype: int64
+
+=== SCORE SUMMARY ===
+count    30000.00
+mean         8.38
+std          1.65
+min          2.50
+25%          7.50
+50%          8.80
+75%          9.60
+max         10.00
+Name: Reviewer_Score, dtype: float64
+
+=== UNIQUE SCORES ===
+[np.float64(2.5), np.float64(2.9), np.float64(3.0), np.float64(3.3), np.float64(3.5), np.float64(3.8), np.float64(4.0), np.float64(4.2), np.float64(4.4), np.float64(4.5), np.float64(4.6), np.float64(5.0), np.float64(5.4), np.float64(5.5), np.float64(5.6), np.float64(5.8), np.float64(6.0), np.float64(6.3), np.float64(6.5), np.float64(6.7), np.float64(6.9), np.float64(7.0), np.float64(7.1), np.float64(7.5), np.float64(7.9), np.float64(8.0), np.float64(8.1), np.float64(8.3), np.float64(8.5), np.float64(8.8), np.float64(9.0), np.float64(9.2), np.float64(9.4), np.float64(9.5), np.float64(9.6), np.float64(10.0)]
+
+Mean Score: 8.38
+
+=== 2) PLACEHOLDER COUNTS ===
+No Positive: 2262
+No Negative: 7914
+
+Rows after replacing placeholders: 30000
+
+=== 3) COMBINE REVIEWS ===
+Columns: ['text', 'score']
+Example review: Everything was good the rooms were slightly lacking in sound proofing so when the cleaners were cleaning next door rooms I can hear it fairly clearly
+Rows after combining: 30000
+
+=== 4) NORMALIZE WHITESPACE ===
+Reviews with extra spaces fixed: 10220
+Rows after whitespace normalization: 30000
+
+=== 5) REMOVE EMPTY REVIEWS ===
+Rows: 30000 -> 29983
+Empty reviews remaining: 0
+
+=== 6) REMOVE DUPLICATES ===
+Rows: 29983 -> 29379
+Duplicate reviews remaining: 0
+
+=== 7) FINAL DATASET ===
+Rows: 29379
+Columns: ['text', 'score']
+Missing text: 0
+Median words per review: 21.0
+Mean score: 8.37
+
+Score distribution:
+score
+2.5      118
+2.9       91
+3.0        3
+3.3      176
+3.5        3
+3.8      239
+4.0        4
+4.2      290
+4.4        1
+4.5        9
+4.6      352
+5.0      513
+5.4      589
+5.5       12
+5.6        1
+5.8      754
+6.0       20
+6.3      844
+6.5       22
+6.7     1056
+6.9        2
+7.0       27
+7.1     1388
+7.5     2023
+7.9     1863
+8.0       25
+8.1        2
+8.3     2371
+8.5       21
+8.8     2631
+9.0       45
+9.2     3337
+9.4        5
+9.5       38
+9.6     4013
+10.0    6491
+Name: count, dtype: int64
+
+Cleaned dataset saved successfully!
+Output: dataset/clean_hotel_reviews_practice.csv
+
+=== 1) LOAD THE CLEAN DATASET ===
+Rows: 29379 | Columns: ['text', 'score']
+Missing text: 0
+Missing scores: 0
+Duplicate reviews: 0
+Median words per review: 21.0
+
+=== 2) TRAIN/TEST SPLIT ===
+Total reviews: 29379
+Training reviews: 23503 | Mean score: 8.37
+Test reviews: 5876 | Mean score: 8.38
+Training size: 23503
+Test size: 5876
+
+=== 3) BASELINE: MEAN AND MEDIAN ===
+Mean baseline prediction: 8.37
+  MAE : 1.315
+  RMSE: 1.645
+
+Median baseline prediction: 8.8
+  MAE : 1.257
+  RMSE: 1.697
+
+Median baseline has the lower MAE.
+
+=== 4) Linear Regression ===
+Training MAE: 0.03
+Test MAE    : 2.003
+Test RMSE   : 2.6
+Test R²     : -1.5
+
+=== 4) Ridge alpha=0.1 ===
+Training MAE: 0.264
+Test MAE    : 1.007
+Test RMSE   : 1.305
+Test R²     : 0.37
+
+=== 4) Ridge alpha=1 ===
+Training MAE: 0.6
+Test MAE    : 0.897
+Test RMSE   : 1.177
+Test R²     : 0.488
+
+=== 4) Ridge alpha=10 ===
+Training MAE: 0.89
+Test MAE    : 0.943
+Test RMSE   : 1.232
+Test R²     : 0.439
+
+=== 4) Ridge alpha=1 + Stopwords ===
+Training MAE: 0.633
+Test MAE    : 0.93
+Test RMSE   : 1.22
+Test R²     : 0.45
+
+=== 5) MODEL COMPARISON ===
+                    Model  Train MAE  Test MAE  Test RMSE  Test R2
+        Linear Regression      0.030     2.003      2.600   -1.500
+          Ridge alpha=0.1      0.264     1.007      1.305    0.370
+            Ridge alpha=1      0.600     0.897      1.177    0.488
+           Ridge alpha=10      0.890     0.943      1.232    0.439
+Ridge alpha=1 + Stopwords      0.633     0.930      1.220    0.450
+
+Model with the lowest Test MAE: Ridge alpha=1
+
+Overfit Gap (Test MAE - Train MAE):
+                    Model  Overfit Gap
+        Linear Regression        1.973
+          Ridge alpha=0.1        0.743
+            Ridge alpha=1        0.297
+           Ridge alpha=10        0.053
+Ridge alpha=1 + Stopwords        0.297
+
+Note:
+Choosing alpha using the test set can cause data leakage in model selection.
+A better approach is to use a validation set or cross-validation.
+
+
+=== 6) MANUAL MAE AND RMSE CALCULATION ===
+
+Review 1
+Actual score: 8.8
+Predicted score: 8.46
+Absolute error: 0.341
+Squared error: 0.116
+
+Review 2
+Actual score: 9.6
+Predicted score: 8.81
+Absolute error: 0.794
+Squared error: 0.63
+
+Review 3
+Actual score: 2.9
+Predicted score: 5.72
+Absolute error: 2.819
+Squared error: 7.947
+
+Review 4
+Actual score: 9.6
+Predicted score: 9.24
+Absolute error: 0.357
+Squared error: 0.127
+
+Review 5
+Actual score: 7.1
+Predicted score: 9.55
+Absolute error: 2.45
+Squared error: 6.001
+
+Manual MAE: 1.352
+Manual RMSE: 1.722
+
+MAE using sklearn: 1.352
+RMSE using sklearn: 1.722
+
+=== 7) CLIPPING PREDICTIONS TO 2.5-10 ===
+Lowest raw prediction: 1.75
+Highest raw prediction: 11.6
+Clipped MAE : 0.884
+Clipped RMSE: 1.17
+Clipped R²  : 0.494
+Predictions within 1 point of the true score: 65.1 %
+
+=== 8) NEGATION AND STOPWORDS ===
+Stopwords kept:
+  MAE : 0.884
+  RMSE: 1.17
+
+Stopwords removed:
+  MAE : 0.915
+  RMSE: 1.213
+
+Review: The breakfast was not good.
+Model 3 (stopwords kept): 7.04
+Model 5 (stopwords removed): 8.7
+
+Review: The room was not clean.
+Model 3 (stopwords kept): 4.85
+Model 5 (stopwords removed): 8.58
+
+Review: The staff were not friendly.
+Model 3 (stopwords kept): 5.32
+Model 5 (stopwords removed): 8.76
+
+=== 9) WHAT THE MODEL LEARNED ===
+
+Top 10 words/phrases that lower the score:
+['rude', 'dirty', 'not', 'terrible', 'worst', 'poor', 'bad', 'nothing everything', 'broken', 'horrible']
+
+Top 10 words/phrases that raise the score:
+['excellent', 'amazing', 'perfect', 'beautiful', 'not to', 'great', 'fantastic', 'best', 'not far', 'fault']
+
+Training reviews containing 'small':
+- Small bedrooms but well equiped quiet and very very good bed At breakfast need to really attract attention of the staff to get your first coffee
+- The bed was lovely and comfy and the decor was nice The room was small and the bathroom layout isn t the best
+- Greate location Very cleen rooms Excellent breacfest The rooms are little bit small
+
+=== 10) ERROR ANALYSIS ===
+
+Average prediction for each rounded true score:
+score_band
+2.0     6.53
+3.0     5.99
+4.0     6.40
+5.0     6.69
+6.0     7.06
+7.0     7.50
+8.0     8.17
+9.0     8.65
+10.0    9.09
+Name: predicted_score, dtype: float64
+
+Five biggest overestimates:
+
+True score: 3.8 | Predicted: 9.76 | Error: 5.96
+Review: Wifi very good All staff in the slow everything
+
+True score: 3.3 | Predicted: 9.13 | Error: 5.83
+Review: Nothing Every thing
+
+True score: 2.5 | Predicted: 8.13 | Error: 5.63
+Review: Cruel uncompromising booking staff
+
+True score: 2.5 | Predicted: 7.99 | Error: 5.49
+Review: Hello 01 01 2017 we stayed in your hotel My name NYCYPORENKO OLEKSANDR for all of your services I paid cash because on this day you have not worked for the terminal and gave an error on the next day But Yesterday 03 01 2017 years I have with your card the hotel will charge my credit card the amount 
+
+True score: 2.5 | Predicted: 7.92 | Error: 5.42
+Review: Stayed at London s Hilton four weeks ago free wifi Stayed two weeks ago at Budapest s Hilton free wifi But in Vienna s Hilton you have to pay for internet access Even Starbucks around the corner provide free wifi Unacceptable for a 5star hotel
+
+Five biggest underestimates:
+
+True score: 9.6 | Predicted: 4.96 | Error: -4.64
+Review: No regrigerator
+
+True score: 9.2 | Predicted: 4.68 | Error: -4.52
+Review: bed sheaths were not clean
+
+True score: 10.0 | Predicted: 6.11 | Error: -3.89
+Review: Room dising
+
+True score: 9.2 | Predicted: 5.42 | Error: -3.78
+Review: There were dirty food trays outside a lot of rooms
+
+True score: 10.0 | Predicted: 6.3 | Error: -3.7
+Review: Great style and service Couldn t get a table for dinner in jugged Hare until 9pm Friday which was no good as we travelled a long time and the phone wasn t answered in the chiswell rooms Not great if these are the hotel eateries Looking slightly worn room 120 carpet stains and worn desk chair fabric 
+
+=== 11) NEW REVIEWS ===
+
+Predicted score: 9.28
+Review: The hotel was wonderful, the room was clean and the staff were friendly.
+
+Predicted score: 9.51
+Review: Excellent location, comfortable bed and delicious breakfast.
+
+Predicted score: 2.67
+Review: The room was dirty, the staff were rude and the service was terrible.
+
+Predicted score: 5.8
+Review: The hotel was noisy, the bed was uncomfortable and the breakfast was bad.
+
+Predicted score: 6.61
+Review: The location was excellent but the room was small and the wifi was poor.
+
+=== ASSIGNMENT 6 COMPLETED ===

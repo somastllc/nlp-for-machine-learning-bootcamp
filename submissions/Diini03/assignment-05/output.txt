@@ -1,0 +1,121 @@
+
+=== 1) EXPLORE AND SPLIT ===
+Cleaned messages: 5140
+Label counts: {'ham': 4498, 'spam': 642}
+Spam share of all messages: 12.49 %
+Settings: test_size = 0.2 | random_state = 7 | stratify = label
+Training messages: 4112 | spam: 514 | spam share: 12.5 %
+Test messages:     1028 | spam: 128 | spam share: 12.45 %
+
+=== 2) TOKENIZE ===
+Original message: Urgent! call 09061749602 from Landline. Your complimentary 4* Tenerife Holiday or å£10,000 cash await collection SAE T&Cs BOX 528 HP20 1YF 150ppm 18+
+Lowercase and split on spaces: ['urgent!', 'call', '09061749602', 'from', 'landline.', 'your', 'complimentary', '4*', 'tenerife', 'holiday', 'or', 'å£10,000', 'cash', 'await', 'collection', 'sae', 't&cs', 'box', '528', 'hp20', '1yf', '150ppm', '18+']
+NLTK word_tokenize on the lowercase text: ['urgent', '!', 'call', '09061749602', 'from', 'landline', '.', 'your', 'complimentary', '4', '*', 'tenerife', 'holiday', 'or', 'å£10,000', 'cash', 'await', 'collection', 'sae', 't', '&', 'cs', 'box', '528', 'hp20', '1yf', '150ppm', '18+']
+After keeping only tokens that start with a letter or digit: ['urgent', 'call', '09061749602', 'from', 'landline', 'your', 'complimentary', '4', 'tenerife', 'holiday', 'or', 'å£10,000', 'cash', 'await', 'collection', 'sae', 't', 'cs', 'box', '528', 'hp20', '1yf', '150ppm', '18+']
+Tokens dropped: ['!', '.', '*', '&']
+Training messages with no tokens at all: 1
+Average tokens per training message: 15.19
+
+=== 3) TRAIN CBOW AND SKIP GRAM ===
+Settings: vector_size=50, window=3, min_count=2, epochs=20, workers=1, seed=7
+CBOW vocabulary size:      3309
+Skip gram vocabulary size: 3309
+Chosen word: free | known by both: True
+CBOW first five coordinates:      [ 1.261  1.282  1.281  1.234 -1.167]
+Skip gram first five coordinates: [ 0.988  0.079  0.358  0.142 -0.411]
+
+=== 4) INSPECT THE EMBEDDINGS ===
+Five nearest neighbors of 'free' in CBOW: [('mins', 0.945), ('reply', 0.943), ('87021', 0.934), ('nokia', 0.93), ('tone', 0.929)]
+Five nearest neighbors of 'free' in Skip gram: [('unlimited', 0.729), ('100', 0.719), ('camcorder', 0.718), ('bluetooth', 0.706), ('200', 0.706)]
+
+Cosine similarity of two pairs
+  free vs win | CBOW: 0.893 | Skip gram: 0.52
+  good vs great | CBOW: 0.893 | Skip gram: 0.677
+
+Cosine by hand for 'free' and 'win' in CBOW
+  dot product: 23.5942
+  length of free: 6.6868 | length of win: 3.9516
+  cosine = dot / (length a * length b) = 23.5942 / (6.6868 * 3.9516) = 0.8929
+  gensim similarity: 0.8929
+  Same result: True
+
+=== 5) MESSAGE VECTORS FROM CBOW ===
+Training matrix shape: (4112, 50)
+Test matrix shape:     (1028, 50)
+First five values of the first training message: [ 0.759  0.201 -0.383 -0.117 -0.067]
+Training messages that need a zero vector: 8
+Test messages that need a zero vector: 5
+  - :) | label: ham
+  - hanks lotsly! | label: ham
+  - \ER | label: ham
+  - staff.science.nus.edu.sg/~phyhcmk/teaching/pc1323 | label: ham
+  - Beerage? | label: ham
+
+=== 6) TRAIN THREE MODELS ===
+1) Mean CBOW vectors + Random Forest (200 trees, balanced)
+2) Mean CBOW vectors + Logistic Regression (balanced)
+3) TF IDF (stop words, bigrams) + Logistic Regression (balanced)
+Feature size of models 1 and 2: 50 | feature size of model 3: 30789
+Share of non zero cells in the TF IDF training matrix: 0.047 %
+
+=== 7) EVALUATE AND COMPARE ===
+                                    Accuracy  Spam precision  Spam recall  Spam F1  False alarms  Missed spam
+1) CBOW mean + Random Forest           0.974           0.924        0.859    0.891             9           18
+2) CBOW mean + Logistic Regression     0.940           0.694        0.922    0.792            52           10
+3) TF IDF + Logistic Regression        0.977           0.900        0.914    0.907            13           11
+
+Confusion matrix of model 2) CBOW mean + Logistic Regression (rows actual, columns predicted)
+              Pred: spam  Pred: ham
+Actual: spam         118         10
+Actual: ham           52        848
+
+Confusion matrix of model 3) TF IDF + Logistic Regression (rows actual, columns predicted)
+              Pred: spam  Pred: ham
+Actual: spam         117         11
+Actual: ham           13        887
+
+Models 2 and 3 use the same classifier, Logistic Regression, on the same split.
+Spam recall changed from 0.922 to 0.914
+False alarms changed from 52 to 13
+Spam F1 changed from 0.792 to 0.907
+
+=== 8) MISTAKES OF MODEL 1 ===
+Missed spam: 18 | False alarms: 9
+
+Up to five missed spam messages:
+  - cmon babe, make me horny, *turn* me on! Txt me your fantasy now babe -) Im hot, sticky and need you now. All replies cost å£1.50. 2 cancel send STOP | known tokens: 26 of 29
+  - I don't know u and u don't know me. Send CHAT to 86688 now and let's find each other! Only 150p/Msg rcvd. HG/Suite342/2Lands/Row/W1J6HL LDN. 18 years or over. | known tokens: 29 of 30
+  - You won't believe it but it's true. It's Incredible Txts! Reply G now to learn truly amazing things that will blow your mind. From O2FWD only 18p/txt | known tokens: 24 of 28
+  - thesmszone.com lets you send free anonymous and masked messages..im sending this message from there..do you see the potential for abuse??? | known tokens: 17 of 22
+  - Hi babe its Chloe, how r u? I was smashed on saturday night, it was great! How was your weekend? U been missing me? SP visionsms.com Text stop to stop 150p/text | known tokens: 27 of 31
+
+Up to five false alarms:
+  - :) | known tokens: 0 of 0
+  - hanks lotsly! | known tokens: 0 of 2
+  - 1) Go to write msg 2) Put on Dictionary mode 3)Cover the screen with hand, 4)Press <#> . 5)Gently remove Ur hand.. Its interesting..:) | known tokens: 21 of 25
+  - The new deus ex game comin early next yr | known tokens: 8 of 9
+  - \ER | known tokens: 0 of 0
+
+=== 9) WHAT AVERAGING LOSES ===
+Message A: call me to win a free prize
+Message B: prize free a win to me call
+Known tokens in A: ['call', 'me', 'to', 'win', 'a', 'free', 'prize']
+Known tokens in B: ['prize', 'free', 'a', 'win', 'to', 'me', 'call']
+Mean vector A: [ 0.952  1.105  0.899  0.89  -0.857  0.667  0.016  0.223  0.531 -0.61  -0.092 -0.604  0.331 -0.182  0.646
+  0.156  0.925  0.767 -0.073 -0.352 -0.027 -0.241 -0.059  0.007  0.004 -0.749 -0.788 -0.183  0.078 -0.694
+ -0.103 -1.097 -0.086  0.224 -0.271  0.629  1.169  1.057  0.18  -0.208 -0.516  0.065 -1.407  0.524  0.125
+  0.289 -0.003  0.675 -0.043  0.028]
+Mean vector B: [ 0.952  1.105  0.899  0.89  -0.857  0.667  0.016  0.223  0.531 -0.61  -0.092 -0.604  0.331 -0.182  0.646
+  0.156  0.925  0.767 -0.073 -0.352 -0.027 -0.241 -0.059  0.007  0.004 -0.749 -0.788 -0.183  0.078 -0.694
+ -0.103 -1.097 -0.086  0.224 -0.271  0.629  1.169  1.057  0.18  -0.208 -0.516  0.065 -1.407  0.524  0.125
+  0.289 -0.003  0.675 -0.043  0.028]
+np.allclose(mean A, mean B): True
+Model 1 prediction for A: spam | for B: spam
+Model 2 prediction for A: spam | for B: spam
+
+=== 10) NEW MESSAGES WITH MODEL 1 ===
+Spam 1  | spam | spam probability: 0.98 | known tokens: 13/14 | WINNER! You have won a free prize. Call 09061234567 now to claim your cash
+Spam 2  | spam | spam probability: 0.97 | known tokens: 15/15 | URGENT! Your mobile number was selected for a 500 pound reward. Text WIN to 80082
+Ham 1   | ham  | spam probability: 0.01 | known tokens: 8/8 | Hey, are we still meeting for lunch tomorrow?
+Ham 2   | ham  | spam probability: 0.0 | known tokens: 13/13 | I will call you when I get home, please save me some dinner
+Tricky  | spam | spam probability: 0.94 | known tokens: 10/11 | Free entry to the lecture tonight, just bring your student card

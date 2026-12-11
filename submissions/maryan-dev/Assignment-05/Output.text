@@ -1,0 +1,117 @@
+=== 1) EXPLORE AND SPLIT ===
+Number of cleaned messages: 5137
+
+Label counts:
+label
+ham     4495
+spam     642
+Name: count, dtype: int64
+
+Training messages: 4109
+Training spam share: 12.51 %
+Test messages: 1028
+Test spam share: 12.45 %
+
+=== 2) TOKENIZE ===
+Before: A famous quote : when you develop the ability to listen to 'anything' unconditionally without losing your temper or self confidence, it means you are ......... 'MARRIED'
+After:  ['a', 'famous', 'quote', 'when', 'you', 'develop', 'the', 'ability', 'to', 'listen', 'to', 'anything', 'unconditionally', 'without', 'losing', 'your', 'temper', 'or', 'self', 'confidence', 'it', 'means', 'you', 'are', 'married']
+
+=== 3) TRAIN CBOW AND SKIP-GRAM ===
+CBOW vocabulary size: 3147
+Skip-gram vocabulary size: 3147
+Chosen word: free
+CBOW first five coordinates: [ 1.2210112  -0.07675555  0.5710777  -1.1690826   0.7384941 ]
+Skip-gram first five coordinates: [ 1.0165831  -0.05663279  0.43766126 -0.30669335  0.45157474]
+
+=== 4) INSPECT THE EMBEDDINGS ===
+CBOW nearest neighbors:
+[('tone', 0.9133071303367615), ('nokia', 0.9113691449165344), ('inclusive', 0.9112607836723328), ('entry', 0.9054666757583618), ('reply', 0.9047558903694153)]
+
+Skip-gram nearest neighbors:
+[('camcorder', 0.7584292888641357), ('unlimited', 0.7523481845855713), ('double', 0.7496304512023926), ('welcome', 0.7423952221870422), ('etc', 0.7402099967002869)]
+CBOW cosine similarity: free and win = 0.842
+Skip-gram cosine similarity: free and win = 0.4109
+CBOW cosine similarity: good and great = 0.8808
+Skip-gram cosine similarity: good and great = 0.6081
+
+Manual cosine calculation (CBOW):
+Words: free and win
+Dot product: 23.308847
+Length of first vector: 6.3822427
+Length of second vector: 4.3375206
+Manual cosine similarity: 0.8419881
+Model cosine similarity: 0.841988
+Results match: True
+
+=== 5) BUILD MESSAGE VECTORS ===
+Training matrix shape: (4109, 50)
+Test matrix shape: (1028, 50)
+Test messages with zero vectors: 2
+
+=== 6) TRAIN THREE MODELS ===
+Model 1: Mean CBOW + Random Forest
+Model 2: Mean CBOW + Logistic Regression
+Model 3: TF-IDF + Logistic Regression
+
+=== 7) EVALUATE AND COMPARE ===
+                              Accuracy  Spam precision  Spam recall  Spam F1  False alarms
+CBOW + Random Forest            0.9737          0.8797       0.9141   0.8966          16.0
+CBOW + Logistic Regression      0.9533          0.7439       0.9531   0.8356          42.0
+TF-IDF + Logistic Regression    0.9757          0.8992       0.9062   0.9027          13.0
+
+Model 2 confusion matrix (rows = actual, columns = predicted):
+             Predicted ham  Predicted spam
+Actual ham             858              42
+Actual spam              6             122
+
+Model 3 confusion matrix (rows = actual, columns = predicted):
+             Predicted ham  Predicted spam
+Actual ham             887              13
+Actual spam             12             116
+
+=== 8) ANALYZE MISTAKES ===
+Missed spam messages:
+- ASKED 3MOBILE IF 0870 CHATLINES INCLU IN FREE MINS. INDIA CUST SERVs SED YES. L8ER GOT MEGA BILL. 3 DONT GIV A SHIT. BAILIFF DUE IN DAYS. I O å£250 3 WANT å£800
+- Hi babe its Chloe, how r u? I was smashed on saturday night, it was great! How was your weekend? U been missing me? SP visionsms.com Text stop to stop 150p/text
+- I don't know u and u don't know me. Send CHAT to 86688 now and let's find each other! Only 150p/Msg rcvd. HG/Suite342/2Lands/Row/W1J6HL LDN. 18 years or over.
+- Babe: U want me dont u baby! Im nasty and have a thing 4 filthyguys. Fancy a rude time with a sexy bitch. How about we go slo n hard! Txt XXX SLO(4msgs)
+- cmon babe, make me horny, *turn* me on! Txt me your fantasy now babe -) Im hot, sticky and need you now. All replies cost å£1.50. 2 cancel send STOP
+
+False alarm messages:
+- HCL chennai requires FRESHERS for voice process.Excellent english needed.Salary upto <#> .Call Ms.Suman <#> for Telephonic interview -via Indyarocks.com
+- Send me the new number
+- Nokia phone is lovly..
+- Message:some text missing* Sender:Name Missing* *Number Missing *Sent:Date missing *Missing U a lot thats y everything is missing sent via fullonsms.com
+- Update your face book status frequently :)
+
+=== 9) INSPECT THE EFFECT OF AVERAGING ===
+Message 1: free prize claim now
+Message 2: now claim prize free
+Message 1 vector: [ 1.0636138   0.40986586  0.59642744 -0.8709974   0.13638687  0.75920856
+ -0.5400201   1.0700587   1.5073296  -0.5553707   0.88913506 -0.33679706
+ -0.87583274  0.35905972 -0.11236823  0.3187895  -0.30070403  0.57062054
+ -0.20991364  1.8151708   0.83441746  0.40197748  0.9362433  -0.074865
+ -0.4951697   0.09621783 -1.2383701  -0.3152926   0.16717899 -0.7077387
+ -0.4550447  -1.613917    0.10364752  0.5469617  -0.02955844  1.0537941
+  0.00368244  0.54709303  0.35095438 -0.35650986 -0.7990541   0.59841025
+ -1.3902957  -0.47473177 -0.35520935  0.81834215 -1.1941496   0.17622884
+  0.19957921  1.7735838 ]
+Message 2 vector: [ 1.0636138   0.40986586  0.59642744 -0.87099737  0.13638687  0.75920856
+ -0.5400201   1.0700587   1.5073296  -0.5553707   0.88913506 -0.33679706
+ -0.87583274  0.3590597  -0.11236823  0.3187895  -0.30070406  0.57062054
+ -0.20991367  1.8151708   0.83441746  0.40197748  0.9362433  -0.074865
+ -0.49516973  0.09621783 -1.2383701  -0.3152926   0.16717899 -0.70773864
+ -0.4550447  -1.613917    0.10364752  0.5469617  -0.02955844  1.0537941
+  0.00368244  0.54709303  0.3509544  -0.35650986 -0.79905415  0.59841025
+ -1.3902959  -0.47473174 -0.35520935  0.81834215 -1.1941495   0.17622885
+  0.19957921  1.7735837 ]
+Vectors are equal: True
+
+=== 10) PREDICT NEW MESSAGES ===
+Congratulations you have won a free prize call now -> spam
+URGENT claim your cash reward today -> spam
+Hello are we still meeting tomorrow -> ham
+Please send me the class notes -> ham
+Your account has been selected for a special offer -> ham
+
+=== ASSIGNMENT 5 PART B FINISHED ===

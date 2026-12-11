@@ -1,0 +1,176 @@
+# Assignment 5 – Word Embeddings
+
+## Part A – Research
+
+### 1. Word embeddings and TF-IDF
+
+A **word embedding** is a learned, dense numerical representation of a word. A model such as Word2Vec learns a vector from the contexts in which words occur. Words used in similar contexts can receive vectors with similar directions, allowing a system to measure relationships between words.
+
+A **TF-IDF document vector** is a sparse representation of a document. Each coordinate corresponds to a vocabulary term or n-gram, and its value reflects how important that term is in the document relative to the collection.
+
+| Feature | Dense word embedding | Sparse TF-IDF document vector |
+|---|---|---|
+| Represents | Usually one word | Usually one document/message |
+| Coordinates | A learned latent dimension | A particular vocabulary term or n-gram |
+| Example coordinate | Dimension 12 may have value 0.31; it is a learned feature and does not have a simple human-readable label | The coordinate for `prize` may be 0.42, showing its weighted importance in this message |
+| Shape | Fixed and relatively small, e.g. 50 values | Often very wide, with one column per vocabulary feature |
+| Typical values | Mostly non-zero | Mostly zero |
+
+The meaning of an embedding coordinate is distributed across dimensions; it should not normally be interpreted as a direct label such as “positive sentiment.”
+
+### 2. How Word2Vec learns: CBOW and skip-gram
+
+Word2Vec trains a neural prediction model on a text corpus. It uses the words surrounding a target word as training information. During training, the model adjusts its weights so that words and contexts that occur together are represented in a useful vector space (Mikolov et al., 2013).
+
+Consider this original sentence:
+
+> The small dog chased the red ball.
+
+With a context window of two words around `chased`:
+
+- **CBOW (Continuous Bag of Words):** the input is the surrounding context `small`, `dog`, `the`, `red`; the prediction target is `chased`. CBOW combines the context information to predict the missing centre word.
+- **Skip-gram:** the input is the centre word `chased`; the prediction targets are nearby words such as `small`, `dog`, `the`, and `red`. It learns to predict context words from the centre word.
+
+CBOW is often computationally efficient and predicts a target from several context words. Skip-gram creates several context-prediction training examples from each centre word and can be useful for learning representations of less frequent words, although results depend on corpus size and settings.
+
+### 3. Cosine similarity
+
+**Cosine similarity** measures the angle between two non-zero vectors. It is calculated as:
+
+`cosine(A, B) = (A · B) / (||A|| × ||B||)`
+
+For example, let A = `[1, 2]` and B = `[2, 1]`.
+
+- Dot product: `(1 × 2) + (2 × 1) = 4`
+- Length of A: `sqrt(1² + 2²) = sqrt(5)`
+- Length of B: `sqrt(2² + 1²) = sqrt(5)`
+- Cosine similarity: `4 / (sqrt(5) × sqrt(5)) = 4/5 = 0.8`
+
+A value near 1 means the vectors point in similar directions; a value near 0 means they are approximately perpendicular; a value near -1 means they point in opposite directions.
+
+Words with different dictionary meanings can become nearest neighbors if they appear in similar contexts. For example, in a particular SMS dataset, `free`, `prize`, and `win` may occur in promotional messages and therefore have similar context patterns. This is contextual similarity, not proof that the words mean the same thing. The nearest neighbors depend on the training corpus.
+
+### 4. Word2Vec parameters and useful vocabulary
+
+| Parameter | Meaning |
+|---|---|
+| `vector_size` | Number of dimensions in each learned word vector. A larger value can represent more relationships but needs more data and computation. |
+| `window` | Maximum context distance around a target word used for training. A wider window captures broader context; a narrow window emphasizes nearby relationships. |
+| `min_count` | Minimum number of times a word must occur to be included. Rare words below this threshold are ignored. |
+| `epochs` | Number of passes through the training examples. More epochs give the model more training opportunities but can also overfit or waste time. |
+
+Corpus size matters because Word2Vec learns from repeated context patterns. A small corpus may not contain enough examples to estimate reliable vectors. Frequent words usually receive more training updates, while rare words may have unstable vectors or be excluded by `min_count`. Very frequent words can also be less informative.
+
+Language affects tokenization, morphology, spelling variation, word order, and available training data. Languages with rich inflection may express many forms of a word, splitting evidence across forms. A model trained on English SMS messages may not produce useful vectors for Somali words unless it is trained on a suitable Somali or multilingual corpus. Informal spelling, abbreviations, code-switching, and typos are additional challenges in SMS data.
+
+### 5. Averaging word vectors into a message vector
+
+To create one vector for a message, retrieve the vectors for all known tokens and calculate the mean separately for every coordinate:
+
+`message_vector = (v1 + v2 + ... + vn) / n`
+
+For example, if two simplified word vectors are `[2, 0, 4]` and `[0, 2, 2]`, their mean is `[1, 1, 3]`. The result has the same number of dimensions as each word vector, regardless of message length.
+
+Averaging loses word order and much of the sentence structure. For example, `dogs chase cats` and `cats chase dogs` contain the same words, so their mean vectors are identical if the same word vectors are used. Averaging can also dilute an important word: a short phrase containing `not` may be represented similarly to a phrase without it if the other words dominate the mean.
+
+Unknown words are skipped. If a message contains no words in the learned vocabulary, use an all-zero vector of length `vector_size`. This gives the classifier a valid fixed-length input, but the zero vector contains no lexical information and should be counted and reported.
+
+### 6. Training-only fitting and a fair comparison
+
+Word2Vec learns its vocabulary and word relationships from the text supplied during training. TF-IDF learns its vocabulary and inverse-document-frequency weights from the supplied documents. Both must be fitted on training messages only. If test messages are included during fitting, information from the test set influences the representation before evaluation. This is data leakage and can make test results look more optimistic than a genuinely unseen-data evaluation (scikit-learn, “Common pitfalls”).
+
+A fair comparison changes only the text representation while keeping the classifier and its settings fixed. For example, compare:
+
+1. Mean Word2Vec vectors + Logistic Regression.
+2. TF-IDF vectors + Logistic Regression.
+
+Use exactly the same stratified training/test split, the same labels, and the same Logistic Regression settings. Fit each representation on training text and transform the test text with that fitted representation. The assignment also asks for a Random Forest model on mean CBOW vectors; that comparison changes both representation and classifier, so it answers a different question.
+
+### 7. Case study: Word2Vec for SMS classification
+
+A case study titled **“Development of content-based SMS classification application by using Word2Vec-based feature extraction”** investigates content-based filtering of unwanted SMS messages. The authors use an SMS dataset and train Word2Vec representations with the Gensim library. They create message features based on distances to spam-related and ham-related words, then compare several classifiers, including Random Forest, multilayer perceptron (MLP), support vector machines, Logistic Regression, and Naive Bayes.
+
+The reported results include 99.1029% accuracy for Random Forest using Word2Vec features and 99.6411% for MLP using Word2Vec features. With structural features added to Word2Vec, Random Forest reaches 99.6411%. These are the study's reported experimental results, not predictions for the dataset and split used in this assignment.
+
+One limitation is that the study's feature construction and evaluation setup are not identical to this assignment's simple mean-CBOW representation and fixed 80/20 split. Therefore, its accuracy cannot be treated as a direct head-to-head result against the three models in Part B. Very high results on one dataset also do not guarantee performance on messages from new senders, new campaigns, or different languages.
+
+## Part B – Practical report
+
+**Important:** All numerical results, message examples, confusion matrices, and predictions in this section must be copied from the output generated by running `word_embeddings_practice.py` on your own `dataset/clean_sms_spam.csv`. Do not invent or copy example metrics from another run.
+
+### Task 1 – Explore and split
+
+The script prints the cleaned dataset size, the counts of spam and ham messages, and the number and spam share of messages in each split. Stratification preserves approximately the same class proportions in the training and test sets. This is important because spam is usually the minority class; a random split without stratification could accidentally produce an unrepresentative test set.
+
+**My run:** Add the exact counts and spam shares printed under heading 1 of `output.txt`.
+
+### Task 2 – Tokenize
+
+The script converts each message to lowercase, applies NLTK `word_tokenize()`, and removes punctuation-only tokens using a regular expression. Lowercasing treats `FREE` and `free` as the same token. Punctuation is separated by the tokenizer, then punctuation-only tokens are removed; letters, digits, and underscore-containing tokens are retained.
+
+**My run:** Copy the before-and-after example printed under heading 2 of `output.txt`.
+
+### Task 3 – Train CBOW and skip-gram
+
+Both Word2Vec models are trained on the same training messages using `vector_size=50`, `window=3`, `min_count=2`, and `epochs=20`. Both use `workers=1` and `seed=7`. The `sg` parameter is `0` for CBOW and `1` for skip-gram. The script prints each vocabulary size and the first five coordinates of a sample word vector.
+
+**My run:** Copy the two vocabulary sizes and sample vector coordinates from heading 3.
+
+### Task 4 – Inspect the embeddings
+
+The script prints five nearest neighbors for a word known to both models, two word-pair cosine similarities under each model, and a manual cosine calculation checked against Gensim. Nearest neighbors are associations learned from this particular SMS training corpus. They should be interpreted as contextual relationships, not necessarily synonyms.
+
+**My run:** Copy the nearest neighbors, both pairs of cosine scores, and the manual calculation from heading 4. Explain one association actually shown by your output.
+
+### Task 5 – Build message vectors
+
+Each SMS is represented by the mean of its known CBOW word vectors. Consequently, every message has 50 features. Tokens absent from the training vocabulary are ignored. If all tokens are unknown, the script uses a 50-dimensional zero vector.
+
+**My run:** Copy the training and test matrix shapes and the count of all-zero test messages from heading 5.
+
+### Task 6 – Train three classifiers
+
+The script trains the following models on the same training/test split:
+
+1. Mean CBOW vectors + Random Forest with 200 trees.
+2. Mean CBOW vectors + Logistic Regression (`max_iter=1000`).
+3. TF-IDF with English stop-word removal and unigram/bigram features + Logistic Regression (`max_iter=1000`).
+
+All three classifiers use `class_weight="balanced"` and `random_state=7`. The TF-IDF vectorizer is fitted only on training messages and then applied to the test messages.
+
+### Task 7 – Evaluate and compare
+
+Copy the complete comparison table and the two labeled confusion matrices from heading 7 of `output.txt` into this section. Accuracy measures the fraction of all predictions that are correct. Spam precision measures how many messages flagged as spam really are spam. Spam recall measures how many actual spam messages are detected. Spam F1 balances precision and recall. A false alarm is a ham message incorrectly flagged as spam.
+
+**Interpretation:** Compare Model 2 with Model 3 because both use Logistic Regression with the same settings. Any performance difference is associated with the change from mean CBOW features to TF-IDF features, subject to the limitations of this single test split. If TF-IDF has higher spam recall, it catches more spam; if it has more false alarms, it also blocks more legitimate messages.
+
+### Task 8 – Analyze mistakes
+
+Copy up to five missed spam messages and five false alarms printed under heading 8. Missed spam messages are actual spam predicted as ham. False alarms are legitimate ham messages predicted as spam.
+
+**My interpretation:** Examine the wording of the examples from my run. Missed spam may use unusual wording, obfuscated terms, or conversational language that the model did not learn well. False alarms may contain promotional-looking words such as “free,” “call,” or “win” in an otherwise legitimate message. Only describe a pattern if the printed examples support it.
+
+### Task 9 – Inspect the effect of averaging
+
+The script creates two messages from the same known words in opposite orders and compares their mean vectors with `np.allclose()`. The vectors should match apart from negligible floating-point differences because averaging is insensitive to token order.
+
+**My interpretation:** This demonstrates that the averaged representation does not preserve word order. A classifier using only these mean vectors cannot distinguish two messages that contain the same known words in a different order.
+
+### Task 10 – Predict new messages
+
+The script predicts five manually written messages, including three intended spam-like examples and two ordinary personal messages. The prediction is produced by Model 1 using the same tokenizer and the CBOW vectors learned from training data.
+
+**My interpretation:** State which prediction surprised me most and explain why, based on the words in that message and the model's training limitations. These are illustrative user-written messages, not part of the held-out test set.
+
+### Choosing a model for a phone spam filter
+
+For a phone spam filter, I would choose the model by considering both missed spam and false alarms rather than accuracy alone. A missed spam message reaches the user, while a false alarm may hide an important personal or service message. I would compare spam recall, spam precision, F1, and the false-alarm count in my own test output. If the filter automatically blocks messages, I would give particular importance to avoiding false alarms. If it places suspicious messages in a review folder instead, I could accept somewhat higher recall. I would select the model whose measured trade-off best matches that product decision, and test it on newer messages before deployment.
+
+## References
+
+1. Mikolov, T., Chen, K., Corrado, G., & Dean, J. (2013). *Efficient Estimation of Word Representations in Vector Space*. arXiv:1301.3781. https://arxiv.org/abs/1301.3781
+2. Mikolov, T., Sutskever, I., Chen, K., Corrado, G., & Dean, J. (2013). *Distributed Representations of Words and Phrases and their Compositionality*. NeurIPS. https://arxiv.org/abs/1310.4546
+3. Gensim. *Word2Vec model documentation and parameters*. https://radimrehurek.com/gensim/models/word2vec.html
+4. scikit-learn. *TfidfVectorizer documentation*. https://scikit-learn.org/stable/modules/generated/sklearn.feature_extraction.text.TfidfVectorizer.html
+5. scikit-learn. *Common pitfalls and recommended practices: data leakage*. https://scikit-learn.org/stable/common_pitfalls.html
+6. *Development of content-based SMS classification application by using Word2Vec-based feature extraction*. IET Software. https://ietresearch.onlinelibrary.wiley.com/doi/full/10.1049/iet-sen.2018.5046

@@ -1,0 +1,85 @@
+> python .\classification_practice.py
+
+initial snapshot
+Rows: 5140 | Columns: ['label', 'text']
+missing text: label    0
+text     0
+dtype: int64 | Duplicates: 0
+Median words per message: 12.0
+Label values: label
+ham     4498
+spam     642
+Name: count, dtype: int64
+spam share: 12.49 %
+Example spam: New TEXTBUDDY Chat 2 horny guys in ur area 4 just 25p Free 2 receive Search postcode or at gaytextbuddy.com. TXT ONE name to 89693. 08715500022 rpl Stop 2 cnl
+Example ham: I'll pick you up at about 5.15pm to go to taunton if you still want to come.
+
+Stratified train/test split
+Training messages: 3598 | spam share: 12.5 %
+Test messages: 1542 | spam share: 12.5 %
+
+TF-IDF + classifier pipelines
+Pipeline steps: ['tfidf', 'model']
+Vocabulary size learned from training data: 27438
+
+Logistic Regression results
+Accuracy: 0.938
+Precision: 1.0  (positive = spam)
+Recall: 0.503  (positive = spam)
+F1-Score: 0.669  (positive = spam)
+              Pred: spam  Pred: ham
+Actual: spam          97         96
+Actual: ham            0       1349
+
+Naive Bayes results
+Accuracy: 0.946
+Precision: 1.0  (positive = spam)
+Recall: 0.565  (positive = spam)
+F1-Score: 0.722  (positive = spam)
+              Pred: spam  Pred: ham
+Actual: spam         109         84
+Actual: ham            0       1349
+
+Balanced Logistic Regression results
+Accuracy: 0.975
+Precision: 0.923  (positive = spam)
+Recall: 0.87  (positive = spam)
+F1-Score: 0.896  (positive = spam)
+              Pred: spam  Pred: ham
+Actual: spam         168         25
+Actual: ham           14       1335
+
+Does preprocessing help?
+Original: Call 08712345678 to claim your £1000 prize! www.win.com
+Letters only: call to claim your prize www win com
+With markers: call phonenumber to claim your money prize ! url
+  Raw text     | Precision: 0.923 | Recall: 0.87 | F1: 0.896
+  Letters only | Precision: 0.898 | Recall: 0.87 | F1: 0.884
+  Markers      | Precision: 0.941 | Recall: 0.907 | F1: 0.923
+
+ WHAT THE MODEL LEARNED (balanced Logistic Regression)
+Top 10 spam words: ['txt', 'free', 'claim', 'text', 'mobile', 'stop', 'www', 'prize', 'reply', '150p']
+Top 10 ham words:  ['ok', 'll', 'come', 'home', 'da', 'lor', 'did', 'got', 'like', 'good']
+
+ERROR ANALYSIS (balanced Logistic Regression) 
+Missed spam: 25 | False alarms: 14
+Three missed spam messages:
+  - INTERFLORA - åÒIt's not too late to order Interflora flowers for christmas call 0800 505060 to place your order before Midnight tomorrow.
+  - Did you hear about the new \Divorce Barbie\"? It comes with all of Ken's stuff!"
+  - How come it takes so little time for a child who is afraid of the dark to become a teenager who wants to stay out all night?
+Three false alarms:
+  - Send me the new number
+  - On the road so cant txt
+  - Text her. If she doesnt reply let me know so i can have her log in
+
+ 10) SINGLE-MESSAGE CHECK 
+Message: Bought one ringtone and now getting texts costing 3 pound offering more tones etc
+Actual label: spam
+Logistic Regression: ham
+Naive Bayes: ham
+Balanced LR: spam
+
+NEW MESSAGES (balanced Logistic Regression) 
+  spam | spam probability: 0.93 | URGENT! You have won a free reward, claim now
+  ham | spam probability: 0.11 | Are we still meeting for lunch tomorrow?
+  spam | spam probability: 0.67 | Call this number to get your prize today
