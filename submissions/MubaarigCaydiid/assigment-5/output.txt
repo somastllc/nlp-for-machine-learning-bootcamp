@@ -1,0 +1,175 @@
+========== DATASET INFORMATION ==========
+  label                                               text
+0   ham         Watching tv lor. Nice one then i like lor.
+1   ham                        I want to go to perumbavoor
+2   ham  Its not the same here. Still looking for a job...
+3   ham  Hi frnd, which is best way to avoid missunders...
+4   ham  Ok i will tell her to stay out. Yeah its been ...
+
+Dataset columns: ['label', 'text']
+
+Dataset shape: (5140, 2)
+
+Clean dataset shape: (5140, 2)
+
+Label counts:
+label
+ham     4498
+spam     642
+Name: count, dtype: int64
+
+========== 1. DATA EXPLORATION ==========
+Total messages: 5140
+
+Training messages: 4112
+Testing messages: 1028
+Training spam share: 12.5 %
+Testing spam share: 12.45 %
+
+========== 2. TOKENIZATION ==========
+
+Before preprocessing:
+K:)all the best:)congrats...
+
+After preprocessing:
+['kall', 'the', 'bestcongrats']
+
+Training messages tokenized: 4112
+Testing messages tokenized: 1028
+
+========== 3. TRAIN WORD2VEC MODELS ==========
+CBOW vocabulary size: 3255
+Skip-gram vocabulary size: 3255
+
+Chosen word: free
+
+CBOW first five coordinates:
+[ 0.89145243  1.5534465   0.79646593 -0.9380958   0.7329388 ]
+
+Skip-gram first five coordinates:
+[ 1.2118944   0.767531    0.3057158  -0.18530434 -0.38290334]
+
+========== 4. INSPECT THE EMBEDDINGS ==========
+
+CBOW nearest neighbors of free
+[('tone', 0.9321839213371277), ('mins', 0.930436909198761), ('mobileupd8', 0.9180679321289062), ('vouchers', 0.9130308032035828), ('100', 0.9127021431922913)]
+
+Skip-gram nearest neighbors of free
+[('unlimited', 0.7517094016075134), ('msgs', 0.7384222149848938), ('87131', 0.7369788885116577), ('1st', 0.7359892129898071), ('camcorder', 0.7159827351570129)]
+
+Cosine similarities:
+
+Pair: free - win
+CBOW: 0.8321108
+Skip-gram: 0.5278382
+
+Pair: call - now
+CBOW: 0.5471861
+Skip-gram: 0.40258616
+
+Manual cosine calculation:
+Dot product: 22.850697
+Length 1: 6.7468705
+Length 2: 4.0702014
+Manual cosine: 0.8321108
+Model cosine: 0.8321108
+Values match: True
+
+========== 5. BUILD MESSAGE VECTORS ==========
+Training vectors shape: (4112, 50)
+Testing vectors shape: (1028, 50)
+Test messages with zero vectors: 4
+
+========== 6. TRAIN THREE MODELS ==========
+
+Model 1: CBOW + Random Forest
+Training completed.
+
+Model 2: CBOW + Logistic Regression
+Training completed.
+
+Model 3: TF-IDF + Logistic Regression
+Training completed.
+
+========== 7. EVALUATE AND COMPARE MODELS ==========
+
+Model comparison table:
+                       Model  Accuracy  Spam Precision  Spam Recall  Spam F1  False Alarms
+        CBOW + Random Forest    0.9747          0.9250       0.8672   0.8952             9
+  CBOW + Logistic Regression    0.9387          0.6946       0.9062   0.7864            51
+TF-IDF + Logistic Regression    0.9767          0.9000       0.9141   0.9070            13
+
+Model 2: CBOW + Logistic Regression
+Rows = Actual, Columns = Predicted
+Labels: ham, spam
+[[849  51]
+ [ 12 116]]
+
+Model 3: TF-IDF + Logistic Regression
+Rows = Actual, Columns = Predicted
+Labels: ham, spam
+[[887  13]
+ [ 11 117]]
+
+========== 8. ANALYZE MISTAKES ==========
+
+Missed spam messages (up to 5):
+1. cmon babe, make me horny, *turn* me on! Txt me your fantasy now babe -) Im hot, sticky and need you now. All replies cost å£1.50. 2 cancel send STOP
+2. I don't know u and u don't know me. Send CHAT to 86688 now and let's find each other! Only 150p/Msg rcvd. HG/Suite342/2Lands/Row/W1J6HL LDN. 18 years or over.
+3. INTERFLORA - åÒIt's not too late to order Interflora flowers for christmas call 0800 505060 to place your order before Midnight tomorrow.
+4. You won't believe it but it's true. It's Incredible Txts! Reply G now to learn truly amazing things that will blow your mind. From O2FWD only 18p/txt
+5. Hi babe its Chloe, how r u? I was smashed on saturday night, it was great! How was your weekend? U been missing me? SP visionsms.com Text stop to stop 150p/text
+
+False alarm messages (up to 5):
+1. This is ur face test ( 1 2 3 4 5 6 7 8 9 <#> ) select any number i will tell ur face astrology.... am waiting. quick reply...
+2. 1) Go to write msg 2) Put on Dictionary mode 3)Cover the screen with hand, 4)Press <#> . 5)Gently remove Ur hand.. Its interesting..:)
+3. Bbq this sat at mine from 6ish. Ur welcome 2 come
+4. Yes:)from last week itself i'm taking live call.
+5. Please attend the phone:)
+
+========== 9. INSPECT THE EFFECT OF AVERAGING ==========
+Message one: free win call
+Message two: call win free
+
+First mean vector:
+[ 1.1895328   1.1862627   0.377082   -0.2881829   0.6181018   0.61555517
+ -0.02692384  0.0358343   0.40595207 -0.6801255  -1.6874741  -0.57407427
+ -0.68765146 -0.6679158  -0.9423744  -0.03867687  0.14501001  0.1724602
+ -0.7356322   0.2581719  -0.2531065  -0.17397253  0.6575764  -0.4150896
+  1.016057   -0.56450576 -1.1641484   0.30338266 -0.15345807  0.14466816
+ -0.48276153 -0.5957377   1.0235661   1.2853327   0.07438815  1.2425116
+  0.2550964   0.68393236 -1.0347687  -0.6647535  -1.5491238   0.791763
+ -1.2195044  -0.13821755  0.8229122   0.26327398  0.58199316  0.8927062
+  0.6417102   0.25005856]
+
+Second mean vector:
+[ 1.1895328   1.1862627   0.37708202 -0.28818288  0.6181018   0.61555517
+ -0.02692384  0.0358343   0.40595207 -0.6801255  -1.6874739  -0.5740743
+ -0.68765146 -0.6679158  -0.9423744  -0.03867687  0.14501001  0.1724602
+ -0.73563224  0.2581719  -0.2531065  -0.17397253  0.6575764  -0.4150896
+  1.016057   -0.56450576 -1.1641484   0.30338272 -0.15345806  0.14466816
+ -0.4827615  -0.5957377   1.0235661   1.2853327   0.07438815  1.2425116
+  0.2550964   0.68393236 -1.0347687  -0.6647535  -1.5491238   0.791763
+ -1.2195045  -0.13821755  0.82291216  0.26327398  0.58199316  0.8927062
+  0.6417102   0.25005856]
+
+Do the mean vectors match? True
+
+========== 10. PREDICT NEW MESSAGES ==========
+
+Message: Hey are we still meeting for lunch today
+Predicted label: ham
+
+Message: Please call me when you reach home
+Predicted label: ham
+
+Message: Congratulations you have won a free prize claim now
+Predicted label: spam
+
+Message: URGENT claim your cash reward by texting WIN
+Predicted label: spam
+
+Message: Can you send me the meeting notes
+Predicted label: ham
+
+========== ASSIGNMENT 5 PRACTICAL COMPLETED ==========

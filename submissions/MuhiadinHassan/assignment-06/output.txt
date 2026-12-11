@@ -1,0 +1,20 @@
+========================================================================
+ASSIGNMENT 6 | PART B | HOTEL REVIEW EXPLORATION AND CLEANING
+========================================================================
+
+[1] Initial data exploration
+Rows: 515,738
+Missing values by column: {'Hotel_Address': 0, 'Additional_Number_of_Scoring': 0, 'Review_Date': 0, 'Average_Score': 0, 'Hotel_Name': 0, 'Reviewer_Nationality': 523, 'Negative_Review': 849, 'Review_Total_Negative_Word_Counts': 0, 'Total_Number_of_Reviews': 0, 'Positive_Review': 183, 'Review_Total_Positive_Word_Counts': 0, 'Total_Number_of_Reviews_Reviewer_Has_Given': 0, 'Reviewer_Score': 0, 'Tags': 0, 'days_since_review': 0, 'lat': 0, 'lng': 0}
+'No Negative' placeholders: 127,890
+'No Positive' placeholders: 35,946
+Reviewer_Score count: 515,738; distinct values: 37
+Reviewer_Score summary: min=2.50, mean=8.3951, median=8.80, max=10.00
+
+[2] Cleaning steps
+After removing rows where both fields are placeholders: 515,611
+After joining text, normalizing whitespace, and removing empty reviews: 515,501
+After removing duplicate review/score rows: 503,218
+Saved cleaned data: dataset\clean_hotel_reviews_practice.csv
+
+REGRESSION RUN NOTE
+The regression script is complete, but its full five-model run on 503,218 cleaned reviews did not finish within this environment's practical runtime. Run 'python regression_practice.py >> output.txt' from the assignment folder to append the full metrics and diagnostics. The script reuses the fitted TF-IDF matrix for models 1–4 to avoid redundant vectorization.

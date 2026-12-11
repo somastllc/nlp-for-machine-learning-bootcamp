@@ -1,0 +1,263 @@
+
+======================================================================
+TASK 1 - EXPLORE THE RAW DATA
+======================================================================
+Number of rows    : 29631
+Columns           : ['Negative_Review', 'Positive_Review', 'Reviewer_Score']
+
+Missing values per column:
+Negative_Review    0
+Positive_Review    0
+Reviewer_Score     0
+
+'No Negative' placeholders : 29631
+'No Positive' placeholders : 0
+
+Summary of Reviewer_Score:
+count    29631.000000
+mean         8.371142
+std          1.650141
+min          2.500000
+25%          7.500000
+50%          8.800000
+75%          9.600000
+max         10.000000
+
+Number of different score values : 36
+Mean score                       : 8.3711
+Lowest / highest score           : 2.5 / 10.0
+
+======================================================================
+TASK 2 - CLEAN THE REVIEWS (rows after each step)
+======================================================================
+Start                                   :  29631 rows
+After removing placeholders             :  29631 rows
+After joining positive + negative       :  29631 rows
+After normalising whitespace            :  29631 rows
+After removing empty reviews            :  29631 rows
+After removing duplicates               :  29631 rows
+
+Saved 29631 cleaned reviews to sample_data/clean_hotel_reviews.csv
+
+First 3 cleaned reviews:
+  [10.0] Everything was good the rooms were slightly lacking in sound proofing so when the cleaners were cleaning next door rooms I can hear it fairly clearly
+  [10.0] Staff very helpful and attentive Key card did not work well
+  [9.6] Staff were always cheerful and seemed happy with their work Room was excellent very modern bed very comfortable rain shower brilliant External noise w
+
+======================================================================
+TASK 2 - LOAD CLEAN DATA AND SPLIT (test_size=0.2, random_state=7)
+======================================================================
+All reviews   :  29631  mean score = 8.3711
+Training set  :  23704  mean score = 8.3581
+Test set      :   5927  mean score = 8.4231
+No stratify: the target is a continuous number (36 distinct values), so there
+are no classes to balance; a random split of this size keeps the score
+distribution almost identical, as the means above show.
+
+======================================================================
+TASK 3 - BASELINES (statistics taken from the TRAINING set only)
+======================================================================
+Mean baseline    predicts 8.358 -> test MAE = 1.3080, RMSE = 1.6224, R2 = -0.0016
+Median baseline  predicts 8.800 -> test MAE = 1.2376, RMSE = 1.6644, R2 = -0.0540
+
+Lower MAE: Median baseline (MAE 1.2376)
+Training mean = 8.358, training median = 8.800
+Scores are skewed to the high end (a few low scores pull the mean down).
+
+======================================================================
+TASK 4 - FIVE PIPELINES (same split)
+======================================================================
+
+1. TF-IDF + LinearRegression
+  number of TF-IDF features : 16494
+  training MAE              : 0.4638
+  test MAE                  : 1.3979
+  test RMSE                 : 2.1087
+  test R2                   : -0.6919
+
+2. TF-IDF + Ridge(alpha=0.1)
+  number of TF-IDF features : 16494
+  training MAE              : 0.6160
+  test MAE                  : 0.9807
+  test RMSE                 : 1.2942
+  test R2                   : 0.3627
+
+3. TF-IDF + Ridge(alpha=1)
+  number of TF-IDF features : 16494
+  training MAE              : 0.7760
+  test MAE                  : 0.9218
+  test RMSE                 : 1.2092
+  test R2                   : 0.4437
+
+4. TF-IDF + Ridge(alpha=10)
+  number of TF-IDF features : 16494
+  training MAE              : 0.9178
+  test MAE                  : 0.9407
+  test RMSE                 : 1.2235
+  test R2                   : 0.4304
+
+5. TF-IDF(stop_words) + Ridge(alpha=1)
+  number of TF-IDF features : 16200
+  training MAE              : 0.7791
+  test MAE                  : 0.9424
+  test RMSE                 : 1.2392
+  test R2                   : 0.4157
+
+======================================================================
+TASK 5 - COMPARISON TABLE
+======================================================================
+                                        Train MAE  Test MAE  Test RMSE  Test R2  Gap (test-train MAE)
+Model                                                                                                
+1. TF-IDF + LinearRegression               0.4638    1.3979     2.1087  -0.6919                0.9340
+2. TF-IDF + Ridge(alpha=0.1)               0.6160    0.9807     1.2942   0.3627                0.3647
+3. TF-IDF + Ridge(alpha=1)                 0.7760    0.9218     1.2092   0.4437                0.1458
+4. TF-IDF + Ridge(alpha=10)                0.9178    0.9407     1.2235   0.4304                0.0229
+5. TF-IDF(stop_words) + Ridge(alpha=1)     0.7791    0.9424     1.2392   0.4157                0.1633
+Baseline: mean                                NaN    1.3080     1.6224  -0.0016                   NaN
+Baseline: median                              NaN    1.2376     1.6644  -0.0540                   NaN
+
+Model with the largest train/test gap : 1. TF-IDF + LinearRegression
+Model with the lowest test MAE        : 3. TF-IDF + Ridge(alpha=1)
+
+Proper way to choose alpha: cross-validation on the TRAINING set only
+(5 folds; the test set is not touched). Mean CV MAE, lower is better:
+  alpha = 0.1   CV MAE = 1.0129  (std 0.0154)
+  alpha = 1     CV MAE = 0.9390  (std 0.0148)
+  alpha = 10    CV MAE = 0.9660  (std 0.0149)
+
+======================================================================
+TASK 6 - METRICS BY HAND (first five test reviews, model 3)
+======================================================================
+ #   true    pred   error  |error|  error^2
+ 1  10.00   9.818  -0.182    0.182    0.033
+ 2   8.80   8.877   0.077    0.077    0.006
+ 3   6.30   7.985   1.685    1.685    2.838
+ 4  10.00  10.057   0.057    0.057    0.003
+ 5   7.90   7.890  -0.010    0.010    0.000
+
+MAE  = (0.182 + 0.077 + 1.685 + 0.057 + 0.010) / 5 = 2.010 / 5 = 0.4020
+MSE  = (0.033 + 0.006 + 2.838 + 0.003 + 0.000) / 5 = 2.881 / 5 = 0.5761
+RMSE = sqrt(0.5761) = 0.7590
+
+sklearn mean_absolute_error      = 0.4020  (match: True)
+sklearn root_mean_squared_error  = 0.7590  (match: True)
+
+======================================================================
+TASK 7 - CLIP PREDICTIONS TO THE SCALE 2.5-10 (model 3)
+======================================================================
+Lowest  test prediction : 4.062
+Highest test prediction : 11.272
+Predictions below 2.5   : 0
+Predictions above 10    : 307
+Before clipping: MAE = 0.9218, RMSE = 1.2092, R2 = 0.4437, within 1 point = 63.5%
+After clipping : MAE = 0.9066, RMSE = 1.2030, R2 = 0.4493, within 1 point = 63.8%
+
+======================================================================
+TASK 8 - NEGATION: MODEL 3 vs MODEL 5 (stop_words='english')
+======================================================================
+  'not' in sklearn English stop-word list: True
+  'no' in sklearn English stop-word list: True
+  'never' in sklearn English stop-word list: True
+  'nor' in sklearn English stop-word list: True
+  'n't' in sklearn English stop-word list: False
+  'nothing' in sklearn English stop-word list: True
+  'good' in sklearn English stop-word list: False
+  'bad' in sklearn English stop-word list: False
+  'very' in sklearn English stop-word list: True
+
+review                                                          model 3  model 5
+the breakfast was not good                                         6.87     8.78
+the room was not clean and the staff were not helpful              6.68     9.01
+I would never stay here again, the location is not great           7.26     9.23
+the breakfast was good                                             8.74     8.78
+the room was clean and the staff were helpful                      8.92     9.01
+I would stay here again, the location is great                     9.29     9.23
+
+Features each model actually sees for 'the breakfast was not good':
+  model 3 (kept in vocabulary): ['the', 'breakfast', 'was', 'not', 'good']
+  model 5 (kept in vocabulary): ['breakfast', 'good']
+
+======================================================================
+TASK 9 - WHAT MODEL 3 LEARNED
+======================================================================
+10 most NEGATIVE weights:
+  worst                       -5.271
+  rude                        -4.916
+  dirty                       -4.270
+  refund                      -4.124
+  filthy                      -4.026
+  terrible                    -3.952
+  horrible                    -3.866
+  not                         -3.523
+  unhelpful                   -3.476
+  poor                        -3.238
+
+10 most POSITIVE weights:
+  applicable                   2.022
+  fault                        1.920
+  seeing                       1.882
+  amazing                      1.850
+  arranged                     1.830
+  best                         1.743
+  perfect                      1.729
+  sure                         1.729
+  excellent                    1.701
+  holiday                      1.691
+
+Intercept: 8.430
+
+Surprising word chosen: 'applicable' (weight 2.022)
+Training reviews containing it: 16, their mean score = 9.875 (training mean 8.358)
+Three training reviews containing it:
+  [9.6] Location staff room upgrade on arrival Not applicable
+  [10.0] Absolutely everything you need for a memorable experience The staff are friendly and helpful the service outstanding from doorman to concierge front desk to housekeeping Breakfast was a feast rooms beautifully furnished Excellant location Not applicable see...
+  [9.6] Very close to all amenities Not applicable as a very good experience
+
+======================================================================
+TASK 10 - ERROR ANALYSIS (clipped model 3 predictions)
+======================================================================
+Average prediction by true score band (true score rounded):
+         n  mean_true  mean_pred  mean_error
+Band                                        
+2       26      2.500      6.540       4.040
+3       56      3.157      6.317       3.160
+4       88      4.036      6.542       2.505
+5      282      5.084      6.825       1.742
+6      292      6.048      7.201       1.154
+7      493      6.912      7.539       0.627
+8     1256      7.922      8.152       0.230
+9     1272      9.028      8.610      -0.418
+10    2162      9.846      9.079      -0.766
+
+5 biggest OVERESTIMATES (prediction far above the true score):
+  true 2.5 | pred 10.00 | Great location lovely buzz and atmosphere on saturday evening Loved the club in the hotel and the spa as a relaxing day on the sunday Staff were really helpful and friendly couldn t fault it
+  true 2.5 | pred 9.30 | Nothing Everything
+  true 2.9 | pred 9.41 | Nithing Everything
+  true 2.5 | pred 8.65 | Nothing
+  true 2.5 | pred 8.65 | Nothing Avrything
+
+5 biggest UNDERESTIMATES (prediction far below the true score):
+  true 10.0 | pred 6.23 | The bed was comfortable and everything was to perfection The maid tried to just walk into the room in the morning without knocking which I found to be rude and unprofessional
+  true 10.0 | pred 6.47 | Everything is perfect I paid 100euros as a deposit using my credit card I have checked out for 4 days but I still not receive the deposit back to my account yet
+  true 10.0 | pred 6.53 | Very nice hotel and staff Stains on carpet in room 16
+  true 9.6 | pred 6.23 | Good location High quality fittings bedding furniture Room size good for London Rooms match web site photos Highly recommend safe in wardrobe to low down and no light in wardrobe
+  true 9.2 | pred 5.88 | Very comfy bed and linens All nice n clean Good room facilities Free wifi Woken in early hours by wailing of the plumbing from room above next door Horrible noise and ruined my attempt to catch up on a precious bit of sleep Gav...
+
+======================================================================
+TASK 11 - FIVE NEW REVIEWS (model 3, clipped)
+======================================================================
+[positive] predicted score = 10.00
+    Wonderful stay. The staff were friendly and helpful, the room was spotless and the bed
+    was very comfortable. Breakfast was excellent and the location is perfect.
+[positive] predicted score = 9.90
+    Lovely hotel with a great view of the harbour. Check in was quick and the receptionist
+    gave us useful tips for the city. We would definitely come back.
+[negative] predicted score = 2.89
+    Terrible experience. The room was dirty and smelled of smoke, the air conditioning was
+    broken and the staff were rude when we complained.
+[negative] predicted score = 3.53
+    Noisy, overpriced and tired. The bathroom was filthy and the wifi did not work at all.
+    Never again.
+[mixed   ] predicted score = 6.77
+    The location and the staff were fantastic but the room was tiny and the street noise
+    kept us awake all night. Breakfast was average.

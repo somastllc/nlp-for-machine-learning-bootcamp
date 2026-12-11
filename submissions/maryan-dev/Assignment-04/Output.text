@@ -1,0 +1,250 @@
+#data_processing_practice 
+1. INITIAL DATASET
+============================================================
+Shape: (5582, 2)
+Columns: ['label', 'text']
+  label                                               text
+0   ham         Watching tv lor. Nice one then i like lor.
+1   ham                        I want to go to perumbavoor
+2   ham  Its not the same here. Still looking for a job...
+3   ham  Hi frnd, which is best way to avoid missunders...
+4   ham  Ok i will tell her to stay out. Yeah its been ...
+
+============================================================
+2. DATA QUALITY
+============================================================
+Empty messages: 20
+Duplicate messages: 441
+Label counts:
+label
+ham     4832
+spam     747
+ham.       3
+Name: count, dtype: int64
+
+============================================================
+3. CLEAN DATASET
+============================================================
+Final shape: (5137, 2)
+Missing values: 0
+Duplicates: 0
+Labels:
+label
+ham     4495
+spam     642
+Name: count, dtype: int64
+Spam percentage: 12.5 %
+
+
+
+#classification_practice 
+1. DATASET INFORMATION
+============================================================
+Shape: (5140, 2)
+Columns: ['label', 'text']
+Missing text: 0
+Duplicate text: 0
+
+Label counts:
+label
+ham     4498
+spam     642
+Name: count, dtype: int64
+
+Spam percentage: 12.49 %
+
+============================================================
+2. TRAIN / TEST SPLIT
+============================================================
+Training rows: 4112
+Testing rows: 1028
+Training spam share: 12.5 %
+Testing spam share: 12.45 %
+
+============================================================
+3. CLASSIFICATION REPORTS
+============================================================
+
+ Model 1 - Count + NB
+              precision    recall  f1-score   support
+
+         ham       0.99      1.00      0.99       900
+        spam       0.97      0.91      0.94       128
+
+    accuracy                           0.99      1028
+   macro avg       0.98      0.95      0.97      1028
+weighted avg       0.99      0.99      0.99      1028
+
+
+ Model 2 - TFIDF + NB
+              precision    recall  f1-score   support
+
+         ham       0.95      1.00      0.98       900
+        spam       1.00      0.65      0.79       128
+
+    accuracy                           0.96      1028
+   macro avg       0.98      0.82      0.88      1028
+weighted avg       0.96      0.96      0.95      1028
+
+
+ Model 3 - TFIDF + Logistic
+              precision    recall  f1-score   support
+
+         ham       0.96      1.00      0.98       900
+        spam       0.99      0.73      0.84       128
+
+    accuracy                           0.96      1028
+   macro avg       0.98      0.86      0.91      1028
+weighted avg       0.97      0.96      0.96      1028
+
+
+ Model 4 - Balanced Logistic
+              precision    recall  f1-score   support
+
+         ham       0.99      0.99      0.99       900
+        spam       0.92      0.93      0.92       128
+
+    accuracy                           0.98      1028
+   macro avg       0.95      0.96      0.96      1028
+weighted avg       0.98      0.98      0.98      1028
+
+
+ Model 5 - Stopwords + Balanced
+              precision    recall  f1-score   support
+
+         ham       0.99      0.99      0.99       900
+        spam       0.91      0.91      0.91       128
+
+    accuracy                           0.98      1028
+   macro avg       0.95      0.95      0.95      1028
+weighted avg       0.98      0.98      0.98      1028
+
+
+============================================================
+4. MODEL COMPARISON
+============================================================
+                                Accuracy  Spam Precision  Spam Recall  Spam F1
+Model 1 - Count + NB               0.985           0.975        0.906    0.939
+Model 2 - TFIDF + NB               0.956           1.000        0.648    0.787
+Model 3 - TFIDF + Logistic         0.965           0.989        0.727    0.838
+Model 4 - Balanced Logistic        0.981           0.915        0.930    0.922
+Model 5 - Stopwords + Balanced     0.979           0.914        0.914    0.914
+
+============================================================
+5. CONFUSION MATRIX - MODEL 3
+============================================================
+[[899   1]
+ [ 35  93]]
+TN: 899
+FP: 1
+FN: 35
+TP: 93
+
+============================================================
+6. CONFUSION MATRIX - MODEL 4
+============================================================
+[[889  11]
+ [  9 119]]
+TN: 889
+FP: 11
+FN: 9
+TP: 119
+
+============================================================
+7. MANUAL CALCULATIONS - MODEL 4
+============================================================
+Precision = TP / (TP + FP)
+Precision = 119 / (119 + 11) = 0.9154
+
+Recall = TP / (TP + FN)
+Recall = 119 / (119 + 9) = 0.9297
+
+F1 = 2 * (Precision * Recall) / (Precision + Recall)
+F1 = 0.9225
+
+Compare with sklearn:
+Precision: 0.9153846153846154
+Recall: 0.9296875
+F1: 0.9224806201550387
+
+============================================================
+8. MODEL 3 VS MODEL 4
+============================================================
+Additional spam caught: 26
+Additional false alarms: 10
+Model 3 missed spam: 35
+Model 4 missed spam: 9
+Model 3 false alarms: 1
+Model 4 false alarms: 11
+
+============================================================
+9. FEATURE WEIGHTS - MODEL 4
+============================================================
+
+Top 10 spam words:
+ word   weight
+ call 4.978424
+  txt 4.789510
+ text 3.760273
+   uk 3.368676
+reply 3.352440
+  www 3.327917
+ free 3.250509
+ stop 3.199140
+ 150p 3.163484
+claim 3.099032
+
+Top 10 ham words:
+word    weight
+  me -2.974588
+  my -2.503851
+  ok -2.071776
+that -2.028317
+  it -1.941524
+  am -1.690467
+come -1.621486
+ can -1.575944
+ but -1.570390
+  da -1.540294
+
+============================================================
+10. ERROR ANALYSIS
+============================================================
+
+Five missed spam messages:
+- Goal! Arsenal 4 (Henry, 7 v Liverpool 2 Henry scores with a simple shot from 6 yards from a pass by Bergkamp to give Arsenal a 2 goal margin after 78 mins.
+- http//tms. widelive.com/index. wml?id=820554ad0a1705572711&first=trueåÁC C RingtoneåÁ
+- In The Simpsons Movie released in July 2007 name the band that died at the start of the film? A-Green Day, B-Blue Day, C-Red Day. (Send A, B or C)
+- ASKED 3MOBILE IF 0870 CHATLINES INCLU IN FREE MINS. INDIA CUST SERVs SED YES. L8ER GOT MEGA BILL. 3 DONT GIV A SHIT. BAILIFF DUE IN DAYS. I O å£250 3 WANT å£800
+- You will be receiving this week's Triple Echo ringtone shortly. Enjoy it!
+
+Five false alarms:
+- Have you heard from this week?
+- Your account has been refilled successfully by INR <DECIMAL> . Your KeralaCircle prepaid account balance is Rs <DECIMAL> . Your Transaction ID is KR <#> .
+- \Hi missed your Call and my mumHas beendropping red wine all over theplace! what is your adress?\""
+- Host-based IDPS for linux systems.
+- Why didn't u call on your lunch?
+
+============================================================
+11. NEW MESSAGE PREDICTIONS
+============================================================
+
+Message: Congratulations! You won a free prize. Call now!
+Prediction: spam
+Spam probability: 0.973
+
+Message: URGENT! Claim your cash reward today.
+Prediction: spam
+Spam probability: 0.906
+
+Message: You have been selected for a free gift. Reply now.
+Prediction: spam
+Spam probability: 0.947
+
+Message: Hi, are we meeting at the library today?
+Prediction: ham
+Spam probability: 0.07
+
+Message: Please send me the notes after class.
+Prediction: ham
+Spam probability: 0.157

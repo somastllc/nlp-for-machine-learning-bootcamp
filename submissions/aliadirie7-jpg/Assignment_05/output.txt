@@ -1,0 +1,122 @@
+﻿Dataset loaded successfully!
+Dataset shape: (5169, 2)
+
+Training samples: 4135
+Testing samples: 1034
+
+Training class distribution:
+label
+ham     3613
+spam     522
+Name: count, dtype: int64
+
+Testing class distribution:
+label
+ham     903
+spam    131
+Name: count, dtype: int64
+
+Tokenization completed!
+
+Original message:
+As in missionary hook up, doggy hook up, standing...|
+
+Tokenized message:
+['as', 'in', 'missionary', 'hook', 'up', ',', 'doggy', 'hook', 'up', ',', 'standing', '...', '|']
+
+Word2Vec training completed!
+CBOW vocabulary size: 3430
+Skip-gram vocabulary size: 3430
+CBOW vector shape: (50,)
+
+Most similar words to 'free':
+flag 0.8996384739875793
+orange 0.8669284582138062
+mobileupd8 0.8633437752723694
+bluetooth 0.8603798747062683
+rental 0.8551274538040161
+
+Cosine similarity between 'free' and 'call':
+0.6028902
+
+Message vectorization completed!
+Training vectors shape: (4135, 50)
+Testing vectors shape: (1034, 50)
+
+CBOW classification models trained successfully!
+
+===== CBOW + Logistic Regression =====
+Accuracy: 0.9680851063829787
+              precision    recall  f1-score   support
+
+         ham       0.98      0.99      0.98       903
+        spam       0.91      0.83      0.87       131
+
+    accuracy                           0.97      1034
+   macro avg       0.94      0.91      0.93      1034
+weighted avg       0.97      0.97      0.97      1034
+
+
+===== CBOW + Random Forest =====
+Accuracy: 0.9738878143133463
+              precision    recall  f1-score   support
+
+         ham       0.98      1.00      0.99       903
+        spam       0.96      0.82      0.89       131
+
+    accuracy                           0.97      1034
+   macro avg       0.97      0.91      0.94      1034
+weighted avg       0.97      0.97      0.97      1034
+
+
+===== TF-IDF + Logistic Regression =====
+Accuracy: 0.9593810444874274
+              precision    recall  f1-score   support
+
+         ham       0.96      1.00      0.98       903
+        spam       0.98      0.69      0.81       131
+
+    accuracy                           0.96      1034
+   macro avg       0.97      0.85      0.89      1034
+weighted avg       0.96      0.96      0.96      1034
+
+
+===== CONFUSION MATRIX =====
+[[899   4]
+ [ 23 108]]
+
+===== INCORRECT PREDICTIONS =====
+                                                                                                                                                          Message Actual Predicted
+                                                                                         Are you unique enough? Find out from 30th August. www.areyouunique.co.uk   spam       ham
+        Not heard from U4 a while. Call me now am here all night with just my knickers on. Make me beg for it like U did last time 01223585236 XX Luv Nikiyu4.net   spam       ham
+                                                                                 Did you hear about the new \Divorce Barbie\"? It comes with all of Ken's stuff!"   spam       ham
+Hi its LUCY Hubby at meetins all day Fri & I will B alone at hotel U fancy cumin over? Pls leave msg 2day 09099726395 Lucy x Callsσú1/minMobsmoreLKPOBOX177HP51FL   spam       ham
+     Bored of speed dating? Try SPEEDCHAT, txt SPEEDCHAT to 80155, if you don't like em txt SWAP and get a new chatter! Chat80155 POBox36504W45WQ 150p/msg rcd 16   spam       ham
+         Babe: U want me dont u baby! Im nasty and have a thing 4 filthyguys. Fancy a rude time with a sexy bitch. How about we go slo n hard! Txt XXX SLO(4msgs)   spam       ham
+                                                                                                                                Unlimited texts. Limited minutes.    ham      spam
+                                                                                                                                        Please attend the phone:)    ham      spam
+                        Hi this is Amy, we will be sending you a free phone number in a couple of days, which will give you an access to all the adult parties...   spam       ham
+Am new 2 club & dont fink we met yet Will B gr8 2 C U Please leave msg 2day wiv ur area 09099726553 reply promised CARLIE x Callsσú1/minMobsmore LKPOBOX177HP51FL   spam       ham
+
+Total incorrect predictions: 27
+
+===== AVERAGING ORDER TEST =====
+Are the vectors equal? True
+
+===== FIVE NEW SMS PREDICTIONS =====
+Message: Hey, are we meeting for lunch today?
+Prediction: ham
+--------------------------------------------------
+Message: Congratulations! You won a free prize. Call now!
+Prediction: spam
+--------------------------------------------------
+Message: Can you send me the class notes?
+Prediction: ham
+--------------------------------------------------
+Message: URGENT! You have won cash. Claim your reward now!
+Prediction: spam
+--------------------------------------------------
+Message: I will call you when I arrive.
+Prediction: ham
+
+--------------------------------------------------

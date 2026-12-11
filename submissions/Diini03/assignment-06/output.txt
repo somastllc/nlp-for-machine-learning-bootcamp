@@ -1,0 +1,181 @@
+
+=== 1) EXPLORE THE RAW DATA ===
+Rows: 30000 | Columns: ['Positive_Review', 'Negative_Review', 'Reviewer_Score']
+Missing values:
+Positive_Review    0
+Negative_Review    0
+Reviewer_Score     0
+No Positive placeholders: 2262
+No Negative placeholders: 7914
+Reviewer_Score summary:
+count    30000.000
+mean         8.382
+std          1.650
+min          2.500
+25%          7.500
+50%          8.800
+75%          9.600
+max         10.000
+Different score values: 36
+Mean score: 8.382
+Lowest and highest score: 2.5 10.0
+
+=== 2) CLEAN THE REVIEWS ===
+Rows at the start: 30000
+After dropping rows with missing values: 30000
+Placeholders removed: positive text emptied in 2272 rows, negative text emptied in 7965 rows
+After joining positive and negative text into one review: 30000
+After normalizing whitespace: 30000
+After removing empty reviews: 29983 (removed 17 )
+After removing duplicate reviews: 29379 (removed 604 )
+
+=== 3) FINAL SNAPSHOT AND SAVE ===
+Rows: 29379
+Mean score: 8.371
+Median score: 8.8
+Median words per review: 21.0
+Example review: Everything was good the rooms were slightly lacking in sound proofing so when the cleaners were cleaning next door rooms I can hear it fairly clearly | score: 10.0
+Saved dataset/clean_hotel_reviews_practice.csv
+
+=== 2) LOAD THE CLEAN DATA AND SPLIT ===
+Cleaned reviews: 29379 | Columns: ['review', 'score']
+Missing values: 0 | Duplicate reviews: 0
+Settings: test_size = 0.2 | random_state = 7 | no stratify
+Training reviews: 23503 | mean score: 8.368
+Test reviews:     5876 | mean score: 8.382
+
+=== 3) BASELINES ===
+Training mean:   8.368 | test MAE: 1.315 | test RMSE: 1.645 | test R2: -0.0
+Training median: 8.8 | test MAE: 1.257 | test RMSE: 1.697 | test R2: -0.065
+Lower MAE: median
+Lower RMSE: mean
+Skew check: mean 8.368 is below median 8.8 -> True
+
+=== 4) FIVE PIPELINES ===
+1) TF IDF + LinearRegression | features: 61286 | train MAE: 0.03 | test MAE: 2.003 | test RMSE: 2.6 | test R2: -1.5
+2) TF IDF + Ridge alpha=0.1 | features: 61286 | train MAE: 0.264 | test MAE: 1.007 | test RMSE: 1.305 | test R2: 0.37
+3) TF IDF + Ridge alpha=1 | features: 61286 | train MAE: 0.6 | test MAE: 0.897 | test RMSE: 1.177 | test R2: 0.488
+4) TF IDF + Ridge alpha=10 | features: 61286 | train MAE: 0.89 | test MAE: 0.943 | test RMSE: 1.232 | test R2: 0.439
+5) TF IDF stop words + Ridge alpha=1 | features: 41349 | train MAE: 0.633 | test MAE: 0.93 | test RMSE: 1.22 | test R2: 0.45
+Number of training reviews: 23503 | number of features in model 1: 61286
+
+=== 5) COMPARISON TABLE ===
+                                      Train MAE  Test MAE  Test RMSE  Test R2  Gap (test MAE minus train MAE)
+1) TF IDF + LinearRegression              0.030     2.003      2.600   -1.500                           1.973
+2) TF IDF + Ridge alpha=0.1               0.264     1.007      1.305    0.370                           0.743
+3) TF IDF + Ridge alpha=1                 0.600     0.897      1.177    0.488                           0.297
+4) TF IDF + Ridge alpha=10                0.890     0.943      1.232    0.439                           0.053
+5) TF IDF stop words + Ridge alpha=1      0.633     0.930      1.220    0.450                           0.297
+Baseline mean:   test MAE 1.315 | RMSE 1.645 | R2 -0.0
+Baseline median: test MAE 1.257 | RMSE 1.697 | R2 -0.065
+Model with the largest gap: 1) TF IDF + LinearRegression
+Model with the lowest test MAE: 3) TF IDF + Ridge alpha=1
+Gaps for alpha 0.1, 1 and 10: [0.743, 0.297, 0.053]
+
+=== 6) METRICS BY HAND FOR MODEL 3 ON THE FIRST FIVE TEST REVIEWS ===
+Review 1 | true: 8.8 | predicted: 8.459 | error (pred minus true): -0.341 | absolute error: 0.341 | squared error: 0.116
+Review 2 | true: 9.6 | predicted: 8.806 | error (pred minus true): -0.794 | absolute error: 0.794 | squared error: 0.63
+Review 3 | true: 2.9 | predicted: 5.719 | error (pred minus true): 2.819 | absolute error: 2.819 | squared error: 7.947
+Review 4 | true: 9.6 | predicted: 9.243 | error (pred minus true): -0.357 | absolute error: 0.357 | squared error: 0.127
+Review 5 | true: 7.1 | predicted: 9.55 | error (pred minus true): 2.45 | absolute error: 2.45 | squared error: 6.001
+MAE  = (sum of absolute errors) / 5 = 6.76 / 5 = 1.3519
+RMSE = square root of ((sum of squared errors) / 5) = square root of 14.821 / 5 = 1.7217
+sklearn MAE:  1.3519
+sklearn RMSE: 1.7217
+Matches sklearn: True
+
+=== 7) CLIP THE PREDICTIONS OF MODEL 3 ===
+Lowest test prediction:  1.747
+Highest test prediction: 11.6
+Predictions below 2.5 : 1 | above 10.0 : 302
+Before clipping | MAE: 0.8971 | RMSE: 1.1765 | R2: 0.4881 | within 1 point: 64.77 %
+After clipping  | MAE: 0.8835 | RMSE: 1.1703 | R2: 0.4936 | within 1 point: 65.11 %
+
+=== 8) NEGATION: MODEL 3 AGAINST MODEL 5 ===
+Test MAE of model 3: 0.897 | model 5: 0.93
+Features in model 3: 61286 | in model 5: 41349
+'not' in the English stop word list: True
+'not' as a feature in model 3: True | in model 5: False
+'not good' as a feature in model 3: True | in model 5: False
+
+Review: The breakfast was not good
+  Model 3 prediction: 7.04 | model 5 prediction: 8.7
+  Words removed by stop_words english: ['the', 'was', 'not']
+  Words model 5 keeps: ['breakfast', 'good']
+
+Review: The room was not clean
+  Model 3 prediction: 4.85 | model 5 prediction: 8.58
+  Words removed by stop_words english: ['the', 'was', 'not']
+  Words model 5 keeps: ['room', 'clean']
+
+Review: The staff were not friendly and the bed was not comfortable
+  Model 3 prediction: 5.32 | model 5 prediction: 9.23
+  Words removed by stop_words english: ['the', 'were', 'not', 'and', 'the', 'was', 'not']
+  Words model 5 keeps: ['staff', 'friendly', 'bed', 'comfortable']
+
+=== 9) WHAT MODEL 3 LEARNED ===
+Intercept: 8.466
+10 most negative weights:
+   rude               -5.901
+   dirty              -5.582
+   not                -5.148
+   terrible           -5.032
+   worst              -4.775
+   poor               -4.232
+   bad                -3.838
+   nothing everything -3.714
+   broken             -3.601
+   horrible           -3.572
+10 largest positive weights:
+   excellent          3.167
+   amazing            3.134
+   perfect            2.723
+   beautiful          2.691
+   not to             2.677
+   great              2.672
+   fantastic          2.651
+   best               2.52
+   not far            2.474
+   fault              2.425
+
+Surprising word: fault | weight: 2.425
+Training reviews that contain it: 229 | their mean score: 9.159 | mean score of all training reviews: 8.368
+Three training reviews with the word:
+  - score 10.0 | The best nights sleep I have ever had in a hotel Room facilities were fantastic Reception staff kindly upgraded us from a superier room to a studio which made our anniversary trip extra special Could not fault our stay at all Nothing we did not like about this hotel
+  - score 7.9 | Can t fault the hotel everything was clean bed very comfy great size room and bathroom Staff lovely and helpful and breakfast was good too Would stay again Wifi bit annoying kept having to resign in which was annoying but find most European countries have bad wifi
+  - score 8.8 | For the money that I paid in London the quality of the accommodation was exceptional Really great location and lovely room Couldn t fault it for the price Paid for a single room expecting a shoebox but it was a great size
+
+=== 10) ERROR ANALYSIS OF CLIPPED MODEL 3 ===
+Average prediction for each rounded true score:
+      reviews  mean_true  mean_predicted
+band                                    
+2          26       2.50            6.53
+3          56       3.16            5.99
+4         112       4.05            6.40
+5         276       5.05            6.69
+6         315       6.07            7.06
+7         481       6.92            7.50
+8        1279       7.93            8.17
+9        1226       9.03            8.65
+10       2105       9.84            9.09
+
+Five biggest overestimates (predicted minus true):
+  - true 3.8 | predicted 9.76 | Wifi very good All staff in the slow everything
+  - true 3.3 | predicted 9.13 | Nothing Every thing
+  - true 2.5 | predicted 8.13 | Cruel uncompromising booking staff
+  - true 2.5 | predicted 7.99 | Hello 01 01 2017 we stayed in your hotel My name NYCYPORENKO OLEKSANDR for all of your services I paid cash because on this day you have not worked for the terminal and gave an error on the next day But Yesterday 03 01 2017 years I have with your car
+  - true 2.5 | predicted 7.91 | Stayed at London s Hilton four weeks ago free wifi Stayed two weeks ago at Budapest s Hilton free wifi But in Vienna s Hilton you have to pay for internet access Even Starbucks around the corner provide free wifi Unacceptable for a 5star hotel
+
+Five biggest underestimates:
+  - true 9.6 | predicted 4.96 | No regrigerator
+  - true 9.2 | predicted 4.68 | bed sheaths were not clean
+  - true 10.0 | predicted 6.11 | Room dising
+  - true 9.2 | predicted 5.42 | There were dirty food trays outside a lot of rooms
+  - true 10.0 | predicted 6.3 | Great style and service Couldn t get a table for dinner in jugged Hare until 9pm Friday which was no good as we travelled a long time and the phone wasn t answered in the chiswell rooms Not great if these are the hotel eateries Looking slightly worn 
+
+=== 11) NEW REVIEWS WITH CLIPPED MODEL 3 ===
+Positive 1  | predicted score: 10.0 | Lovely hotel, the staff were friendly and the room was spotless. Great breakfast too
+Positive 2  | predicted score: 10.0 | Perfect location next to the station and a very comfortable bed. We will come back
+Negative 1  | predicted score: 3.75 | Dirty room, rude reception and a very noisy night. I would not stay here again
+Negative 2  | predicted score: 5.37 | The air conditioning was broken and nobody fixed it. Terrible value for the price
+Mixed       | predicted score: 7.41 | The location and the staff were wonderful but the room was tiny and the wifi never worked

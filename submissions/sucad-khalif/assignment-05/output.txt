@@ -1,0 +1,135 @@
+SCRIPT OUTPUT
+
+=== 1) EXPLORE AND SPLIT ===
+Total cleaned messages: 5140
+
+Label counts:
+label
+ham     4498
+spam     642
+Name: count, dtype: int64
+
+Training messages: 4112
+Training spam share: 0.125
+
+Testing messages: 1028
+Testing spam share: 0.125
+
+Stratification preserves approximately the same spam and ham proportions in both sets.
+
+=== 2) TOKENIZE ===
+Original message: Claim your FREE prize now!
+Lowercase message: claim your free prize now!
+NLTK tokens: ['claim', 'your', 'free', 'prize', 'now', '!']
+Processed tokens: ['claim', 'your', 'free', 'prize', 'now']
+
+Preprocessing converts text to lowercase
+and removes punctuation-only tokens.
+
+=== 3) TRAIN CBOW AND SKIP-GRAM ===
+CBOW vocabulary size: 3309
+Skip-gram vocabulary size: 3309
+
+Chosen word: free
+CBOW first five coordinates: [ 0.276 -1.139  1.324 -0.641 -0.684]
+Skip-gram first five coordinates: [ 0.672 -0.305  0.085  0.619  0.281]
+
+=== 4) INSPECT THE EMBEDDINGS ===
+
+CBOW nearest neighbors:
+[('tone', 0.9465138912200928), ('87021', 0.944814145565033), ('mins', 0.9427911639213562), ('reply', 0.9344679713249207), ('nokia', 0.9344525933265686)]
+
+Skip-gram nearest neighbors:
+[('unlimited', 0.7221558690071106), ('camcorder', 0.715735673904419), ('100', 0.7147074937820435), ('1st', 0.7115879654884338), ('200', 0.7053660154342651)]
+
+good vs great:
+CBOW cosine similarity: 0.9048
+Skip-gram cosine similarity: 0.6939
+
+free vs win:
+CBOW cosine similarity: 0.889
+Skip-gram cosine similarity: 0.4963
+
+Manual cosine similarity calculation:
+Dot product: 22.4539
+Length of first vector: 5.3777
+Length of second vector: 4.6147
+Manual cosine: 0.9048
+Word2Vec cosine: 0.9048
+Values match: True
+
+=== 5) BUILD MESSAGE VECTORS ===
+Training matrix shape: (4112, 50)
+Testing matrix shape: (1028, 50)
+Test messages with zero vectors: 5
+
+=== 6) TRAIN THREE MODELS ===
+Model 1: Word2Vec + Random Forest trained.
+Trees: 200
+Model 2: Word2Vec + Logistic Regression trained.
+Model 3: TF-IDF + Logistic Regression trained.
+
+=== 7) EVALUATE AND COMPARE ===
+
+Model comparison:
+                                Accuracy  Spam Precision  Spam Recall  Spam F1  False AlarmsWord2Vec + Random Forest           0.974           0.924        0.859    0.891             9Word2Vec + Logistic Regression     0.946           0.717        0.930    0.810            47TF-IDF + Logistic Regression       0.977           0.900        0.914    0.907            13
+Model 2 Confusion Matrix:
+Rows: Actual [spam, ham]
+Columns: Predicted [spam, ham]
+[[119   9]
+ [ 47 853]]
+
+Model 3 Confusion Matrix:
+Rows: Actual [spam, ham]
+Columns: Predicted [spam, ham]
+[[117  11]
+ [ 13 887]]
+
+=== 8) ANALYZE MISTAKES ===
+
+Missed spam messages (up to 5):
+- cmon babe, make me horny, *turn* me on! Txt me your fantasy now babe -) Im hot, sticky and need you now. All replies cost å£1.50. 2 cancel send STOP
+- I don't know u and u don't know me. Send CHAT to 86688 now and let's find each other! Only 150p/Msg rcvd. HG/Suite342/2Lands/Row/W1J6HL LDN. 18 years or over.
+- You won't believe it but it's true. It's Incredible Txts! Reply G now to learn truly amazing things that will blow your mind. From O2FWD only 18p/txt
+- thesmszone.com lets you send free anonymous and masked messages..im sending this message from there..do you see the potential for abuse???
+- Hi babe its Chloe, how r u? I was smashed on saturday night, it was great! How was your weekend? U been missing me? SP visionsms.com Text stop to stop 150p/text
+
+False alarms (up to 5):
+- This is ur face test ( 1 2 3 4 5 6 7 8 9 <#> ) select any number i will tell ur face astrology.... am waiting. quick reply...
+- :)
+- hanks lotsly!
+- 1) Go to write msg 2) Put on Dictionary mode 3)Cover the screen with hand, 4)Press <#> . 5)Gently remove Ur hand.. Its interesting..:)
+- The new deus ex game comin early next yr
+
+=== 9) INSPECT THE EFFECT OF AVERAGING ===
+Message 1: free prize claim
+Message 2: claim prize free
+
+Mean vector 1: [ 0.308 -0.771  1.953 -0.324 -0.617  1.412  0.158  0.745  0.482 -1.404
+ -0.904 -1.384 -0.811  0.217 -0.844  0.47   0.824  1.61  -0.287 -0.59
+  0.497  0.092 -0.38   0.751 -0.734 -2.051 -0.446 -0.394 -0.44   1.089
+  0.437 -1.088  0.639  0.529 -0.127  0.317  2.602  1.034 -0.425 -0.775
+ -0.658  0.58  -2.552 -0.061 -1.229  0.4    0.076  0.895  1.05  -0.486]
+Mean vector 2: [ 0.308 -0.771  1.953 -0.324 -0.617  1.412  0.158  0.745  0.482 -1.404
+ -0.904 -1.384 -0.811  0.217 -0.844  0.47   0.824  1.61  -0.287 -0.59
+  0.497  0.092 -0.38   0.751 -0.734 -2.051 -0.446 -0.394 -0.44   1.089
+  0.437 -1.088  0.639  0.529 -0.127  0.317  2.602  1.034 -0.425 -0.775
+ -0.658  0.58  -2.552 -0.061 -1.229  0.4    0.076  0.895  1.05  -0.486]
+Vectors match: True
+
+=== 10) PREDICT NEW MESSAGES ===
+
+Message: Congratulations! You have won a free prize. Claim now!
+Prediction: spam
+
+Message: URGENT! Call now to receive your cash reward!
+Prediction: spam
+
+Message: You have been selected for a free gift. Reply WIN!
+Prediction: spam
+
+Message: Hey, are we still meeting for lunch today?
+Prediction: ham
+
+Message: I will call you when I arrive home.
+Prediction: ham

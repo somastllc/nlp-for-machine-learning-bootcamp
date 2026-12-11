@@ -1,0 +1,98 @@
+
+=== 1) EXPLORE AND SPLIT ===
+Cleaned messages: 5140
+Label counts:
+label
+spam     642
+ham     4498
+Training split: 4112 messages | spam=514 | ham=3598 | spam share=0.125
+Test split: 1028 messages | spam=128 | ham=900 | spam share=0.125
+
+=== 2) TOKENIZE ===
+Before: K:)all the best:)congrats...
+After:  ['k', 'all', 'the', 'best', 'congrats']
+Rules: lowercase makes case variants identical; NLTK separates punctuation; the regular expression keeps tokens containing letters, digits, or underscores and removes punctuation-only tokens.
+
+=== 3) TRAIN CBOW AND SKIP-GRAM ===
+CBOW vocabulary size: 3559
+CBOW sample word: i
+CBOW first five coordinates: [2.3166000843048096, -0.05829999968409538, 0.61080002784729, 0.828499972820282, 0.6410999894142151]
+Skip-gram vocabulary size: 3559
+Skip-gram sample word: i
+Skip-gram first five coordinates: [0.8709999918937683, 0.18860000371932983, -0.38850000500679016, 0.44110000133514404, -0.011900000274181366]
+
+=== 4) INSPECT THE EMBEDDINGS ===
+CBOW nearest neighbors to free:
+[('tone', 0.9364), ('mins', 0.9325), ('08000407165', 0.9223), ('bluetooth', 0.9188), ('camcorder', 0.9177)]
+Skip-gram nearest neighbors to free:
+[('unlimited', 0.7399), ('1st', 0.7057), ('100', 0.7006), ('no1', 0.7006), ('87131', 0.697)]
+
+Word pair: good / great
+CBOW cosine: 0.873948
+Skip-gram cosine: 0.715547
+
+Word pair: free / win
+CBOW cosine: 0.856391
+Skip-gram cosine: 0.543616
+
+Manual CBOW cosine check for good and great
+Dot product: 18.50813293
+Vector length 1: 5.13784409
+Vector length 2: 4.12188721
+Manual cosine: 0.87394798
+Gensim cosine: 0.87394798
+Absolute difference: 0.000000000000
+
+=== 5) BUILD MESSAGE VECTORS ===
+Training message matrix shape: (4112, 50)
+Test message matrix shape: (1028, 50)
+Test messages represented by all-zero vectors: 5
+
+=== 6) TRAIN THREE CLASSIFIERS ===
+Model 1: mean CBOW + Random Forest (200 trees) — trained
+Model 2: mean CBOW + Logistic Regression — trained
+Model 3: TF-IDF (unigrams+bigrams) + Logistic Regression — trained
+TF-IDF training matrix shape: (4112, 30789)
+TF-IDF test matrix shape: (1028, 30789)
+
+=== 7) EVALUATE AND COMPARE ===
+                                 Accuracy  Spam precision  Spam recall  Spam F1  False alarms
+Model                                                                                        
+Mean CBOW + Random Forest          0.9689          0.9000       0.8438   0.8710            12
+Mean CBOW + Logistic Regression    0.9387          0.6901       0.9219   0.7893            53
+TF-IDF + Logistic Regression       0.9767          0.9000       0.9141   0.9070            13
+
+Model 2 — Mean CBOW + Logistic Regression
+              Predicted: spam  Predicted: ham
+Actual: spam              118              10
+Actual: ham                53             847
+Missed spam (false negatives): 10
+False alarms (ham flagged as spam): 53
+
+Model 3 — TF-IDF + Logistic Regression
+              Predicted: spam  Predicted: ham
+Actual: spam              117              11
+Actual: ham                13             887
+Missed spam (false negatives): 11
+False alarms (ham flagged as spam): 13
+
+=== 8) ANALYZE MISTAKES FOR MODEL 1 ===
+Missed spam messages (actual spam, predicted ham):
+1. cmon babe, make me horny, *turn* me on! Txt me your fantasy now babe -) Im hot, sticky and need you now. All replies cost å£1.50. 2 cancel send STOP
+2. Your free ringtone is waiting to be collected. Simply text the password \MIX\" to 85069 to verify. Get Usher and Britney. FML
+3. I don't know u and u don't know me. Send CHAT to 86688 now and let's find each other! Only 150p/Msg rcvd. HG/Suite342/2Lands/Row/W1J6HL LDN. 18 years or over.
+4. INTERFLORA - åÒIt's not too late to order Interflora flowers for christmas call 0800 505060 to place your order before Midnight tomorrow.
+5. You won't believe it but it's true. It's Incredible Txts! Reply G now to learn truly amazing things that will blow your mind. From O2FWD only 18p/txt
+False alarms (actual ham, predicted spam):
+1. Have you heard from this week?
+2. This is ur face test ( 1 2 3 4 5 6 7 8 9 <#> ) select any number i will tell ur face astrology.... am waiting. quick reply...
+3. :)
+4. hanks lotsly!
+5. 1) Go to write msg 2) Put on Dictionary mode 3)Cover the screen with hand, 4)Press <#> . 5)Gently remove Ur hand.. Its interesting..:)
+
+=== 9) INSPECT THE EFFECT OF AVERAGING ===
+Message A: good free today call now
+Message B: now call today free good
+Mean vector A, first five: [0.03855200111865997, 0.36302998661994934, -9.7999996796716e-05, 0.20886099338531494, -0.15644800662994385]
+Mean vector B, first five: [0.03855200111865997, 0.36302998661994934, -9.7999996796716e-05, 0.20886099338531494, -0.15644800662994385]
+Vectors equal with np.allclose(): True

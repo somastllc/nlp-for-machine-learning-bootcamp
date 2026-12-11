@@ -1,0 +1,151 @@
+
+=== PROCESSING TASK 1: EXPLORE RAW HOTEL REVIEWS ===
+Initial rows: 30000
+Columns: ['Positive_Review', 'Negative_Review', 'Reviewer_Score']
+Missing values by column:
+Positive_Review    0
+Negative_Review    0
+Reviewer_Score     0
+Score summary:
+count    30000.000
+mean         8.382
+std          1.650
+min          2.500
+25%          7.500
+50%          8.800
+75%          9.600
+max         10.000
+Different score values: 36
+Mean score: 8.3817
+No Positive placeholders: 2262
+No Negative placeholders: 7914
+
+=== PROCESSING TASK 2: CLEAN AND SAVE REVIEWS ===
+Before cleaning: 30000
+After removing placeholder text: 30000
+After joining text: 30000
+After normalizing whitespace: 30000
+Rows with spacing changed: 10220
+After dropping empty text: 29983 | removed: 17
+After dropping missing scores: 29983 | removed: 0
+After removing duplicate review text: 29379 | removed: 604
+Clean rows: 29379
+Final mean score: 8.3711
+Saved cleaned file: C:\Users\pc\nlp-for-machine-learning-bootcamp\dataset\clean_hotel_reviews_practice.csv
+
+=== REGRESSION TASK 2: LOAD CLEAN DATA AND SPLIT ===
+Clean rows: 29379
+Train size: 23503 | train mean score: 8.368
+Test size: 5876 | test mean score: 8.382
+test_size=0.2 | random_state=7 | stratify=None (numeric regression target)
+
+=== REGRESSION TASK 3: MEAN AND MEDIAN BASELINES ===
+Mean baseline: always predict 8.368; MAE 1.315; RMSE 1.645
+Median baseline: always predict 8.800; MAE 1.257; RMSE 1.697
+
+=== REGRESSION TASK 4: FIVE TF-IDF + REGRESSION MODELS ===
+Linear Regression: train MAE=0.030, test MAE=2.003, RMSE=2.600, R²=-1.500
+Ridge 0.1: train MAE=0.264, test MAE=1.007, RMSE=1.305, R²=0.370
+Ridge 1: train MAE=0.600, test MAE=0.897, RMSE=1.177, R²=0.488
+Ridge 10: train MAE=0.890, test MAE=0.943, RMSE=1.232, R²=0.439
+Ridge 1 + stopwords: train MAE=0.633, test MAE=0.930, RMSE=1.220, R²=0.450
+
+=== REGRESSION TASK 5: MODEL COMPARISON AND OVERFITTING ===
+Model | Training MAE | Test MAE | Test RMSE | Test R² | Test−train MAE
+Linear Regression | 0.030 | 2.003 | 2.600 | -1.500 | 1.973
+Ridge 0.1 | 0.264 | 1.007 | 1.305 | 0.370 | 0.743
+Ridge 1 | 0.600 | 0.897 | 1.177 | 0.488 | 0.297
+Ridge 10 | 0.890 | 0.943 | 1.232 | 0.439 | 0.053
+Ridge 1 + stopwords | 0.633 | 0.930 | 1.220 | 0.450 | 0.297
+Largest test-training MAE gap: Linear Regression
+IMPORTANT: select alpha using training-fold validation, not the test set.
+
+=== REGRESSION TASK 6: METRICS BY HAND: FIRST FIVE MODEL 3 PREDICTIONS ===
+Row 1: true=8.80000000, predicted=8.45929937, error=0.34070063, |error|=0.34070063, error²=0.11607692
+Row 2: true=9.60000000, predicted=8.80641183, error=0.79358817, |error|=0.79358817, error²=0.62978219
+Row 3: true=2.90000000, predicted=5.71909189, error=-2.81909189, |error|=2.81909189, error²=7.94727910
+Row 4: true=9.60000000, predicted=9.24338438, error=0.35661562, |error|=0.35661562, error²=0.12717470
+Row 5: true=7.10000000, predicted=9.54961598, error=-2.44961598, |error|=2.44961598, error²=6.00061844
+Manual MAE: 1.35192246 | sklearn MAE: 1.35192246
+Manual RMSE: 1.72168123 | sklearn RMSE: 1.72168123
+
+=== REGRESSION TASK 7: CLIP PREDICTIONS TO 2.5–10 ===
+Raw min prediction: 1.747 | Raw max prediction: 11.600
+Clipped MAE: 0.884 | RMSE: 1.170 | R²: 0.494
+Within 1 score point: 65.11 %
+MAE difference (raw − clipped): 0.013540
+
+=== REGRESSION TASK 8: NEGATION: KEEP VS REMOVE STOPWORDS ===
+Stopword list includes not: True
+Stopword list includes no: True
+Stopword list includes never: True
+Model 3 test MAE: 0.897
+Model 5 test MAE: 0.930
+Review: The corridor was not quiet at night and the curtains did not close properly.
+  stopwords kept=7.200, removed=8.036
+Review: The receptionist was not polite, and the bathroom was never warm.
+  stopwords kept=7.051, removed=8.008
+Review: The elevator did not arrive on time and the room was not ready.
+  stopwords kept=7.450, removed=8.560
+
+=== REGRESSION TASK 9: HIGHEST POSITIVE AND NEGATIVE WORD WEIGHTS ===
+Top 10 negative weights:
+  rude: -5.900520
+  dirty: -5.582091
+  not: -5.148405
+  terrible: -5.031943
+  worst: -4.775313
+  poor: -4.232324
+  bad: -3.837535
+  nothing everything: -3.714446
+  broken: -3.600987
+  horrible: -3.572480
+Top 10 positive weights:
+  excellent: 3.166766
+  amazing: 3.133840
+  perfect: 2.723186
+  beautiful: 2.690712
+  not to: 2.677102
+  great: 2.672464
+  fantastic: 2.651013
+  best: 2.519934
+  not far: 2.473550
+  fault: 2.425013
+Chosen feature: perfect | weight: 2.723186
+Training reviews containing this feature (up to 3):
+ - The location is perfect The arabic staff is very rude he dont know how to treat people
+ - Staff were really helpful and room was perfect Front looked a bit shabby with the broken revolving door but don t be put off by this
+ - The room was lovely just a little small spaced However perfect for an overnight stay The location is 30 minutes from the center of London
+
+=== REGRESSION TASK 10: ERROR ANALYSIS ===
+Mean prediction grouped by rounded TRUE score:
+  true band 2: mean predicted 6.533
+  true band 3: mean predicted 5.988
+  true band 4: mean predicted 6.398
+  true band 5: mean predicted 6.694
+  true band 6: mean predicted 7.060
+  true band 7: mean predicted 7.502
+  true band 8: mean predicted 8.175
+  true band 9: mean predicted 8.645
+  true band 10: mean predicted 9.092
+Five largest OVERestimates (predicted > actual):
+  true=3.800, predicted=9.756, error=5.956 | Wifi very good All staff in the slow everything
+  true=3.300, predicted=9.130, error=5.830 | Nothing Every thing
+  true=2.500, predicted=8.127, error=5.627 | Cruel uncompromising booking staff
+  true=2.500, predicted=7.991, error=5.491 | Hello 01 01 2017 we stayed in your hotel My name NYCYPORENKO OLEKSANDR for all of your services I paid cash because on this day you have not worked for the terminal and gave an error on the next day But Yesterday 03 01 2017 years I have with your card the hotel will charge my credit card the amount of 26 60 euros I demand to explain to me the reason for this transaction and get my money back immediately Otherwise I will be forced through your bank to contact your bank and collect that amount ...
+  true=2.500, predicted=7.915, error=5.415 | Stayed at London s Hilton four weeks ago free wifi Stayed two weeks ago at Budapest s Hilton free wifi But in Vienna s Hilton you have to pay for internet access Even Starbucks around the corner provide free wifi Unacceptable for a 5star hotel
+Five largest UNDERestimates (predicted < actual):
+  true=9.600, predicted=4.961, error=-4.639 | No regrigerator
+  true=9.200, predicted=4.684, error=-4.516 | bed sheaths were not clean
+  true=10.000, predicted=6.112, error=-3.888 | Room dising
+  true=9.200, predicted=5.418, error=-3.782 | There were dirty food trays outside a lot of rooms
+  true=10.000, predicted=6.303, error=-3.697 | Great style and service Couldn t get a table for dinner in jugged Hare until 9pm Friday which was no good as we travelled a long time and the phone wasn t answered in the chiswell rooms Not great if these are the hotel eateries Looking slightly worn room 120 carpet stains and worn desk chair fabric Finally asked for a room with a bath and didn t get a reply at all in a whole week Ended up with a nice shower as it was a disabled room so large wet room but not what we wanted Check in and out qu...
+
+=== REGRESSION TASK 11: FIVE NEW ORIGINAL HOTEL REVIEWS ===
+  POSITIVE: score=8.828 | The rooftop garden was peaceful, the room had fresh towels, and check-in was very quick.
+  POSITIVE: score=8.951 | I enjoyed the quiet reading corner and the helpful luggage service throughout my stay.
+  NEGATIVE: score=7.843 | The shower leaked onto the floor, and I waited a long time for a replacement room.
+  NEGATIVE: score=7.109 | There was dust on the desk, the door lock failed twice, and nobody answered my calls.
+  MIXED: score=8.740 | The view across the city was beautiful, but the hallway was noisy and the internet was unreliable.
+
+

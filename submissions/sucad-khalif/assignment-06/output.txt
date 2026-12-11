@@ -1,0 +1,371 @@
+# FIRST SCRIPT
+
+Rows: 30000 | Columns: ['Positive_Review', 'Negative_Review', 'Reviewer_Score']
+                                     Positive_Review  ... Reviewer_Score
+0                               Everything was good   ...           10.0
+1                   Staff very helpful and attentive  ...           10.0
+2   Staff were always cheerful and seemed happy w...  ...            9.6
+3   The staff of hotel are very helpful and coope...  ...            7.5
+4             Location near shopping and activities   ...            7.5
+
+[5 rows x 3 columns]
+
+=== MISSING VALUES ===
+Positive_Review    0
+Negative_Review    0
+Reviewer_Score     0
+dtype: int64
+
+=== PLACEHOLDERS ===
+'No Positive' placeholders: 2262
+'No Negative' placeholders: 7914
+
+=== SCORE SUMMARY ===
+count    30000.00
+mean         8.38
+std          1.65
+min          2.50
+25%          7.50
+50%          8.80
+75%          9.60
+max         10.00
+Name: Reviewer_Score, dtype: float64
+Different score values: 36
+Mean score: 8.38
+Rows before cleaning: 30000
+
+=== 2) REMOVE THE PLACEHOLDERS ===
+Rows after removing placeholders: 30000
+Mean score, no complaint written: 9.33
+Mean score, complaint written: 8.04
+
+=== 3) JOIN THE TWO PARTS ===
+Columns: ['text', 'score']
+Example: Everything was good the rooms were slightly lacking in sound proofing so when the cleaners were cleaning next door rooms I can hear it fairly clearly
+Rows after joining: 30000
+
+=== 4) NORMALIZE WHITESPACE ===
+Reviews with extra spaces fixed: 10220
+Rows after whitespace normalization: 30000
+
+=== 5) DROP EMPTY REVIEWS ===
+Rows: 30000 -> 29983
+
+=== 6) REMOVE DUPLICATES ===
+Rows: 29983 -> 29379
+
+=== 7) FINAL SNAPSHOT ===
+Rows: 29379
+Missing text: 0
+Median words per review: 21.0
+Mean score: 8.37
+
+Final preview:
+                                                text  score
+0  Everything was good the rooms were slightly la...   10.0
+1  Staff very helpful and attentive Key card did ...   10.0
+2  Staff were always cheerful and seemed happy wi...    9.6
+3  The staff of hotel are very helpful and cooper...    7.5
+4  Location near shopping and activities The room...    7.5
+
+Saved dataset/clean_hotel_reviews_practice.csv
+
+# SCRIPT 2
+
+LESSON 6 - HOTEL REVIEW REGRESSION
+=================================================================
+
+=== 1. DATASET EXPLORATION ===
+Total reviews: 29379
+Columns: ['text', 'score']
+Missing text: 0
+Missing scores: 0
+Duplicate reviews: 0
+Different score values: 36
+
+Score summary:
+count    29379.00
+mean         8.37
+std          1.65
+min          2.50
+25%          7.50
+50%          8.80
+75%          9.60
+max         10.00
+Name: score, dtype: float64
+Mean score: 8.37
+
+=== 2. TRAIN / TEST SPLIT ===
+Training reviews: 23503
+Test reviews: 5876
+Training mean score: 8.368
+Test mean score: 8.382
+Stratify was not used because this is a regression task.
+
+=== 3. BASELINE MODELS ===
+Mean baseline:
+MAE: 1.315
+RMSE: 1.645
+
+Median baseline:
+MAE: 1.257
+RMSE: 1.697
+Lower MAE: Median baseline
+
+=== 4. MODEL PERFORMANCE ===
+
+ Model 1 - Linear Regression
+Training MAE: 0.03
+Test MAE: 2.003
+Test RMSE: 2.6
+Test R2: -1.5
+
+ Model 2 - Ridge alpha=0.1
+Training MAE: 0.264
+Test MAE: 1.007
+Test RMSE: 1.305
+Test R2: 0.37
+
+ Model 3 - Ridge alpha=1
+Training MAE: 0.6
+Test MAE: 0.897
+Test RMSE: 1.177
+Test R2: 0.488
+
+ Model 4 - Ridge alpha=10
+Training MAE: 0.89
+Test MAE: 0.943
+Test RMSE: 1.232
+Test R2: 0.439
+
+ Model 5 - Ridge alpha=1, no stopwords
+Training MAE: 0.633
+Test MAE: 0.93
+Test RMSE: 1.22
+Test R2: 0.45
+
+=== 5. MODEL COMPARISON TABLE ===
+                                       Training MAE  Test MAE  Test RMSE  Test R2  MAE Gap
+Model 1 - Linear Regression                   0.030     2.003      2.600   -1.500    1.973
+Model 2 - Ridge alpha=0.1                     0.264     1.007      1.305    0.370    0.743
+Model 3 - Ridge alpha=1                       0.600     0.897      1.177    0.488    0.297
+Model 4 - Ridge alpha=10                      0.890     0.943      1.232    0.439    0.053
+Model 5 - Ridge alpha=1, no stopwords         0.633     0.930      1.220    0.450    0.297
+
+Largest train-test MAE gap:
+Model 1 - Linear Regression
+
+Ridge alpha comparison:
+Model 2 - Ridge alpha=0.1 | Training MAE: 0.264 | Test MAE: 1.007 | Gap: 0.743
+Model 3 - Ridge alpha=1 | Training MAE: 0.6 | Test MAE: 0.897 | Gap: 0.297
+Model 4 - Ridge alpha=10 | Training MAE: 0.89 | Test MAE: 0.943 | Gap: 0.053
+
+Alpha should be selected using validation or cross-validation
+on training data, not by repeatedly checking the final test set.
+
+=== 6. MANUAL METRIC CALCULATIONS ===
+
+Review: 1
+Text: Staff at the counter were very helpful Staff in the breakfast room were not so friendly because I arrived for breakfast about 10 15am
+Actual score: 8.8
+Predicted score: 8.459
+Error: -0.341
+Absolute error: 0.341
+Squared error: 0.116
+
+Review: 2
+Text: The free cookie when you check in is a nice surprise
+Actual score: 9.6
+Predicted score: 8.806
+Error: -0.794
+Absolute error: 0.794
+Squared error: 0.63
+
+Review: 3
+Text: It is terrible
+Actual score: 2.9
+Predicted score: 5.719
+Error: 2.819
+Absolute error: 2.819
+Squared error: 7.947
+
+Review: 4
+Text: Everything Classy The heating was a bit too low but eeeh
+Actual score: 9.6
+Predicted score: 9.243
+Error: -0.357
+Absolute error: 0.357
+Squared error: 0.127
+
+Review: 5
+Text: Dinner was good with a nice menu choice Parking fees very high considering we stayed in hotel i
+Actual score: 7.1
+Predicted score: 9.55
+Error: 2.45
+Absolute error: 2.45
+Squared error: 6.001
+
+Manual MAE: 1.3519
+Manual RMSE: 1.7217
+Sklearn MAE: 1.3519
+Sklearn RMSE: 1.7217
+
+=== 7. CLIPPED PREDICTIONS ===
+Minimum raw prediction: 1.747
+Maximum raw prediction: 11.6
+Raw MAE: 0.897
+Raw RMSE: 1.177
+Raw R2: 0.488
+Clipped MAE: 0.884
+Clipped RMSE: 1.17
+Clipped R2: 0.494
+Predictions within 1 point: 65.11 %
+
+=== 8. NEGATION COMPARISON ===
+
+Review: The breakfast was not good and the coffee was not fresh.
+Model 3 - stopwords kept: 7.78
+Model 5 - stopwords removed: 9.21
+
+Review: The room was not clean and the bathroom was not comfortable.
+Model 3 - stopwords kept: 5.3
+Model 5 - stopwords removed: 8.35
+
+Review: The staff were not friendly and the service was not helpful.
+Model 3 - stopwords kept: 5.01
+Model 5 - stopwords removed: 9.32
+
+Removing English stopwords can remove words such as 'not' and 'no'.
+This may weaken the meaning of negative phrases.
+
+=== 9. MODEL 3 FEATURE WEIGHTS ===
+
+10 most negative features:
+rude : -5.9005
+dirty : -5.5821
+not : -5.1484
+terrible : -5.0319
+worst : -4.7753
+poor : -4.2323
+bad : -3.8375
+nothing everything : -3.7144
+broken : -3.601
+horrible : -3.5725
+
+10 most positive features:
+excellent : 3.1668
+amazing : 3.1338
+perfect : 2.7232
+beautiful : 2.6907
+not to : 2.6771
+great : 2.6724
+fantastic : 2.651
+best : 2.5199
+not far : 2.4735
+fault : 2.425
+
+Selected feature: fault
+
+Three training reviews containing this feature:
+- The best nights sleep I have ever had in a hotel Room facilities were fantastic Reception staff kindly upgraded us from a superier room to a studio which made our anniversary trip extra special Could not fault our stay at all Nothing we did not like 
+- Can t fault the hotel everything was clean bed very comfy great size room and bathroom Staff lovely and helpful and breakfast was good too Would stay again Wifi bit annoying kept having to resign in which was annoying but find most European countries
+- For the money that I paid in London the quality of the accommodation was exceptional Really great location and lovely room Couldn t fault it for the price Paid for a single room expecting a shoebox but it was a great size
+
+Feature weights depend on how words appear in training reviews.
+For example, 'fault' can occur in positive phrases such as
+'couldn't fault anything'.
+
+=== 10. ERROR ANALYSIS ===
+
+Average prediction by actual score band:
+score_band
+2.0     6.53
+3.0     5.99
+4.0     6.40
+5.0     6.69
+6.0     7.06
+7.0     7.50
+8.0     8.17
+9.0     8.65
+10.0    9.09
+
+Five biggest overestimates:
+
+Actual: 3.8
+Predicted: 9.76
+Error: 5.96
+Review: Wifi very good All staff in the slow everything
+
+Actual: 3.3
+Predicted: 9.13
+Error: 5.83
+Review: Nothing Every thing
+
+Actual: 2.5
+Predicted: 8.13
+Error: 5.63
+Review: Cruel uncompromising booking staff
+
+Actual: 2.5
+Predicted: 7.99
+Error: 5.49
+Review: Hello 01 01 2017 we stayed in your hotel My name NYCYPORENKO OLEKSANDR for all of your services I paid cash because on this day you have not worked for the terminal and gave an error on the next day But Yesterday 03 01 2017 years I have with your car
+
+Actual: 2.5
+Predicted: 7.91
+Error: 5.41
+Review: Stayed at London s Hilton four weeks ago free wifi Stayed two weeks ago at Budapest s Hilton free wifi But in Vienna s Hilton you have to pay for internet access Even Starbucks around the corner provide free wifi Unacceptable for a 5star hotel
+
+Five biggest underestimates:
+
+Actual: 9.6
+Predicted: 4.96
+Error: -4.64
+Review: No regrigerator
+
+Actual: 9.2
+Predicted: 4.68
+Error: -4.52
+Review: bed sheaths were not clean
+
+Actual: 10.0
+Predicted: 6.11
+Error: -3.89
+Review: Room dising
+
+Actual: 9.2
+Predicted: 5.42
+Error: -3.78
+Review: There were dirty food trays outside a lot of rooms
+
+Actual: 10.0
+Predicted: 6.3
+Error: -3.7
+Review: Great style and service Couldn t get a table for dinner in jugged Hare until 9pm Friday which was no good as we travelled a long time and the phone wasn t answered in the chiswell rooms Not great if these are the hotel eateries Looking slightly worn 
+
+Review text and numeric scores may not always agree.
+A guest's score may reflect experiences not fully described in the text.
+
+=== 11. FIVE NEW HOTEL REVIEWS ===
+
+Review 1
+Predicted score: 9.87
+Text: The hotel was excellent, the room was spotless and the staff were very friendly.
+
+Review 2
+Predicted score: 9.78
+Text: Wonderful breakfast, comfortable bed and a perfect location near the city centre.
+
+Review 3
+Predicted score: 3.75
+Text: The room was dirty, the bathroom smelled bad and the staff were rude.
+
+Review 4
+Predicted score: 6.48
+Text: The bed was uncomfortable, the heating did not work and breakfast was disappointing.
+
+Review 5
+Predicted score: 7.9
+Text: The location was excellent and the staff were kind, but the room was noisy and the Wi-Fi was unreliable.
+
+=== REGRESSION PRACTICE COMPLETED ===

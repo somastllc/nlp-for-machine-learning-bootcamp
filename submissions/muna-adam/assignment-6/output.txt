@@ -1,0 +1,295 @@
+
+========== TASK 1: DATA EXPLORATION ==========
+
+1. DATASET SIZE
+Number of rows: 30000
+Number of columns: 3
+
+2. MISSING VALUES
+Positive_Review    0
+Negative_Review    0
+Reviewer_Score     0
+dtype: int64
+
+3. PLACEHOLDER COUNTS
+No Negative: 7914
+No Positive: 2262
+
+4. REVIEWER SCORE SUMMARY
+count    30000.000000
+mean         8.381693
+std          1.649552
+min          2.500000
+25%          7.500000
+50%          8.800000
+75%          9.600000
+max         10.000000
+Name: Reviewer_Score, dtype: float64
+Different score values: 36
+Mean score: 8.381693333333333
+
+========== TASK 2: DATA CLEANING ==========
+Rows after removing placeholders: 30000
+Rows after combining reviews: 30000
+Rows after normalizing whitespace: 30000
+Rows after removing empty reviews: 29983
+Rows after removing empty reviews: 29983
+
+Cleaned dataset saved successfully!
+Final number of rows: 29983
+
+
+
+========== REGRESSION PRACTICE ==========
+
+1. LOADING CLEANED DATASET
+Dataset shape: (29983, 2)
+                                              Review  Reviewer_Score
+0  Everything was good the rooms were slightly la...            10.0
+1  Staff very helpful and attentive Key card did ...            10.0
+2  Staff were always cheerful and seemed happy wi...             9.6
+3  The staff of hotel are very helpful and cooper...             7.5
+4  Location near shopping and activities The room...             7.5
+
+2. SEPARATING FEATURES AND TARGET
+Number of reviews: 29983
+Number of scores: 29983
+
+3. TRAIN TEST SPLIT
+Training size: 23986
+Testing size: 5997
+Training mean score: 8.374122404736097
+Testing mean score: 8.412089378022346
+
+========== TASK 3: BASELINES ==========
+Training Mean: 8.374122404736097
+Training Median: 8.8
+
+Mean Baseline
+MAE: 1.3081445549201125
+RMSE: 1.6194034675745927
+
+Median Baseline
+MAE: 1.246606636651659
+RMSE: 1.664782493413235
+
+Baseline Comparison
+Mean Baseline MAE: 1.3081445549201125
+Median Baseline MAE: 1.246606636651659
+Median baseline has lower MAE.
+
+========== TASK 4: FIVE PIPELINES ==========
+
+========== MODEL RESULTS ==========
+
+Model 1 - Linear Regression
+Training MAE: 0.04498025332310842
+Test MAE: 1.8017357352972583
+Test RMSE: 2.3262004659215156
+Test R2: -1.0645382387480136
+
+Model 2 - Ridge alpha=0.1
+Training MAE: 0.27246336261653215
+Test MAE: 0.9999793952331067
+Test RMSE: 1.3030464791065413
+Test R2: 0.3521887756533577
+
+Model 3 - Ridge alpha=1
+Training MAE: 0.6052013853634163
+Test MAE: 0.8926528202724333
+Test RMSE: 1.1741759215603274
+Test R2: 0.4739887958715999
+
+Model 4 - Ridge alpha=10
+Training MAE: 0.8927836249210311
+Test MAE: 0.9382544798729338
+Test RMSE: 1.224334564197479
+Test R2: 0.4280884401563768
+
+Model 5 - Ridge with stop words
+Training MAE: 0.6432065645381614
+Test MAE: 0.9250676109082703
+Test RMSE: 1.2256940621284473
+Test R2: 0.42681763676809936
+
+========== COMPARISON TABLE ==========
+                          Model  Training MAE  Test MAE  Test RMSE   Test R2
+    Model 1 - Linear Regression      0.044980  1.801736   2.326200 -1.064538
+      Model 2 - Ridge alpha=0.1      0.272463  0.999979   1.303046  0.352189
+        Model 3 - Ridge alpha=1      0.605201  0.892653   1.174176  0.473989
+       Model 4 - Ridge alpha=10      0.892784  0.938254   1.224335  0.428088
+Model 5 - Ridge with stop words      0.643207  0.925068   1.225694  0.426818
+
+========== TASK 6: METRICS BY HAND ==========
+
+First five predictions:
+
+Review 1
+Actual: 10.0
+Predicted: 9.158519799126744
+Error: 0.8414802008732565
+Absolute Error: 0.8414802008732565
+Squared Error: 0.708088928461696
+
+Review 2
+Actual: 8.8
+Predicted: 7.995169342446812
+Error: 0.8048306575531887
+Absolute Error: 0.8048306575531887
+Squared Error: 0.6477523873374982
+
+Review 3
+Actual: 10.0
+Predicted: 6.6072873508372485
+Error: 3.3927126491627515
+Absolute Error: 3.3927126491627515
+Squared Error: 11.510499119788935
+
+Review 4
+Actual: 9.6
+Predicted: 9.572199018373885
+Error: 0.027800981626114663
+Absolute Error: 0.027800981626114663
+Squared Error: 0.0007728945793755651
+
+Review 5
+Actual: 8.3
+Predicted: 7.576985512962694
+Error: 0.7230144870373065
+Absolute Error: 0.7230144870373065
+Squared Error: 0.5227499484658195
+
+Manual MAE: 1.1579677952505236
+Manual RMSE: 1.6364512384200958
+
+Sklearn MAE: 1.1579677952505236
+Sklearn RMSE: 1.6364512384200958
+
+========== TASK 7: CLIP PREDICTIONS ==========
+Original minimum prediction: 3.291914906285262
+Original maximum prediction: 10.970490662415354
+Clipped minimum prediction: 3.291914906285262
+Clipped maximum prediction: 10.0
+
+Original Metrics:
+MAE: 0.8926528202724333
+RMSE: 1.1741759215603274
+R2: 0.4739887958715999
+
+Clipped Metrics:
+MAE: 0.8806776847012848
+RMSE: 1.1700945792954605
+R2: 0.4776391869441654
+
+Predictions within 1 point:
+Count: 3934
+ Actual Score  Predicted Score  Absolute Error
+         10.0         9.158520        0.841480
+          8.8         7.995169        0.804831
+          9.6         9.572199        0.027801
+          8.3         7.576986        0.723014
+          9.6         9.552670        0.047330
+          7.5         8.219225        0.719225
+         10.0         9.747387        0.252613
+         10.0         9.373682        0.626318
+          8.8         7.828875        0.971125
+         10.0         9.700950        0.299050
+
+========== TASK 8: NEGATION TEST ==========
+
+Review: The hotel was good and the room was clean.
+Model 3 Prediction: 7.976905653353583
+Model 5 Prediction: 8.83797047473031
+
+Review: The hotel was not good and the room was not clean.
+Model 3 Prediction: 5.547239276180016
+Model 5 Prediction: 8.83797047473031
+
+Review: The hotel was excellent but the service was not good.
+Model 3 Prediction: 8.251024703493378
+Model 5 Prediction: 9.176811945809922
+
+========== TASK 9: FEATURE COEFFICIENTS ==========
+
+10 Most Negative Words:
+              Word  Coefficient
+              rude    -5.820216
+             dirty    -5.323555
+nothing everything    -5.303389
+          terrible    -5.104152
+               not    -4.900223
+             worst    -4.757802
+              poor    -4.492468
+          horrible    -4.299626
+               bad    -4.107436
+     nothing every    -4.091303
+
+10 Most Positive Words:
+     Word  Coefficient
+   not to     2.950102
+beautiful     2.751125
+  amazing     2.731403
+    great     2.420414
+wonderful     2.402244
+     best     2.346894
+ not have     2.267603
+    loved     2.249315
+fantastic     2.230256
+  perfect     2.209467
+
+Reviews containing 'clean':
+Everything was good the rooms were slightly lac...
+The location of the hotel is excellent Clean ro...
+Classic Hilton friendly stuff clean and comfort...
+
+Coefficient for clean:
+ Word  Coefficient
+clean     0.784934
+
+========== TASK 10: PREDICTION ERRORS ==========
+
+Average Prediction by Rating Band:
+             Actual Score  Predicted Score
+Rating Band                               
+2.0              2.500000         6.436504
+3.0              3.130000         6.141766
+4.0              4.029167         6.330352
+5.0              5.041429         6.786971
+6.0              6.079511         7.068775
+7.0              6.927429         7.497090
+8.0              7.927165         8.171369
+9.0              9.025101         8.631078
+10.0             9.846378         9.086417
+
+5 Biggest Overestimates:
+ Actual Score  Predicted Score    Error                                                                                                                                                                                                                                  Review
+          2.9         9.737345 6.837345                                                                                                                                                                                                                      Nithing Everything
+          2.5         8.937687 6.437687                                                                                                                                                                                            Nice location friendly staff and clean rooms
+          2.5         8.156172 5.656172                                                                                                                                                                                                                       Nothing Avrything
+          2.5         8.110990 5.610990 Not happy with bookings com my reservation was excepted got to hotel and we had to stay somewhere else didn t have a choice in the matter as we had already travelled to London so there was no going back This wasn t the hotels fault
+          2.5         8.078412 5.578412       The gym The staff accused us of smoking in the room and locked our key cards Told to check cctv and see us smoking outside every night before bed Why bother if we were smoking in the room Persecuted and made to feel unwelcome
+
+5 Biggest Underestimates:
+ Actual Score  Predicted Score     Error                                                                                                                                                                                                                                                                                                   Review
+         10.0         5.273254 -4.726746                                                                                                                                                                                                                                                                                      rooms are not pokey
+          9.6         4.891283 -4.708717                                                                                                                                                                                                                                                                                          No regrigerator
+         10.0         5.948202 -4.051798                                                                                                                                                                                                                                                                    There was a bad smell in the bathroom
+          9.6         5.937930 -3.662070 The Location 1 The Roomservice has additional 7 00 charge and they only bring it on a try if they charge fine but than with a proper setting or at least asking if i prefer tray or table 2 The people on check in counter only welcomed me and not the person I was very obvious with not good attitude
+         10.0         6.447225 -3.552775                                                                                                                                                                                                                           Comfortable room bathroom clean Room close to staff elevator could hear noises
+
+========== TASK 11: NEW REVIEWS ==========
+
+Review 1: The hotel was wonderful, the staff were friendly and the room was very clean.
+Predicted Score: 9.82
+
+Review 2: Excellent location, comfortable beds and amazing breakfast.
+Predicted Score: 9.79
+
+Review 3: The room was dirty, the staff were rude and the service was terrible.
+Predicted Score: 2.92
+
+Review 4: The hotel was noisy, the bathroom was dirty and the food was disappointing.
+Predicted Score: 4.91
+
+Review 5: The location was excellent and the staff were friendly, but the room was small and noisy.
+Predicted Score: 6.68

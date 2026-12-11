@@ -1,0 +1,298 @@
+
+========== STEP 1: LOAD DATASET ==========
+Dataset shape: (30000, 3)
+
+First five rows:
+                                     Positive_Review                                    Negative_Review  Reviewer_Score
+0                               Everything was good    the rooms were slightly lacking in sound proo...            10.0
+1                   Staff very helpful and attentive                         Key card did not work well            10.0
+2   Staff were always cheerful and seemed happy w...   External noise waste deliveries early in morn...             9.6
+3   The staff of hotel are very helpful and coope...                                            Nothing             7.5
+4             Location near shopping and activities                               The rooms were small              7.5
+
+========== STEP 2: EXPLORE DATASET ==========
+Number of rows: 30000
+
+Missing values:
+Positive_Review    0
+Negative_Review    0
+Reviewer_Score     0
+dtype: int64
+
+No Negative placeholders: 7914
+No Positive placeholders: 2262
+
+Reviewer Score summary:
+count    30000.000000
+mean         8.381693
+std          1.649552
+min          2.500000
+25%          7.500000
+50%          8.800000
+75%          9.600000
+max         10.000000
+Name: Reviewer_Score, dtype: float64
+
+Different score values: 36
+Mean score: 8.381693333333333
+
+========== STEP 3: REMOVE PLACEHOLDERS ==========
+Rows after removing placeholders: 30000
+
+========== STEP 4: COMBINE REVIEWS ==========
+Rows after combining reviews: 30000
+
+Combined reviews:
+                                              Review  Reviewer_Score
+0  Everything was good the rooms were slightly la...            10.0
+1  Staff very helpful and attentive Key card did ...            10.0
+2  Staff were always cheerful and seemed happy wi...             9.6
+3  The staff of hotel are very helpful and cooper...             7.5
+4  Location near shopping and activities The room...             7.5
+
+========== STEP 5: REMOVE EMPTY REVIEWS ==========
+Rows after removing empty reviews: 29983
+
+========== STEP 6: REMOVE DUPLICATES ==========
+Rows after removing duplicates: 29631
+
+========== STEP 7: CHECK CLEANED DATASET ==========
+Final missing values:
+Review            0
+Reviewer_Score    0
+dtype: int64
+
+Final dataset shape: (29631, 2)
+
+Final score summary:
+count    29631.000000
+mean         8.371142
+std          1.650141
+min          2.500000
+25%          7.500000
+50%          8.800000
+75%          9.600000
+max         10.000000
+Name: Reviewer_Score, dtype: float64
+
+========== STEP 8: SAVE CLEANED DATASET ==========
+Cleaned dataset saved successfully!
+
+Final five rows:
+                                                  Review  Reviewer_Score
+29995  Clean modern room Good location Rooms are pret...             9.2
+29996                    location House keeping services             9.2
+29997           Nice comfy bed good facilities Reception             8.3
+29998  Room The staff could of had more for money and...             6.7
+29999          Large and clean rooms Very nice breakfast            10.0
+
+========== DATA PROCESSING COMPLETED ==========
+
+
+
+========== STEP 1: LOAD CLEANED DATASET ==========
+Dataset shape: (29631, 2)
+
+First five rows:
+                                              Review  Reviewer_Score
+0  Everything was good the rooms were slightly la...            10.0
+1  Staff very helpful and attentive Key card did ...            10.0
+2  Staff were always cheerful and seemed happy wi...             9.6
+3  The staff of hotel are very helpful and cooper...             7.5
+4  Location near shopping and activities The room...             7.5
+
+========== STEP 2: TRAIN-TEST SPLIT ==========
+Training samples: 23704
+Testing samples: 5927
+Training mean score: 8.36374873439082
+Testing mean score: 8.400708621562341
+
+Stratify is not used because Reviewer_Score is a continuous numerical regression target.
+
+========== STEP 3: BASELINE MODELS ==========
+
+Mean Baseline:
+MAE: 1.3228973071856762
+RMSE: 1.6510434810032404
+
+Median Baseline:
+MAE: 1.2600303694955288
+RMSE: 1.6982379538210222
+
+========== STEP 4: TRAIN FIVE MODELS ==========
+
+Training: Model 1 - Linear Regression
+Training MAE: 0.03869336236309195
+Test MAE: 1.7724008963281568
+Test RMSE: 2.259890806056641
+Test R2: -0.8744574160290948
+
+Training: Model 2 - Ridge alpha=0.1
+Training MAE: 0.26811024462014904
+Test MAE: 1.0079793152081158
+Test RMSE: 1.311299035484795
+Test R2: 0.3688913226810896
+
+Training: Model 3 - Ridge alpha=1
+Training MAE: 0.603685096297251
+Test MAE: 0.9097178064233608
+Test RMSE: 1.1908187419747625
+Test R2: 0.4795344476554714
+
+Training: Model 4 - Ridge alpha=10
+Training MAE: 0.8912163757999121
+Test MAE: 0.9616328225722274
+Test RMSE: 1.2519162602653628
+Test R2: 0.42475715123023916
+
+Training: Model 5 - Ridge alpha=1 + Stopwords
+Training MAE: 0.6364603137564995
+Test MAE: 0.9391717352101359
+Test RMSE: 1.2364999676957213
+Test R2: 0.43883718305945907
+
+========== STEP 5: MODEL COMPARISON ==========
+                              Model  Training MAE  Test MAE  Test RMSE   Test R2
+        Model 1 - Linear Regression      0.038693  1.772401   2.259891 -0.874457
+          Model 2 - Ridge alpha=0.1      0.268110  1.007979   1.311299  0.368891
+            Model 3 - Ridge alpha=1      0.603685  0.909718   1.190819  0.479534
+           Model 4 - Ridge alpha=10      0.891216  0.961633   1.251916  0.424757
+Model 5 - Ridge alpha=1 + Stopwords      0.636460  0.939172   1.236500  0.438837
+
+MAE gaps:
+                              Model  MAE Gap
+        Model 1 - Linear Regression 1.733708
+          Model 2 - Ridge alpha=0.1 0.739869
+            Model 3 - Ridge alpha=1 0.306033
+           Model 4 - Ridge alpha=10 0.070416
+Model 5 - Ridge alpha=1 + Stopwords 0.302711
+
+Largest training-test MAE gap:
+Model           Model 1 - Linear Regression
+Training MAE                       0.038693
+Test MAE                           1.772401
+Test RMSE                          2.259891
+Test R2                           -0.874457
+MAE Gap                            1.733708
+Name: 0, dtype: object
+
+========== STEP 6: METRICS BY HAND ==========
+
+First five predictions:
+Review 1: Actual=7.9000, Predicted=8.7333, Error=0.8333, Absolute Error=0.8333
+Review 2: Actual=9.2000, Predicted=8.1633, Error=-1.0367, Absolute Error=1.0367
+Review 3: Actual=7.1000, Predicted=6.2064, Error=-0.8936, Absolute Error=0.8936
+Review 4: Actual=10.0000, Predicted=9.6725, Error=-0.3275, Absolute Error=0.3275
+Review 5: Actual=10.0000, Predicted=8.2511, Error=-1.7489, Absolute Error=1.7489
+
+Hand Calculated MAE: 0.9680024148817546
+Hand Calculated RMSE: 1.070856052642062
+
+Sklearn MAE: 0.9680024148817546
+Sklearn RMSE: 1.070856052642062
+
+========== STEP 7: CLIP PREDICTIONS ==========
+Lowest prediction: 1.6741610927738488
+Highest prediction: 11.386248305379453
+
+Metrics after clipping:
+MAE: 0.8959177231929052
+RMSE: 1.1851548108356844
+R2: 0.4844736888553405
+Share within 1 point: 0.6387717226252742
+
+========== STEP 8: NEGATION ANALYSIS ==========
+
+Review: The breakfast was not good.
+Model 3 prediction: 6.934253172940725
+Model 5 prediction: 8.661492315104766
+
+Review: The room was not clean and the staff were not friendly.
+Model 3 prediction: 4.871804149538187
+Model 5 prediction: 9.270604554531475
+
+Review: The hotel was not bad but the service was not excellent.
+Model 3 prediction: 7.087371791334174
+Model 5 prediction: 5.705488291977835
+
+========== STEP 9: FEATURE WEIGHTS ==========
+
+10 Most Negative Features:
+         Word    Weight
+         rude -5.858245
+        dirty -5.553953
+     terrible -4.934985
+        worst -4.873110
+          not -4.841203
+         poor -4.159516
+          bad -3.995344
+nothing every -3.990892
+     horrible -3.923662
+  not helpful -3.367223
+
+10 Most Positive Features:
+     Word   Weight
+   not to 3.265924
+beautiful 2.849535
+  amazing 2.812778
+     best 2.599457
+  perfect 2.579805
+    fault 2.517894
+    great 2.503626
+fantastic 2.406931
+wonderful 2.387205
+   lovely 2.287591
+
+Surprising word: small
+
+Three training reviews containing this word:
+- Room was clean although a little small Nice breakfast although a bit rushed arrived at 9 05am to be advised that we needed to get what you want quickly as the buffet will be cleared away at 9 30am And it was promptly
+- Got a nice price given the time of year room was small but very quiet and comfortable Staff were lovely breakfast included was nice and at 4 95 extra for the cooked English breakfast if I wanted it also great value for money Couldn t open window and don t like air conditioning so got a bit stuffy in the room If two people had been staying it would have been too small Only one lift which took some time to wait for but also the stairs were well signposted
+- I like the location of the hotel around the area there are small boutiques and cafes The rooms are big Our 2nd night it was scary a guest was shouting and banging doors in our floor and it toook a long time before they calm her him down It would be nice if the doors have peephole so we could see who s knocking outside the door The location is 20mins walk from the city
+
+========== STEP 10: ERROR ANALYSIS ==========
+
+Average prediction for each true score band:
+Rounded Score
+2.0     6.311131
+3.0     6.236669
+4.0     6.347424
+5.0     6.759709
+6.0     7.067423
+7.0     7.553019
+8.0     8.150212
+9.0     8.597859
+10.0    9.094608
+
+Five Biggest Overestimates:
+ Actual Score  Predicted Score    Error                                       Review
+          2.5         9.057900 6.557900 Nice location friendly staff and clean rooms
+          2.9         9.151125 6.251125                  service location good price
+          2.5         8.431649 5.931649                            Nothing Avrything
+          2.9         8.782730 5.882730                    Nothing Almost everything
+          2.5         8.344667 5.844667          Ilike nothing in this hotel Nothing
+
+Five Biggest Underestimates:
+ Actual Score  Predicted Score     Error                                                                                                                                                                                                                               Review
+         10.0         5.822209 -4.177791                                                                                                                                                                                                There was a bad smell in the bathroom
+         10.0         6.194585 -3.805415                                                                                                                                                                                                                            No aircon
+         10.0         6.357301 -3.642699                                                       The bed was comfortable and everything was to perfection The maid tried to just walk into the room in the morning without knocking which I found to be rude and unprofessional
+         10.0         6.371741 -3.628259 Great staff Concierge very helpful telling us about nice places to eat and how to get to places Was in a rear room where the window was not double glazed very drafty and noisy 7am building work outside woke us up extremely noisy
+         10.0         6.482455 -3.517545                                                                                                                                                                           Lication Very small rooms but they did what they needed to
+
+========== STEP 11: NEW REVIEWS ==========
+
+Review: The hotel was wonderful, the staff were friendly and the room was very clean.
+Clipped predicted score: 9.85
+
+Review: Excellent location, delicious breakfast and comfortable beds.
+Clipped predicted score: 9.31
+
+Review: The room was dirty, the bathroom was terrible and the staff were rude.
+Clipped predicted score: 3.01
+
+Review: The service was very poor and the hotel was noisy and uncomfortable.
+Clipped predicted score: 5.17
+
+Review: The location was excellent and the staff were friendly, but the room was small and breakfast was disappointing.
+Clipped predicted score: 7.35

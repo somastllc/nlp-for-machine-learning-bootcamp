@@ -1,0 +1,265 @@
+ SCRIPT 1  PROCESSING
+ 
+ INITIAL SNAPSHOT 
+Rows: 5582 | Columns: ['label', 'text']
+  label                                               text
+0   ham         Watching tv lor. Nice one then i like lor.
+1   ham                        I want to go to perumbavoor
+2   ham  Its not the same here. Still looking for a job...
+3   ham  Hi frnd, which is best way to avoid missunders...
+4   ham  Ok i will tell her to stay out. Yeah its been ...
+
+=== MISSING VALUES ===
+label     0
+text     20
+dtype: int64
+
+=== LABEL VALUES ===
+label
+ham      4822
+spam      745
+HAM         5
+Ham         4
+ham.        3
+Spam        1
+ ham        1
+Spam        1
+Name: count, dtype: int64
+Duplicate text: 430
+
+=== 2) DROP MISSING TEXT ===
+Rows: 5582 -> 5562
+
+=== 3) NORMALIZE LABELS ===
+label
+ham     4815
+spam     747
+Name: count, dtype: int64
+
+=== 4) DECODE HTML ENTITIES ===
+Messages with HTML entities: 307
+Before: Get down in gandhipuram and walk to cross cut road. Right side &lt;#&gt; street road and turn at first right.
+After:  Get down in gandhipuram and walk to cross cut road. Right side <#> street road and turn at first right.
+
+=== 5) NORMALIZE WHITESPACE ===
+Messages with extra spaces fixed: 428
+
+=== 6) REMOVE DUPLICATES ===
+Rows: 5562 -> 5140
+
+=== 7) FINAL SNAPSHOT ===
+Rows: 5140
+Missing text: 0
+Labels: {'ham': 4498, 'spam': 642}
+Spam share: 12.5 %
+
+Saved dataset/clean_sms_spam_practice.csv
+PS C:\Users\hp\Documents\nlp-for-machine-learning-bootcamp\submissions\sucad-khalif\assignment-04> 
+
+
+ SCRIPT 2 CLASSIFICATION
+
+=== 1) LOAD CLEANED DATASET ===
+Rows: 5140
+Labels: {'ham': 4498, 'spam': 642}
+
+=== TRAINING SET ===
+Rows: 4112
+Spam messages: 514
+Spam share: 12.5 %
+
+=== TEST SET ===
+Rows: 1028
+Spam messages: 128
+Spam share: 12.45 %
+
+Explanation: stratify=y keeps approximately the same ham and spam proportions in both sets.
+
+=== 2) TRAIN FIVE CLASSIFICATION PIPELINES ===
+
+--------------------------------------
+Model 1 - Count + NB
+--------------------------------------
+              precision    recall  f1-score   support
+
+         ham       0.99      1.00      0.99       900
+        spam       0.97      0.91      0.94       128
+
+    accuracy                           0.99      1028
+   macro avg       0.98      0.95      0.97      1028
+weighted avg       0.99      0.99      0.99      1028
+
+
+--------------------------------------
+Model 2 - TF-IDF + NB
+--------------------------------------
+              precision    recall  f1-score   support
+
+         ham       0.95      1.00      0.98       900
+        spam       1.00      0.65      0.79       128
+
+    accuracy                           0.96      1028
+   macro avg       0.98      0.82      0.88      1028
+weighted avg       0.96      0.96      0.95      1028
+
+
+--------------------------------------
+Model 3 - TF-IDF + Logistic Regression
+--------------------------------------
+              precision    recall  f1-score   support
+
+         ham       0.96      1.00      0.98       900
+        spam       0.99      0.73      0.84       128
+
+    accuracy                           0.96      1028
+   macro avg       0.98      0.86      0.91      1028
+weighted avg       0.97      0.96      0.96      1028
+
+
+--------------------------------------
+Model 4 - TF-IDF + Balanced Logistic Regression
+--------------------------------------
+              precision    recall  f1-score   support
+
+         ham       0.99      0.99      0.99       900
+        spam       0.92      0.93      0.92       128
+
+    accuracy                           0.98      1028
+   macro avg       0.95      0.96      0.96      1028
+weighted avg       0.98      0.98      0.98      1028
+
+
+--------------------------------------
+Model 5 - TF-IDF Stop Words + Balanced LR
+--------------------------------------
+              precision    recall  f1-score   support
+
+         ham       0.99      0.99      0.99       900
+        spam       0.91      0.91      0.91       128
+
+    accuracy                           0.98      1028
+   macro avg       0.95      0.95      0.95      1028
+weighted avg       0.98      0.98      0.98      1028
+
+
+=== 3) MODEL COMPARISON TABLE ===
+                                          Model Accuracy Spam Precision Spam Recall Spam F1
+                           Model 1 - Count + NB   0.9854         0.9748      0.9062  0.9393
+                          Model 2 - TF-IDF + NB   0.9562         1.0000      0.6484  0.7867
+         Model 3 - TF-IDF + Logistic Regression   0.9650         0.9894      0.7266  0.8378
+Model 4 - TF-IDF + Balanced Logistic Regression   0.9805         0.9154      0.9297  0.9225
+      Model 5 - TF-IDF Stop Words + Balanced LR   0.9786         0.9141      0.9141  0.9141
+
+Best spam recall:
+Model 4 - TF-IDF + Balanced Logistic Regression
+Recall: 0.9297
+
+Naive Bayes comparison:
+CountVectorizer F1: 0.9393
+TF-IDF F1: 0.7867
+CountVectorizer performed better on spam F1.
+
+=== 4) CONFUSION MATRICES ===
+
+ Model 3 - TF-IDF + Logistic Regression
+[[ 93  35]
+ [  1 899]]
+TP: 93
+FP: 1
+FN: 35
+TN: 899
+
+ Model 4 - TF-IDF + Balanced Logistic Regression
+[[119   9]
+ [ 11 889]]
+TP: 119
+FP: 11
+FN: 9
+TN: 889
+
+=== 5) MANUAL METRICS FOR MODEL 4 ===
+Precision = 119 / (119 + 11) = 0.9154
+Recall = 119 / (119 + 9) = 0.9297
+F1 = 2 * P * R / (P + R) = 0.9225
+
+Check against classification report:
+Manual Precision: 0.9154
+Report Precision: 0.9154
+Manual Recall: 0.9297
+Report Recall: 0.9297
+Manual F1: 0.9225
+Report F1: 0.9225
+
+=== 6) CLASS IMBALANCE COMPARISON ===
+Model 3 spam caught: 93
+Model 4 spam caught: 119
+Additional spam caught: 26
+
+Model 3 false alarms: 1
+Model 4 false alarms: 11
+Additional false alarms: 10
+
+=== 7) WHAT MODEL 4 LEARNED ===
+
+Top 10 positive weights (spam-related words):
+call : 4.987
+txt : 4.7739
+text : 3.7481
+uk : 3.3787
+reply : 3.3546
+www : 3.34
+free : 3.2268
+stop : 3.2101
+150p : 3.1743
+claim : 3.0991
+
+Top 10 negative weights (ham-related words):
+me : -2.9647
+my : -2.4985
+ok : -2.0797
+that : -2.031
+it : -1.9486
+am : -1.6851
+come : -1.625
+but : -1.5802
+can : -1.5746
+da : -1.5354
+
+=== 8) ERROR ANALYSIS ===
+
+5 MISSED SPAM MESSAGES:
+- Goal! Arsenal 4 (Henry, 7 v Liverpool 2 Henry scores with a simple shot from 6 yards from a pass by Bergkamp to give Arsenal a 2 goal margin after 78 mins.
+- http//tms. widelive.com/index. wml?id=820554ad0a1705572711&first=trueåÁC C RingtoneåÁ
+- In The Simpsons Movie released in July 2007 name the band that died at the start of the film? A-Green Day, B-Blue Day, C-Red Day. (Send A, B or C)
+- ASKED 3MOBILE IF 0870 CHATLINES INCLU IN FREE MINS. INDIA CUST SERVs SED YES. L8ER GOT MEGA BILL. 3 DONT GIV A SHIT. BAILIFF DUE IN DAYS. I O å£250 3 WANT å£800
+- You will be receiving this week's Triple Echo ringtone shortly. Enjoy it!
+
+5 FALSE ALARMS:
+- Have you heard from this week?
+- Your account has been refilled successfully by INR <DECIMAL> . Your KeralaCircle prepaid account balance is Rs <DECIMAL> . Your Transaction ID is KR <#> .
+- \Hi missed your Call and my mumHas beendropping red wine all over theplace! what is your adress?\""
+- Host-based IDPS for linux systems.
+- Why didn't u call on your lunch?
+
+=== 9) NEW SMS MESSAGE PREDICTIONS ===
+
+Message: Hi, are we meeting at the library today?
+Prediction: ham
+Spam probability: 7.06 %
+
+Message: I will call you when I arrive home.
+Prediction: ham
+Spam probability: 24.41 %
+
+Message: Congratulations! You have won a free prize. Call now.
+Prediction: spam
+Spam probability: 97.45 %
+
+Message: URGENT! You have been selected for a cash reward. Reply WIN.
+Prediction: spam
+Spam probability: 95.78 %
+
+Message: Please bring your class notes tomorrow.
+Prediction: ham
+Spam probability: 26.88 %
+PS C:\Users\hp\Documents\nlp-for-machine-learning-bootcamp\submissions\sucad-khalif\assignment-04> 

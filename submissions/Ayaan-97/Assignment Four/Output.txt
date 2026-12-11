@@ -1,0 +1,213 @@
+#The result of classification process
+
+============================================================
+1. DATASET INFORMATION
+============================================================
+Shape: (5582, 2)
+Columns: ['label', 'text']
+Missing text: 20
+Duplicate text: 441
+
+Label counts:
+label
+ham     4835
+spam     747
+Name: count, dtype: int64
+
+Spam percentage: 13.38 %
+
+========================================
+2. TRAIN / TEST SPLIT
+========================================
+Training rows: 4465
+Testing rows: 1117
+Training spam share: 13.39 %
+Testing spam share: 13.34 %
+
+========================================
+3. CLASSIFICATION REPORTS
+========================================
+
+ Model 1 - Count + NB
+              precision    recall  f1-score   support
+
+         ham       0.99      0.99      0.99       968
+        spam       0.96      0.95      0.95       149
+
+    accuracy                           0.99      1117
+   macro avg       0.98      0.97      0.97      1117
+weighted avg       0.99      0.99      0.99      1117
+
+
+ Model 2 - TFIDF + NB
+              precision    recall  f1-score   support
+
+         ham       0.96      1.00      0.98       968
+        spam       1.00      0.72      0.84       149
+
+    accuracy                           0.96      1117
+   macro avg       0.98      0.86      0.91      1117
+weighted avg       0.96      0.96      0.96      1117
+
+
+ Model 3 - TFIDF + Logistic
+              precision    recall  f1-score   support
+
+         ham       0.97      1.00      0.99       968
+        spam       0.99      0.81      0.89       149
+
+    accuracy                           0.97      1117
+   macro avg       0.98      0.91      0.94      1117
+weighted avg       0.97      0.97      0.97      1117
+
+
+ Model 4 - Balanced Logistic
+              precision    recall  f1-score   support
+
+         ham       0.99      0.99      0.99       968
+        spam       0.93      0.95      0.94       149
+
+    accuracy                           0.98      1117
+   macro avg       0.96      0.97      0.97      1117
+weighted avg       0.98      0.98      0.98      1117
+
+
+ Model 5 - Stopwords + Balanced
+              precision    recall  f1-score   support
+
+         ham       0.99      0.99      0.99       968
+        spam       0.93      0.93      0.93       149
+
+    accuracy                           0.98      1117
+   macro avg       0.96      0.96      0.96      1117
+weighted avg       0.98      0.98      0.98      1117
+
+
+============================================================
+4. MODEL COMPARISON
+============================================================
+                                Accuracy  Spam Precision  Spam Recall  Spam F1
+Model 1 - Count + NB               0.987           0.959        0.946    0.953
+Model 2 - TFIDF + NB               0.962           1.000        0.718    0.836
+Model 3 - TFIDF + Logistic         0.974           0.992        0.812    0.893
+Model 4 - Balanced Logistic        0.984           0.934        0.946    0.940
+Model 5 - Stopwords + Balanced     0.982           0.933        0.933    0.933
+
+============================================================
+5. CONFUSION MATRIX - MODEL 3
+============================================================
+[[967   1]
+ [ 28 121]]
+TN: 967
+FP: 1
+FN: 28
+TP: 121
+
+============================================================
+6. CONFUSION MATRIX - MODEL 4
+============================================================
+[[958  10]
+ [  8 141]]
+TN: 958
+FP: 10
+FN: 8
+TP: 141
+
+============================================================
+7. MANUAL CALCULATIONS - MODEL 4
+============================================================
+Precision = TP / (TP + FP)
+Precision = 141 / (141 + 10) = 0.9338
+
+Recall = TP / (TP + FN)
+Recall = 141 / (141 + 8) = 0.9463
+
+F1 = 2 * (Precision * Recall) / (Precision + Recall)
+F1 = 0.94
+
+Compare with sklearn:
+Precision: 0.9337748344370861
+Recall: 0.9463087248322147
+F1: 0.94
+
+============================================================
+8. MODEL 3 VS MODEL 4
+============================================================
+Additional spam caught: 20
+Additional false alarms: 9
+Model 3 missed spam: 28
+Model 4 missed spam: 8
+Model 3 false alarms: 1
+Model 4 false alarms: 10
+
+============================================================
+9. FEATURE WEIGHTS - MODEL 4
+============================================================
+
+Top 10 spam words:
+  word   weight
+   txt 5.245569
+  call 4.784348
+  text 3.776405
+  free 3.748711
+    uk 3.543743
+  stop 3.421384
+ reply 3.218095
+  150p 3.150750
+ claim 3.148456
+mobile 3.118219
+
+Top 10 ham words:
+ word    weight
+   my -2.792148
+   me -2.678749
+ that -2.212229
+   ll -2.042803
+   ok -1.880881
+later -1.806092
+ come -1.796137
+  but -1.749741
+  can -1.720181
+ home -1.675999
+
+============================================================
+10. ERROR ANALYSIS
+============================================================
+
+Five missed spam messages:
+- Fantasy Football is back on your TV. Go to Sky Gamestar on Sky Active and play å£250k Dream Team. Scoring starts on Saturday, so register now!SKY OPT OUT to 88088
+- Latest News! Police station toilet stolen, cops have nothing to go on!
+- Fantasy Football is back on your TV. Go to Sky Gamestar on Sky Active and play å£250k Dream Team. Scoring starts on Saturday, so register now!SKY OPT OUT to 88088
+- http//tms. widelive.com/index. wml?id=820554ad0a1705572711&first=trueåÁC C RingtoneåÁ
+- Oh my god! I've found your number again! I'm so glad, text me back xafter this msgs cst std ntwk chg å£1.50
+
+Five false alarms:
+- I liked the new mobile
+- Reckon need to be in town by eightish to walk from * carpark.
+- Please ask mummy to call father
+- Miss call miss call khelate kintu opponenter miss call dhorte lage. Thats d rule. One with great phone receiving quality wins.
+- Host-based IDPS for linux systems.
+
+============================================================
+11. NEW MESSAGE PREDICTIONS
+============================================================
+
+Message: Congratulations! You won a free prize. Call now!
+Prediction: spam
+Spam probability: 0.977
+
+Message: URGENT! Claim your cash reward today.
+Prediction: spam
+Spam probability: 0.894
+
+Message: You have been selected for a free gift. Reply now.
+Prediction: spam
+Spam probability: 0.958
+
+Message: Hi, are we meeting at the library today?
+Prediction: ham
+Spam probability: 0.061
+
+Message: Please send me the notes after class.
+Prediction: ham
+Spam probability: 0.156
