@@ -1,0 +1,106 @@
+
+TASK 1
+free [0, 0, 1, 0, 0, 0]
+cash [1, 0, 0, 0, 0, 0]
+win [0, 0, 0, 0, 0, 1]
+free [0, 0, 1, 0, 0, 0]
+cash [1, 0, 0, 0, 0, 0]
+
+TASK 2
+['are' 'before' 'but' 'call' 'cash' 'claim' 'class' 'entry' 'for' 'free'
+ 'good' 'great' 'lecture' 'lunch' 'me' 'meeting' 'not' 'notes' 'now'
+ 'phone' 'please' 'prizes' 'reply' 'send' 'still' 'the' 'to' 'today' 'was'
+ 'we' 'were' 'win']
+(5, 32)
+[[0 0 0 0 0 1 0 0 0 1 0 0 0 0 0 0 0 0 1 1 0 0 1 0 0 0 1 0 0 0 0 2]
+ [0 0 0 1 1 0 0 1 0 1 0 0 0 0 0 0 0 0 1 0 0 1 0 0 0 0 0 1 0 0 0 1]
+ [1 0 0 0 0 0 0 0 1 0 0 0 0 1 0 1 0 0 0 0 0 0 0 0 1 0 0 1 0 1 0 0]
+ [0 1 0 0 0 0 1 0 0 0 0 0 1 0 1 0 0 1 0 0 1 0 0 1 0 1 0 0 0 0 0 0]
+ [0 0 1 0 0 0 0 0 0 0 1 1 1 0 0 0 1 1 0 0 0 0 0 0 0 2 0 0 1 0 1 0]]
+[[0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1]
+ [0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0 1]]
+
+TASK 3
+41 32 ['free' 'lecture' 'notes' 'now' 'the' 'today' 'win']
+
+TASK 4
+{} ['claim' 'free' 'now' 'phone' 'reply' 'to' 'win']
+{'lowercase': False} ['FREE' 'Reply' 'WIN' 'Win' 'claim' 'now' 'phone' 'to']
+{'stop_words': 'english'} ['claim' 'free' 'phone' 'reply' 'win']
+not retained: False
+
+TASK 5
+{'min_df': 2} 7 ['free' 'lecture' 'notes' 'now' 'the' 'today' 'win']
+{'max_features': 5} 5 ['free' 'lecture' 'now' 'the' 'win']
+
+TASK 6
+['but' 'good' 'great' 'lecture' 'not' 'notes' 'the' 'was' 'were']
+['but' 'but the' 'good' 'good but' 'great' 'lecture' 'lecture was' 'not'
+ 'not good' 'notes' 'notes were' 'the' 'the lecture' 'the notes' 'was'
+ 'was not' 'were' 'were great']
+1 32
+2 67
+3 98
+
+TASK 7
+[[0.   0.   0.   0.   0.   0.36 0.   0.   0.   0.29 0.   0.   0.   0.
+  0.   0.   0.   0.   0.29 0.36 0.   0.   0.36 0.   0.   0.   0.36 0.
+  0.   0.   0.   0.57]
+ [0.   0.   0.   0.39 0.39 0.   0.   0.39 0.   0.31 0.   0.   0.   0.
+  0.   0.   0.   0.   0.31 0.   0.   0.39 0.   0.   0.   0.   0.   0.31
+  0.   0.   0.   0.31]
+ [0.39 0.   0.   0.   0.   0.   0.   0.   0.39 0.   0.   0.   0.   0.39
+  0.   0.39 0.   0.   0.   0.   0.   0.   0.   0.   0.39 0.   0.   0.31
+  0.   0.39 0.   0.  ]
+ [0.   0.38 0.   0.   0.   0.   0.38 0.   0.   0.   0.   0.   0.31 0.
+  0.38 0.   0.   0.31 0.   0.   0.38 0.   0.   0.38 0.   0.31 0.   0.
+  0.   0.   0.   0.  ]
+ [0.   0.   0.32 0.   0.   0.   0.   0.   0.   0.   0.32 0.32 0.26 0.
+  0.   0.   0.32 0.26 0.   0.   0.   0.   0.   0.   0.   0.51 0.   0.
+  0.32 0.   0.32 0.  ]]
+1 claim 1 0.3556603284226637
+1 free 1 0.28694451355187467
+1 now 1 0.28694451355187467
+1 phone 1 0.3556603284226637
+1 reply 1 0.3556603284226637
+1 to 1 0.3556603284226637
+1 win 2 0.5738890271037493
+2 call 1 0.38914146140230915
+2 cash 1 0.38914146140230915
+2 entry 1 0.38914146140230915
+2 free 1 0.31395688082549666
+2 now 1 0.31395688082549666
+2 prizes 1 0.38914146140230915
+2 today 1 0.31395688082549666
+2 win 1 0.31395688082549666
+
+TASK 8
+cash count 1 tokens 8 df 1 TF 0.125 IDF 1.6094379124341003 TFIDF 0.20117973905426254
+today count 1 tokens 8 df 2 TF 0.125 IDF 0.9162907318741551 TFIDF 0.11453634148426939
+
+TASK 9
+160 39 121 75.625
+
+TASK 10
+['are' 'before' 'call' 'cash' 'claim' 'class' 'entry' 'for' 'free'
+ 'lecture' 'lunch' 'me' 'meeting' 'notes' 'now' 'phone' 'please' 'prizes'
+ 'reply' 'send' 'still' 'the' 'to' 'today' 'we' 'win'] [[0 0 0 0 1 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0 0 0 0 0 0]
+ [0 0 0 0 0 0 0 0 0 0 1 0 1 0 0 0 0 0 0 0 0 1 1 0 0 0]]
+[['prize', 'your'], ['is', 'moved', 'tomorrow']]
+
+TASK 11
+['are' 'before' 'call' 'cash' 'claim' 'class' 'entry' 'for' 'free'
+ 'lecture' 'lunch' 'me' 'meeting' 'notes' 'now' 'phone' 'please' 'prizes'
+ 'reply' 'send' 'still' 'the' 'to' 'today' 'we' 'win'] ['are' 'before' 'call' 'cash' 'claim' 'class' 'entry' 'for' 'free' 'is'
+ 'lecture' 'lunch' 'me' 'meeting' 'moved' 'notes' 'now' 'phone' 'please'
+ 'prize' 'prizes' 'reply' 'send' 'still' 'the' 'to' 'today' 'tomorrow'
+ 'we' 'win' 'your'] ['is', 'moved', 'prize', 'tomorrow', 'your']
+
+TASK 12
+['delicious' 'food' 'tasty' 'terrible' 'the' 'was']
+[[0 1 1 0 1 1]
+ [1 1 0 0 1 1]
+ [0 1 0 1 1 1]]
+[[1.   0.75 0.75]
+ [0.75 1.   0.75]
+ [0.75 0.75 1.  ]]
