@@ -1,0 +1,111 @@
+1) EXPLORE AND SPLIT
+Cleaned messages: 5140
+Label counts: {'ham': 4498, 'spam': 642}
+Set          Size   Spam   Spam share
+All          5140    642       12.49%
+Train        4112    514       12.50%
+Test         1028    128       12.45%
+ 
+2) TOKENIZE
+Original message:       Urgent! call 09061749602 from Landline. Your complimentary 4* Tenerife Holiday or å£10,000 cash await collection SAE T&Cs BOX 528 HP20 1YF 150ppm 18+
+word_tokenize only:     ['Urgent', '!', 'call', '09061749602', 'from', 'Landline', '.', 'Your', 'complimentary', '4', '*', 'Tenerife', 'Holiday', 'or', 'å£10,000', 'cash', 'await', 'collection', 'SAE', 'T', '&', 'Cs', 'BOX', '528', 'HP20', '1YF', '150ppm', '18+']
+After my preprocessing: ['urgent', 'call', '09061749602', 'from', 'landline', 'your', 'complimentary', '4', 'tenerife', 'holiday', 'or', 'å£10,000', 'cash', 'await', 'collection', 'sae', 't', 'cs', 'box', '528', 'hp20', '1yf', '150ppm', '18+']
+Training tokens: 63649 | test tokens: 16220
+ 
+3) TRAIN CBOW AND SKIP-GRAM
+Settings: {'vector_size': 50, 'window': 3, 'min_count': 2, 'epochs': 20, 'workers': 1, 'seed': 7}
+CBOW       vocabulary size: 3331 | first five coordinates of 'free': [ 1.182  0.663 -0.32  -1.536 -1.849]
+Skip-gram  vocabulary size: 3331 | first five coordinates of 'free': [ 1.008  0.073  0.113 -0.7   -0.883]
+ 
+4) INSPECT THE EMBEDDINGS
+CBOW       nearest to 'free': [('mins', 0.94), ('tone', 0.927), ('mobileupd8', 0.927), ('nokia', 0.923), ('rental', 0.92)]
+Skip-gram  nearest to 'free': [('unlimited', 0.752), ('camcorder', 0.745), ('wap', 0.735), ('bluetooth', 0.719), ('100', 0.718)]
+ 
+Cosine similarities:
+  call vs phone: CBOW: 0.6723 | Skip-gram: 0.3024
+  free vs love: CBOW: -0.0136 | Skip-gram: 0.0777
+ 
+Manual cosine for 'call' vs 'phone' (CBOW):
+  dot product a.b = 16.4649
+  |a| = 6.5928, |b| = 3.7145
+  cosine = 16.4649 / (6.5928 * 3.7145) = 0.6723
+  gensim similarity = 0.6723 | match: True
+ 
+5) BUILD MESSAGE VECTORS (mean CBOW)
+Training matrix shape: (4112, 50)
+Test matrix shape:     (1028, 50)
+Test messages that need a zero vector (no known tokens): 5
+  [ham] ':)'
+  [ham] 'hanks lotsly!'
+  [ham] '\\ER'
+  [ham] 'staff.science.nus.edu.sg/~phyhcmk/teaching/pc1323'
+  [ham] 'Beerage?'
+ 
+6) TRAIN THREE MODELS
+TF-IDF features (fitted on training text): 30789
+Trained 1. Mean CBOW + Random Forest on 4112 messages x 50 features
+Trained 2. Mean CBOW + Logistic Regression on 4112 messages x 50 features
+Trained 3. TF-IDF + Logistic Regression on 4112 messages x 30789 features
+ 
+7) EVALUATE AND COMPARE
+                                    Accuracy  Spam precision  Spam recall  Spam F1  False alarms
+1. Mean CBOW + Random Forest          0.9728          0.8906       0.8906   0.8906            14
+2. Mean CBOW + Logistic Regression    0.9436          0.7108       0.9219   0.8027            48
+3. TF-IDF + Logistic Regression       0.9767          0.9000       0.9141   0.9070            13
+ 
+Confusion matrix - 2. Mean CBOW + Logistic Regression
+              Pred: spam  Pred: ham
+Actual: spam         118         10
+Actual: ham           48        852
+TP=118  FN=10  FP=48  TN=852
+ 
+Confusion matrix - 3. TF-IDF + Logistic Regression
+              Pred: spam  Pred: ham
+Actual: spam         117         11
+Actual: ham           13        887
+TP=117  FN=11  FP=13  TN=887
+ 
+Same Logistic Regression, CBOW -> TF-IDF: spam caught 118 -> 117, false alarms 48 -> 13
+ 
+8) ANALYZE MISTAKES (model 1)
+Missed spam: 14 in total, showing up to 5
+  p(spam)=0.000 | I don't know u and u don't know me. Send CHAT to 86688 now and let's find each other! Only 150p/Msg rcvd. H...
+  p(spam)=0.025 | CLAIRE here am havin borin time & am now alone U wanna cum over 2nite? Chat now 09099725823 hope 2 C U Luv ...
+  p(spam)=0.035 | You will be receiving this week's Triple Echo ringtone shortly. Enjoy it!
+  p(spam)=0.035 | You won't believe it but it's true. It's Incredible Txts! Reply G now to learn truly amazing things that wi...
+  p(spam)=0.050 | Babe: U want me dont u baby! Im nasty and have a thing 4 filthyguys. Fancy a rude time with a sexy bitch. H...
+False alarms: 14 in total, showing up to 5
+  p(spam)=0.920 | 1) Go to write msg 2) Put on Dictionary mode 3)Cover the screen with hand, 4)Press <#> . 5)Gently remove Ur...
+  p(spam)=0.915 | This is ur face test ( 1 2 3 4 5 6 7 8 9 <#> ) select any number i will tell ur face astrology.... am waiti...
+  p(spam)=0.725 | A cute thought for friendship: \Its not necessary to share every secret with ur close Frnd
+  p(spam)=0.711 | :)
+  p(spam)=0.711 | \ER
+False alarms that are zero-vector messages: 5 of 14 (the all-zero vector gets p(spam)=0.711)
+
+9) EFFECT OF AVERAGING
+'call me now not later' tokens=['call', 'me', 'now', 'not', 'later']
+  known tokens: ['call', 'me', 'now', 'not', 'later']
+  mean vector:
+[ 0.666  0.054  0.487 -0.052 -1.057  0.549 -0.264  0.772  0.801 -0.243
+ -0.187  0.273 -0.468  0.125  0.387 -0.507 -0.651  1.145 -0.079 -0.02
+ -0.151 -0.63   0.239  0.395  0.023  0.034  0.351 -0.272  0.519 -0.134
+  0.716 -0.359  0.469  0.334  0.04   0.55   0.839  0.864 -0.54  -0.166
+ -0.988 -0.436 -0.41  -0.606  0.249  0.645 -0.469  0.284 -0.24   0.295]
+'call me later not now' tokens=['call', 'me', 'later', 'not', 'now']
+  known tokens: ['call', 'me', 'later', 'not', 'now']
+  mean vector:
+[ 0.666  0.054  0.487 -0.052 -1.057  0.549 -0.264  0.772  0.801 -0.243
+ -0.187  0.273 -0.468  0.125  0.387 -0.507 -0.651  1.145 -0.079 -0.02
+ -0.151 -0.63   0.239  0.395  0.023  0.034  0.351 -0.272  0.519 -0.134
+  0.716 -0.359  0.469  0.334  0.04   0.55   0.839  0.864 -0.54  -0.166
+ -0.988 -0.436 -0.41  -0.606  0.249  0.645 -0.469  0.284 -0.24   0.295]
+np.allclose(vector A, vector B): True
+ 
+10) PREDICT NEW MESSAGES (model 1)
+Expected Predicted  p(spam)  Unknown tokens | Message
+spam     spam         0.990  ['09061234567'] | Congratulations! You have won a free holiday. Call 09061234567 now to claim your prize
+spam     ham          0.455  ['suspended', 'verify'] | URGENT: your account has been suspended. Verify your details at the link to avoid charges  <-- WRONG
+spam     spam         1.000  [] | Txt WIN to 80082 for a chance to get 500 pounds cash this week
+ham      ham          0.005  [] | Hey, are we still meeting for lunch tomorrow? I'll be a bit late
+ham      ham          0.010  [] | Can you call me when you get home? Mum wants to talk about the weekend
+ 
