@@ -1,0 +1,222 @@
+
+DATA PROCESSING PRACTICE
+
+TASK 1: EXPLORE THE DATA
+
+Number of rows: 30000
+ 
+Missing values per column:
+Positive_Review    0
+Negative_Review    0
+Reviewer_Score     0
+ 
+Placeholders (whole field equal to the placeholder, ignoring surrounding spaces):
+  'No Positive' in Positive_Review: 2262 (7.54%)
+  'No Negative' in Negative_Review: 7914 (26.38%)
+  Rows with BOTH placeholders: 8
+ 
+Summary of Reviewer_Score:
+count    30000.000
+mean         8.382
+std          1.650
+min          2.500
+25%          7.500
+50%          8.800
+75%          9.600
+max         10.000
+ 
+Number of different score values: 36
+Mean score:   8.382
+Median score: 8.800
+ 
+Most common scores:
+Reviewer_Score
+10.0    6754
+9.6     4082
+9.2     3384
+8.8     2679
+8.3     2409
+7.5     2069
+7.9     1905
+7.1     1403
+ 
+
+TASK 2: CLEAN THE DATA
+
+Start:                              30000 rows
+After removing placeholders:        30000 rows (text blanked, no rows dropped)
+After joining into one review:      30000 rows
+After normalising whitespace:       30000 rows
+After removing empty reviews:       29983 rows (removed 17)
+After removing duplicate reviews:   29379 rows (removed 604)
+ 
+Mean score after cleaning: 8.371
+Example cleaned review: Everything was good the rooms were slightly lacking in sound proofing so when the cleaners were cleaning next door rooms I can hear it fairly clearly | score: 10.0
+ 
+Saved cleaned data to: dataset/clean_hotel_reviews_practice.csv
+ 
+
+REGRESSION PRACTICE - HOTEL REVIEW SCORES
+
+Loaded 29379 cleaned reviews from dataset/clean_hotel_reviews_practice.csv
+ 
+
+TASK 2: TRAIN/TEST SPLIT (test_size=0.2, random_state=7, no stratify)
+
+Set         Size  Mean score     Std
+All        29379       8.371   1.650
+Train      23503       8.368   1.652
+Test        5876       8.382   1.645
+ 
+
+TASK 3: BASELINES
+
+Training mean    = 8.368 -> test MAE 1.3149 | test RMSE 1.6445 | R2 -0.0001
+Training median  = 8.800 -> test MAE 1.2569 | test RMSE 1.6968 | R2 -0.0646
+
+
+TASK 4: FIVE PIPELINES
+
+1. LinearRegression              features= 61286 | train MAE 0.0298 | test MAE 2.0025 | test RMSE 2.6000 | test R2 -1.4996
+2. Ridge(alpha=0.1)              features= 61286 | train MAE 0.2643 | test MAE 1.0075 | test RMSE 1.3048 | test R2 0.3704
+3. Ridge(alpha=1)                features= 61286 | train MAE 0.6004 | test MAE 0.8971 | test RMSE 1.1765 | test R2 0.4881
+4. Ridge(alpha=10)               features= 61286 | train MAE 0.8902 | test MAE 0.9430 | test RMSE 1.2319 | test R2 0.4388
+5. Ridge(alpha=1) + stop words   features= 41349 | train MAE 0.6334 | test MAE 0.9304 | test RMSE 1.2195 | test R2 0.4501
+ 
+Training examples: 23503 (compare with the number of features above)
+ 
+
+TASK 5: COMPARISON TABLE
+
+Train MAE  Test MAE  Test RMSE  Test R2  Gap (test - train MAE)
+1. LinearRegression                0.0298    2.0025     2.6000  -1.4996                  1.9728
+2. Ridge(alpha=0.1)                0.2643    1.0075     1.3048   0.3704                  0.7431
+3. Ridge(alpha=1)                  0.6004    0.8971     1.1765   0.4881                  0.2966
+4. Ridge(alpha=10)                 0.8902    0.9430     1.2319   0.4388                  0.0528
+5. Ridge(alpha=1) + stop words     0.6334    0.9304     1.2195   0.4501                  0.2970
+ 
+Largest train/test gap (most overfitting): 1. LinearRegression
+Lowest test MAE: 3. Ridge(alpha=1)
+ 
+Markdown version:
+| Model | Train MAE | Test MAE | Test RMSE | Test R² | Gap |
+| 1. LinearRegression | 0.0298 | 2.0025 | 2.6000 | -1.4996 | 1.9728 |
+| 2. Ridge(alpha=0.1) | 0.2643 | 1.0075 | 1.3048 | 0.3704 | 0.7431 |
+| 3. Ridge(alpha=1) | 0.6004 | 0.8971 | 1.1765 | 0.4881 | 0.2966 |
+| 4. Ridge(alpha=10) | 0.8902 | 0.9430 | 1.2319 | 0.4388 | 0.0528 |
+| 5. Ridge(alpha=1) + stop words | 0.6334 | 0.9304 | 1.2195 | 0.4501 | 0.2970 |
+ 
+
+TASK 6: METRICS BY HAND (model 3, first five test reviews)
+
+Review 1: true=8.8 predicted=8.4593 error=-0.3407 |error|=0.3407 error^2=0.1161
+Review 2: true=9.6 predicted=8.8064 error=-0.7936 |error|=0.7936 error^2=0.6298
+Review 3: true=2.9 predicted=5.7191 error=+2.8191 |error|=2.8191 error^2=7.9473
+Review 4: true=9.6 predicted=9.2434 error=-0.3566 |error|=0.3566 error^2=0.1272
+Review 5: true=7.1 predicted=9.5496 error=+2.4496 |error|=2.4496 error^2=6.0006
+MAE  = (0.3407 + 0.7936 + 2.8191 + 0.3566 + 2.4496) / 5 = 1.3519
+RMSE = sqrt((0.1161 + 0.6298 + 7.9473 + 0.1272 + 6.0006) / 5) = sqrt(2.9642) = 1.7217
+sklearn: MAE=1.3519 RMSE=1.7217 | match: True
+ 
+
+TASK 7: KEEP PREDICTIONS ON THE SCALE (model 3)
+
+Lowest test prediction:  1.7472
+Highest test prediction: 11.6000
+Predictions below 2.5: 1 | above 10.0: 302
+               MAE    RMSE      R2  Within 1 pt
+Raw         0.8971  1.1765  0.4881       64.77%
+Clipped     0.8835  1.1703  0.4936       65.11%
+ 
+
+TASK 8: NEGATION - MODEL 3 vs MODEL 5
+
+Negation words removed by stop_words='english': ['not', 'no', 'nothing', 'never', 'none', 'nor', 'cannot', 'without']
+Negation words kept: ['isn', 'wasn', 'didn']
+ 
+'the breakfast was not good'
+  model 3: 7.043 | model 5: 8.703
+  tokens model 5 sees: ['breakfast', 'good', 'breakfast good']
+ 
+'the room was not clean and the staff were not friendly'
+  model 3: 4.326 | model 5: 9.139
+  tokens model 5 sees: ['room', 'clean', 'staff', 'friendly', 'room clean', 'clean staff', 'staff friendly']
+ 
+'nothing was wrong, I would never complain about this hotel'
+  model 3: 7.148 | model 5: 8.794
+  tokens model 5 sees: ['wrong', 'complain', 'hotel', 'wrong complain', 'complain hotel']
+ 
+
+TASK 9: WHAT MODEL 3 LEARNED
+
+Intercept: 8.466
+ 
+10 most negative weights:
+  rude                  -5.901
+  dirty                 -5.582
+  not                   -5.148
+  terrible              -5.032
+  worst                 -4.775
+  poor                  -4.232
+  bad                   -3.838
+  nothing everything    -3.714
+  broken                -3.601
+  horrible              -3.572
+ 
+10 largest positive weights:
+  excellent             +3.167
+  amazing               +3.134
+  perfect               +2.723
+  beautiful             +2.691
+  not to                +2.677
+  great                 +2.672
+  fantastic             +2.651
+  best                  +2.520
+  not far               +2.474
+  fault                 +2.425
+ 
+Surprising word: 'fault' weight +2.425 | training reviews containing it: 229 | their mean score: 9.159 (all training: 8.368)
+Three training reviews that contain it:
+  score=10.0 | The best nights sleep I have ever had in a hotel Room facilities were fantastic Reception staff kindly upgraded us from a superier room to a studio...
+  score=7.9 | Can t fault the hotel everything was clean bed very comfy great size room and bathroom Staff lovely and helpful and breakfast was good too Would st...
+  score=8.8 | For the money that I paid in London the quality of the accommodation was exceptional Really great location and lovely room Couldn t fault it for th...
+ 
+
+TASK 10: ERROR ANALYSIS (clipped model 3)
+
+Average prediction by rounded true score:
+         n  mean_true  mean_pred    MAE
+band                                   
+2       26      2.500      6.533  4.033
+3       56      3.157      5.988  2.845
+4      112      4.051      6.398  2.375
+5      276      5.049      6.694  1.690
+6      315      6.072      7.060  1.083
+7      481      6.920      7.502  0.870
+8     1279      7.932      8.175  0.709
+9     1226      9.026      8.645  0.695
+10    2105      9.840      9.092  0.796
+ 
+5 biggest overestimates (prediction much higher than the true score):
+  true=3.8 pred=9.76 error=+5.96 | Wifi very good All staff in the slow everything
+  true=3.3 pred=9.13 error=+5.83 | Nothing Every thing
+  true=2.5 pred=8.13 error=+5.63 | Cruel uncompromising booking staff
+  true=2.5 pred=7.99 error=+5.49 | Hello 01 01 2017 we stayed in your hotel My name NYCYPORENKO OLEKSANDR for all of your services I paid cash because o...
+  true=2.5 pred=7.92 error=+5.42 | Stayed at London s Hilton four weeks ago free wifi Stayed two weeks ago at Budapest s Hilton free wifi But in Vienna ...
+ 
+5 biggest underestimates (prediction much lower than the true score):
+  true=9.6 pred=4.96 error=-4.64 | No regrigerator
+  true=9.2 pred=4.68 error=-4.52 | bed sheaths were not clean
+  true=10.0 pred=6.11 error=-3.89 | Room dising
+  true=9.2 pred=5.42 error=-3.78 | There were dirty food trays outside a lot of rooms
+  true=10.0 pred=6.30 error=-3.70 | Great style and service Couldn t get a table for dinner in jugged Hare until 9pm Friday which was no good as we trave...
+ 
+
+TASK 11: NEW REVIEWS (clipped model 3)
+
+  [positive] predicted 10.00 | Amazing stay, the staff were so friendly and helpful and the room was spotless. Perfect location.
+  [positive] predicted 10.00 | Lovely hotel with a great breakfast and very comfortable beds. Would definitely come back.
+  [negative] predicted 2.98 | The room was dirty, the shower was broken and reception was rude. Never again.
+  [negative] predicted 3.19 | Terrible noise all night, tiny room and overpriced. Very disappointing experience.
+  [mixed   ] predicted 6.61 | Great location and friendly staff but the room was small and the wifi did not work.
+ 
