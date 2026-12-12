@@ -1,251 +1,202 @@
-# Assignment 4 - Part B: train and test spam classifiers
-# Run: python classification_practice.py >> output.txt
+# Assignment 4 - Part B
 
-import sys
+from pathlib import Path
+import numpy as np
 import pandas as pd
-from sklearn.model_selection import train_test_split, cross_val_predict
 from sklearn.feature_extraction.text import CountVectorizer, TfidfVectorizer
-from sklearn.naive_bayes import MultinomialNB
 from sklearn.linear_model import LogisticRegression
-from sklearn.pipeline import Pipeline
-from sklearn.metrics import classification_report, confusion_matrix
-from sklearn.metrics import accuracy_score, precision_score, recall_score, f1_score
-
-# Some SMS messages have special characters (like £).
-# This line stops Windows from crashing when we save the output to a file.
-sys.stdout.reconfigure(encoding="utf-8")
-
-
-# ============================================================
-print("\n===== TASK 2: LOAD AND SPLIT =====")
-# ============================================================
-
-df = pd.read_csv("dataset/clean_sms_spam_practice.csv")
-print("Rows:", len(df))
-
-X = df["text"]    # the messages
-y = df["label"]   # the answers: "ham" or "spam"
-
-# 80% train, 20% test. stratify=y keeps the same spam share in both parts.
-X_train, X_test, y_train, y_test = train_test_split(
-    X, y, test_size=0.2, random_state=7, stratify=y
+from sklearn.metrics import (
+    accuracy_score,
+    classification_report,
+    confusion_matrix,
+    f1_score,
+    precision_score,
+    recall_score,
 )
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import MultinomialNB
+from sklearn.pipeline import Pipeline
 
-print("Train size:", len(y_train), "| spam share:", round((y_train == "spam").mean() * 100, 2), "%")
-print("Test size: ", len(y_test), "| spam share:", round((y_test == "spam").mean() * 100, 2), "%")
+DATA_PATH = Path("dataset/clean_sms_spam_practice.csv")
+TEST_SIZE = 0.2
+RANDOM_STATE = 7
+POS = "spam"
+LABELS = ["ham", "spam"]  # fixed order: row/column 0 = ham, 1 = spam
+
+pd.set_option("display.width", 120)
 
 
-# ============================================================
-print("\n===== TASK 3: FIVE PIPELINES =====")
-# ============================================================
-# A pipeline = (1) turn text into numbers, then (2) a classifier.
+def heading(title):
+    print("\n" + "=" * 70)
+    print(title)
+    print("=" * 70)
 
-model1 = Pipeline([("vec", CountVectorizer()), ("clf", MultinomialNB())])
-model2 = Pipeline([("vec", TfidfVectorizer()), ("clf", MultinomialNB())])
-model3 = Pipeline([("vec", TfidfVectorizer()), ("clf", LogisticRegression(max_iter=1000))])
-model4 = Pipeline([("vec", TfidfVectorizer()),
-                   ("clf", LogisticRegression(max_iter=1000, class_weight="balanced"))])
-model5 = Pipeline([("vec", TfidfVectorizer(stop_words="english")),
-                   ("clf", LogisticRegression(max_iter=1000, class_weight="balanced"))])
 
+def short(text, n=110):
+    text = " ".join(str(text).split())
+    return text if len(text) <= n else text[: n - 3] + "..."
+
+
+#Load + split
+heading("CLASSIFICATION PRACTICE - SMS SPAM")
+df = pd.read_csv(DATA_PATH)
+print(f"Loaded {len(df)} cleaned messages from {DATA_PATH}")
+
+heading("TASK 2: TRAIN/TEST SPLIT (test_size=0.2, random_state=7, stratify=label)")
+X_train, X_test, y_train, y_test = train_test_split(
+    df["text"], df["label"],
+    test_size=TEST_SIZE, random_state=RANDOM_STATE, stratify=df["label"],
+)
+print(f"{'Set':<10}{'Size':>8}{'Spam':>8}{'Spam share':>14}")
+for name, y in [("Full", df["label"]), ("Train", y_train), ("Test", y_test)]:
+    n_spam = int((y == POS).sum())
+    print(f"{name:<10}{len(y):>8}{n_spam:>8}{n_spam / len(y):>14.2%}")
+
+# Five pipelines
+heading("TASK 3: FIVE PIPELINES - CLASSIFICATION REPORTS")
 models = {
-    "1) Count + NB": model1,
-    "2) TF-IDF + NB": model2,
-    "3) TF-IDF + LR": model3,
-    "4) TF-IDF + LR balanced": model4,
-    "5) TF-IDF(stop) + LR balanced": model5,
+    "1. Count + MultinomialNB": Pipeline([
+        ("vec", CountVectorizer()), ("clf", MultinomialNB())]),
+    "2. TF-IDF + MultinomialNB": Pipeline([
+        ("vec", TfidfVectorizer()), ("clf", MultinomialNB())]),
+    "3. TF-IDF + LogReg": Pipeline([
+        ("vec", TfidfVectorizer()), ("clf", LogisticRegression(max_iter=1000))]),
+    "4. TF-IDF + LogReg (balanced)": Pipeline([
+        ("vec", TfidfVectorizer()),
+        ("clf", LogisticRegression(max_iter=1000, class_weight="balanced"))]),
+    "5. TF-IDF(stop words) + LogReg (balanced)": Pipeline([
+        ("vec", TfidfVectorizer(stop_words="english")),
+        ("clf", LogisticRegression(max_iter=1000, class_weight="balanced"))]),
 }
 
-predictions = {}   # we save each model's test predictions here
-
-for name in models:
-    model = models[name]
-    model.fit(X_train, y_train)        # learn from the training data
-    y_pred = model.predict(X_test)     # predict the test data
-    predictions[name] = y_pred
-
-    print("\n---", name, "---")
-    print(classification_report(y_test, y_pred, digits=4))
-
-
-# ============================================================
-print("\n===== TASK 4: COMPARISON TABLE (spam = positive class) =====")
-# ============================================================
-
+predictions = {}
 rows = []
-for name in predictions:
-    y_pred = predictions[name]
+for name, model in models.items():
+    model.fit(X_train, y_train)
+    y_pred = model.predict(X_test)
+    predictions[name] = y_pred
+    print(f"\n--- {name} ---")
+    print(classification_report(y_test, y_pred, digits=4))
     rows.append({
-        "model": name,
-        "accuracy": accuracy_score(y_test, y_pred),
-        "spam_precision": precision_score(y_test, y_pred, pos_label="spam"),
-        "spam_recall": recall_score(y_test, y_pred, pos_label="spam"),
-        "spam_f1": f1_score(y_test, y_pred, pos_label="spam"),
+        "Model": name,
+        "Accuracy": accuracy_score(y_test, y_pred),
+        "Spam precision": precision_score(y_test, y_pred, pos_label=POS),
+        "Spam recall": recall_score(y_test, y_pred, pos_label=POS),
+        "Spam F1": f1_score(y_test, y_pred, pos_label=POS),
     })
 
-table = pd.DataFrame(rows)
-print(table.round(4).to_string(index=False))
+# Comparison
+heading("TASK 4: COMPARISON TABLE")
+table = pd.DataFrame(rows).set_index("Model")
+print(table.round(4).to_string())
+best = table["Spam recall"].idxmax()
+print(f"\nBest spam recall: {best} ({table.loc[best, 'Spam recall']:.4f})")
+nb_count = table.iloc[0]
+nb_tfidf = table.iloc[1]
+print("Naive Bayes, counts vs TF-IDF:")
+for metric in ["Accuracy", "Spam recall", "Spam F1"]:
+    print(f"  {metric:<13} counts={nb_count[metric]:.4f}  tfidf={nb_tfidf[metric]:.4f}")
+print("  -> " + ("Counts" if nb_count["Spam F1"] > nb_tfidf["Spam F1"] else "TF-IDF")
+      + " worked better with Naive Bayes on this split (by spam F1).")
 
-best_row = table.loc[table["spam_recall"].idxmax()]
-print("\nBest spam recall:", best_row["model"], "=", round(best_row["spam_recall"], 4))
+print("\nMarkdown version of the table:")
+print("| Model | Accuracy | Spam precision | Spam recall | Spam F1 |")
+print("|---|---|---|---|---|")
+for name, r in table.iterrows():
+    print(f"| {name} | {r['Accuracy']:.4f} | {r['Spam precision']:.4f} | "
+          f"{r['Spam recall']:.4f} | {r['Spam F1']:.4f} |")
 
+# Confusion matrices
+heading("TASK 5: CONFUSION MATRICES (models 3 and 4)")
+cm_parts = {}
+for key in ["3. TF-IDF + LogReg", "4. TF-IDF + LogReg (balanced)"]:
+    cm = confusion_matrix(y_test, predictions[key], labels=LABELS)
+    tn, fp, fn, tp = cm.ravel()
+    cm_parts[key] = dict(TP=int(tp), FP=int(fp), FN=int(fn), TN=int(tn))
+    print(f"\n{key}")
+    print(pd.DataFrame(cm, index=["actual ham", "actual spam"],
+                       columns=["pred ham", "pred spam"]).to_string())
+    print(f"TP={tp}  FP={fp}  FN={fn}  TN={tn}")
 
-# ============================================================
-print("\n===== TASK 5: CONFUSION MATRICES =====")
-# ============================================================
-# Layout (labels in the order ham, spam):
-#                 predicted ham   predicted spam
-#   true ham          TN               FP
-#   true spam         FN               TP
-# Model 1 is also shown because we use it in the final model choice.
-
-for name in ["3) TF-IDF + LR", "4) TF-IDF + LR balanced", "1) Count + NB"]:
-    cm = confusion_matrix(y_test, predictions[name], labels=["ham", "spam"])
-    TN = cm[0][0]
-    FP = cm[0][1]
-    FN = cm[1][0]
-    TP = cm[1][1]
-    print("\n---", name, "---")
-    print(cm)
-    print("TP =", TP, "| FP =", FP, "| FN =", FN, "| TN =", TN)
-
-
-# ============================================================
-print("\n===== TASK 6: METRICS BY HAND (model 4) =====")
-# ============================================================
-
-cm = confusion_matrix(y_test, predictions["4) TF-IDF + LR balanced"], labels=["ham", "spam"])
-TN = cm[0][0]
-FP = cm[0][1]
-FN = cm[1][0]
-TP = cm[1][1]
-
+# Metrics by hand
+heading("TASK 6: METRICS BY HAND (model 4, positive class = spam)")
+m4 = "4. TF-IDF + LogReg (balanced)"
+c = cm_parts[m4]
+TP, FP, FN, TN = c["TP"], c["FP"], c["FN"], c["TN"]
 precision = TP / (TP + FP)
 recall = TP / (TP + FN)
 f1 = 2 * precision * recall / (precision + recall)
+accuracy = (TP + TN) / (TP + TN + FP + FN)
+print(f"Precision = TP / (TP + FP) = {TP} / ({TP} + {FP}) = {precision:.4f}")
+print(f"Recall    = TP / (TP + FN) = {TP} / ({TP} + {FN}) = {recall:.4f}")
+print(f"F1        = 2 * P * R / (P + R) = 2 * {precision:.4f} * {recall:.4f} / "
+      f"({precision:.4f} + {recall:.4f}) = {f1:.4f}")
+print(f"Accuracy  = (TP + TN) / total = ({TP} + {TN}) / {TP + TN + FP + FN} = {accuracy:.4f}")
+r4 = table.loc[m4]
+print("\nCheck against sklearn:")
+for label, mine, theirs in [("Precision", precision, r4["Spam precision"]),
+                            ("Recall", recall, r4["Spam recall"]),
+                            ("F1", f1, r4["Spam F1"]),
+                            ("Accuracy", accuracy, r4["Accuracy"])]:
+    print(f"  {label:<10} hand={mine:.4f}  sklearn={theirs:.4f}  "
+          f"match={np.isclose(mine, theirs)}")
 
-print("Precision = TP / (TP + FP) =", TP, "/", TP + FP, "=", round(precision, 4))
-print("Recall    = TP / (TP + FN) =", TP, "/", TP + FN, "=", round(recall, 4))
-print("F1        = 2 * P * R / (P + R) =", round(f1, 4))
-print("These match the spam row of model 4's classification report above.")
+# Imbalance
+heading("TASK 7: CLASS IMBALANCE - MODEL 3 vs MODEL 4")
+c3 = cm_parts["3. TF-IDF + LogReg"]
+c4 = cm_parts[m4]
+print(f"{'':<28}{'Model 3':>10}{'Model 4':>10}{'Change':>10}")
+for k, desc in [("TP", "Spam caught (TP)"), ("FN", "Spam missed (FN)"),
+                ("FP", "False alarms (FP)"), ("TN", "Ham correctly passed (TN)")]:
+    print(f"{desc:<28}{c3[k]:>10}{c4[k]:>10}{c4[k] - c3[k]:>+10}")
+print(f"\nclass_weight='balanced' caught {c4['TP'] - c3['TP']} more spam messages "
+      f"and caused {c4['FP'] - c3['FP']} extra false alarms.")
 
+# Weights
+heading("TASK 8: WHAT MODEL 4 LEARNED (logistic regression weights)")
+model4 = models[m4]
+vocab = model4.named_steps["vec"].get_feature_names_out()
+clf = model4.named_steps["clf"]
+print(f"Classes in order: {list(clf.classes_)} -> positive weight pushes towards "
+      f"'{clf.classes_[1]}'")
+coefs = clf.coef_[0]
+order = np.argsort(coefs)
+print("\nTop 10 positive weights (spam indicators):")
+for i in order[::-1][:10]:
+    print(f"  {vocab[i]:<15}{coefs[i]:>+8.3f}")
+print("\nTop 10 negative weights (ham indicators):")
+for i in order[:10]:
+    print(f"  {vocab[i]:<15}{coefs[i]:>+8.3f}")
 
-# ============================================================
-print("\n===== TASK 7: MODEL 3 vs MODEL 4 =====")
-# ============================================================
+# Errors
+heading("TASK 9: ERROR ANALYSIS (model 4)")
+proba = model4.predict_proba(X_test)[:, list(clf.classes_).index(POS)]
+errors = pd.DataFrame({"text": X_test.values, "true": y_test.values,
+                       "pred": predictions[m4], "p_spam": proba})
+missed = errors[(errors["true"] == "spam") & (errors["pred"] == "ham")]
+false_alarms = errors[(errors["true"] == "ham") & (errors["pred"] == "spam")]
+print(f"Missed spam (FN): {len(missed)} total, showing up to 5 (lowest spam probability first)")
+for _, r in missed.sort_values("p_spam").head(5).iterrows():
+    print(f"  p(spam)={r['p_spam']:.3f} | {short(r['text'])}")
+print(f"\nFalse alarms (FP): {len(false_alarms)} total, showing up to 5 (highest spam probability first)")
+for _, r in false_alarms.sort_values("p_spam", ascending=False).head(5).iterrows():
+    print(f"  p(spam)={r['p_spam']:.3f} | {short(r['text'])}")
 
-cm3 = confusion_matrix(y_test, predictions["3) TF-IDF + LR"], labels=["ham", "spam"])
-cm4 = confusion_matrix(y_test, predictions["4) TF-IDF + LR balanced"], labels=["ham", "spam"])
-
-print("Spam caught (TP):  model 3 =", cm3[1][1], "| model 4 =", cm4[1][1])
-print("False alarms (FP): model 3 =", cm3[0][1], "| model 4 =", cm4[0][1])
-print("Extra spam caught by model 4:", cm4[1][1] - cm3[1][1])
-print("Extra false alarms by model 4:", cm4[0][1] - cm3[0][1])
-
-
-# ============================================================
-print("\n===== TASK 8: TOP WORDS IN MODEL 4 =====")
-# ============================================================
-# Positive weight = word pushes toward spam. Negative weight = toward ham.
-
-words = model4.named_steps["vec"].get_feature_names_out()
-weights = model4.named_steps["clf"].coef_[0]
-
-word_table = pd.DataFrame({"word": words, "weight": weights})
-word_table = word_table.sort_values("weight")
-
-print("10 most spam-like words:")
-print(word_table.tail(10).iloc[::-1].round(4).to_string(index=False))
-print("\n10 most ham-like words:")
-print(word_table.head(10).round(4).to_string(index=False))
-
-
-# ============================================================
-print("\n===== TASK 9: ERROR ANALYSIS (model 4) =====")
-# ============================================================
-
-results = pd.DataFrame({
-    "text": X_test,
-    "true": y_test,
-    "pred": predictions["4) TF-IDF + LR balanced"],
-    "p_spam": model4.predict_proba(X_test)[:, 1],   # column 1 = probability of spam
-})
-
-missed_spam = results[(results["true"] == "spam") & (results["pred"] == "ham")]
-false_alarms = results[(results["true"] == "ham") & (results["pred"] == "spam")]
-
-print("Total missed spam:", len(missed_spam), "| Total false alarms:", len(false_alarms))
-
-print("\n5 missed spam (true spam, predicted ham):")
-for i in range(5):
-    row = missed_spam.iloc[i]
-    print("  p_spam =", round(row["p_spam"], 3), "|", row["text"])
-
-print("\n5 false alarms (true ham, predicted spam):")
-for i in range(5):
-    row = false_alarms.iloc[i]
-    print("  p_spam =", round(row["p_spam"], 3), "|", row["text"])
-
-
-# ============================================================
-print("\n===== TASK 10: NEW MESSAGES (model 4) =====")
-# ============================================================
-
+# New messages
+heading("TASK 10: NEW MESSAGES (model 4)")
 new_messages = [
-    "Congratulations! You have won a GBP 500 shopping voucher. Text CLAIM to 80088 now to collect your prize.",  # spam
-    "URGENT: your mobile account will be suspended today. Call 0800 123 456 to verify your details.",            # spam
-    "Hey, are we still meeting at the library at 4? I will bring the notes.",                                   # ham
-    "Mum says dinner is ready, come home soon and don't forget the bread.",                                     # ham
-    "Free tonight? We could watch the match at my place, call me when you finish work.",                        # ham
+    ("spam", "CONGRATULATIONS! You have won a GBP 1000 cash prize. Call 09061234567 now to claim, T&Cs apply"),
+    ("spam", "URGENT: your mobile number has been selected for a free iPhone. Reply YES to 80082 to claim today"),
+    ("spam", "Hi, I'm from your bank's security team. Please confirm your account details at the link we sent"),
+    ("ham", "Hey, are we still meeting for lunch at 1? I'll be a few minutes late"),
+    ("ham", "Can you call me when you get home? Mum wants to know about the weekend plans"),
 ]
-expected = ["spam", "spam", "ham", "ham", "ham"]
-
-new_pred = model4.predict(new_messages)
-new_prob = model4.predict_proba(new_messages)[:, 1]
-
-for i in range(len(new_messages)):
-    print("expected =", expected[i], "| predicted =", new_pred[i],
-          "| p_spam =", round(new_prob[i], 3), "|", new_messages[i])
-
-
-# ============================================================
-print("\n===== EXTRA: 5-FOLD CROSS-VALIDATION ON THE TRAINING DATA =====")
-# ============================================================
-# We choose the final model WITHOUT looking at the test set.
-# cross_val_predict splits the training data into 5 parts and predicts each
-# part with a model trained on the other 4 parts.
-
-rows = []
-for name in models:
-    y_cv = cross_val_predict(models[name], X_train, y_train, cv=5)
-    cm = confusion_matrix(y_train, y_cv, labels=["ham", "spam"])
-    rows.append({
-        "model": name,
-        "spam_precision": precision_score(y_train, y_cv, pos_label="spam"),
-        "spam_recall": recall_score(y_train, y_cv, pos_label="spam"),
-        "spam_f1": f1_score(y_train, y_cv, pos_label="spam"),
-        "FP": cm[0][1],
-        "FN": cm[1][0],
-    })
-print(pd.DataFrame(rows).round(4).to_string(index=False))
-
-
-# ============================================================
-print("\n===== EXTRA: DECISION THRESHOLD FOR MODEL 4 (cross-validation) =====")
-# ============================================================
-# Normally a message is spam if p_spam >= 0.5. A higher threshold = fewer false alarms.
-
-p_spam_cv = cross_val_predict(model4, X_train, y_train, cv=5, method="predict_proba")[:, 1]
-is_spam = (y_train == "spam").values
-
-for threshold in [0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8]:
-    pred_spam = p_spam_cv >= threshold
-    TP = (pred_spam & is_spam).sum()
-    FP = (pred_spam & ~is_spam).sum()
-    FN = (~pred_spam & is_spam).sum()
-    precision = TP / (TP + FP)
-    recall = TP / (TP + FN)
-    f1 = 2 * precision * recall / (precision + recall)
-    print("threshold =", threshold, "| precision =", round(precision, 4),
-          "| recall =", round(recall, 4), "| f1 =", round(f1, 4),
-          "| FP =", FP, "| FN =", FN)
+new_text = [m for _, m in new_messages]
+new_pred = model4.predict(new_text)
+new_proba = model4.predict_proba(new_text)[:, list(clf.classes_).index(POS)]
+print(f"{'Expected':<9}{'Predicted':<10}{'p(spam)':>8}  Message")
+for (expected, text), pred, p in zip(new_messages, new_pred, new_proba):
+    flag = "" if pred == expected else "  <-- WRONG"
+    if 0.35 <= p <= 0.65:
+        flag += "  <-- UNCERTAIN"
+    print(f"{expected:<9}{pred:<10}{p:>8.3f}  {short(text, 80)}{flag}")
